@@ -150,6 +150,8 @@ function makeClient(port) {
     const r = await client.req('GET', '/');
     assert.strictEqual(r.status, 200);
     assert.ok(r.text.includes('Vayrei Store'), 'tidak ada teks Vayrei Store');
+    assert.ok(r.text.includes('id="heroRotator"'), 'teks hero tidak berputar');
+    assert.ok(r.text.includes('Nyari aplikasi premium? Murah, aman, dan terpercaya?'), 'tagline hero baru tidak tampil');
     assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk populer tidak tampil');
     assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
@@ -166,6 +168,7 @@ function makeClient(port) {
     const home = await client.req('GET', '/');
     assert.ok(home.text.includes('property="og:image"'), 'og:image tidak ada di beranda');
     assert.ok(home.text.includes('/img/og.jpg'), 'og:image bukan og.jpg');
+    assert.ok(home.text.includes('--brand: #2563eb'), 'warna aksen bukan biru');
     assert.ok(home.text.includes('name="twitter:card" content="summary_large_image"'), 'twitter card tidak ada');
     assert.ok(home.text.includes('property="og:url"'), 'og:url tidak ada');
     const img = await client.req('GET', '/img/og.jpg');
@@ -281,6 +284,7 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Private — 1 Minggu (Instan)'), 'varian instan tidak tampil');
     assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
+    assert.ok(!r.text.includes('<details class="desc-card" open>'), 'deskripsi produk terbuka');
     assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
   });

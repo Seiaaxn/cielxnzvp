@@ -1,5 +1,10 @@
 <%- include('../partials/header', { title: '' })%>
 
+<style>
+  .hero-rotator { display: inline-block; transition: opacity .45s ease, transform .45s ease; }
+  .hero-rotator.is-fading { opacity: 0; transform: translateY(8px); }
+</style>
+
 <div class="page-wrap w-full max-w-6xl mx-auto">
 
   <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-white mt-2" style="background:var(--nav-grad);">
@@ -9,7 +14,7 @@
         <img src="/img/logo.png" alt="" width="18" height="18" class="w-[18px] h-[18px] rounded-full object-cover"> Aplikasi premium &amp; pengiriman instan
       </span>
       <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] max-w-2xl">
-        Vayrei Store — aplikasi premium, instan otomatis
+        Vayrei Store — <span id="heroRotator" class="hero-rotator">Nyari aplikasi premium? Murah, aman, dan terpercaya?</span>
       </h1>
       <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-white/80 max-w-xl leading-relaxed">
         Beli Netflix, Spotify, CapCut, Canva, dan <%= totalProducts %> aplikasi premium lainnya pakai saldo.
@@ -138,5 +143,28 @@
   </section>
 
 </div>
+
+<script>
+(function () {
+  var el = document.getElementById('heroRotator');
+  if (!el) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var lines = [
+    'Nyari aplikasi premium? Murah, aman, dan terpercaya?',
+    'Aplikasi premium, instan otomatis.',
+    'Isi saldo, tekan Order, akun langsung terkirim.',
+    'Harga mulai Rp<%= minAll.toLocaleString('id-ID') %>.'
+  ];
+  var i = 0;
+  setInterval(function () {
+    el.classList.add('is-fading');
+    setTimeout(function () {
+      i = (i + 1) % lines.length;
+      el.textContent = lines[i];
+      el.classList.remove('is-fading');
+    }, 450);
+  }, 3500);
+})();
+</script>
 
 <%- include('../partials/footer')%>

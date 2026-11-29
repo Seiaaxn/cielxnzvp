@@ -16,7 +16,7 @@
   .desc-card ul { padding: 12px 16px 14px 32px; list-style: disc; font-size: 13px; line-height: 1.5; color: var(--text-2); }
   .desc-card li { padding: 3px 0; }
   .desc-card li.hl { color: var(--brand); font-weight: 700; }
-  .total-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--nav-grad); border: 1px solid rgba(79,141,232,.35); box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); }
+  .total-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--nav-grad); border: 1px solid rgba(37,99,235,.35); box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); }
   .btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #25d366; color: #fff; font-weight: 800; font-size: 14px; transition: filter .2s ease; }
   .btn-wa:hover { filter: brightness(1.05); }
   .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 26px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 800; font-size: 14px; transition: filter .2s ease; }
@@ -68,7 +68,7 @@
     <% }) %>
   </div>
 
-  <details class="desc-card" open>
+  <details class="desc-card">
     <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[12px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
     <ul>
       <li class="hl"><%= product.desc %></li>
