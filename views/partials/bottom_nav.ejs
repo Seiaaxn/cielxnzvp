@@ -43,25 +43,24 @@
 </nav>
 <style>
   .bottom-nav {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
-    background: var(--surface);
-    box-shadow: 0 -10px 30px -18px rgba(16, 24, 40, 0.35);
-    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 41;
+    max-width: 460px; margin: 0 auto;
+    background: var(--surface); border: 1px solid var(--border-1); border-radius: 999px;
+    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
   }
   /* Garis atas bergradasi merek, pengganti border datar. */
   .bottom-nav::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    content: ''; display: none; position: absolute; top: 0; left: 0; right: 0; height: 2px;
     background: linear-gradient(90deg, transparent 0%, rgba(79, 141, 232, 0.65) 50%, transparent 100%);
   }
   .bottom-nav-inner {
-    max-width: 72rem; margin: 0 auto;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: 0 clamp(0.5rem, 3vw, 1.5rem);
+    padding: 5px;
   }
   .bottom-nav .bottom-nav-link {
     position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; min-height: 58px; padding: 8px 2px 6px;
+    gap: 2px; min-height: 54px; padding: 6px 2px 5px; border-radius: 999px;
     color: var(--text-3); font-size: 12px; font-weight: 600;
     text-decoration: none; transition: color .18s ease;
   }
@@ -75,10 +74,10 @@
     transition: transform .22s cubic-bezier(0.32, 0.72, 0, 1);
   }
   /* Tab aktif: halo lembut, ikon membesar, label tebal biru merek. */
-  .bottom-nav .bottom-nav-link.is-active { color: #2f63b8; font-weight: 700; }
-  .bottom-nav .bottom-nav-link.is-active .bottom-nav-icon { background-color: var(--brand-subtle); }
+  .bottom-nav .bottom-nav-link.is-active { color: #fff; font-weight: 800; background: #16a34a; }
+  .bottom-nav .bottom-nav-link.is-active .bottom-nav-icon { background-color: transparent; }
   .bottom-nav .bottom-nav-link.is-active .bottom-nav-icon i { transform: scale(1.12); }
-  .dark .bottom-nav .bottom-nav-link.is-active { color: var(--brand); }
+  .dark .bottom-nav .bottom-nav-link.is-active { color: #fff; }
   /* Umpan balik sentuhan: tekan = memantul mengecil, lepas = kembali. */
   .bottom-nav .bottom-nav-link:hover .bottom-nav-icon i { transform: scale(1.08); }
   .bottom-nav .bottom-nav-link:active .bottom-nav-icon i { transform: scale(0.85); transition-duration: .09s; }
@@ -91,7 +90,7 @@
     box-shadow: 0 0 0 2px var(--surface);
   }
   /* Ruang di bawah agar konten dan footer tidak tertutup bar tetap. */
-  body { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
 </style>
 <script>
   document.addEventListener('DOMContentLoaded', function () {
