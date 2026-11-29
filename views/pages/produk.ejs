@@ -16,7 +16,9 @@
   .desc-card ul { padding: 12px 16px 14px 32px; list-style: disc; font-size: 13px; line-height: 1.5; color: var(--text-2); }
   .desc-card li { padding: 3px 0; }
   .desc-card li.hl { color: #22c55e; font-weight: 700; }
-  .total-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: #0a3d22; border: 1px solid rgba(34,197,94,.25); }
+  .total-bar { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: #0a3d22; border: 1px solid rgba(34,197,94,.25); box-shadow: 0 12px 28px -8px rgba(0,0,0,.35); }
+  .btn-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #25d366; color: #fff; font-weight: 800; font-size: 14px; transition: filter .2s ease; }
+  .btn-wa:hover { filter: brightness(1.05); }
   .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 26px; border-radius: 999px; background: #16a34a; color: #fff; font-weight: 800; font-size: 14px; transition: filter .2s ease; }
   .btn-pill:hover { filter: brightness(1.1); }
   .btn-pill:disabled { opacity: .6; }
@@ -41,6 +43,7 @@
         <% if (product.variants.some((v) => v.instant)) { %><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
       </h1>
       <p class="text-[12px] font-semibold mt-0.5" style="color:var(--text-3)"><%= product.cat %></p>
+      <p class="text-[13px] font-bold ink mt-1">Mulai dari Rp<%= Math.min(...product.variants.map((v) => Number(v.match ? v.match.livePrice : v.price) || 0)).toLocaleString('id-ID') %></p>
     </div>
   </div>
 
@@ -70,40 +73,61 @@
     </ul>
   </details>
 
+  <% if (product.variants.some((v) => v.instant)) { %>
   <% if (user) { %>
-  <div class="flex items-center justify-between gap-3 rounded-[16px] px-4 py-3 mt-5 text-[13px] font-semibold" style="background:var(--surface);color:var(--text-2);border:1px solid var(--border-1)">
+  <div id="saldoStrip" class="flex items-center justify-between gap-3 rounded-[16px] px-4 py-3 mt-5 text-[13px] font-semibold" style="background:var(--surface);color:var(--text-2);border:1px solid var(--border-1)">
     <span>Saldo kamu: <span class="font-extrabold ink">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></span></span>
     <a href="/deposit" class="font-bold underline">Isi Saldo</a>
   </div>
   <% } else { %>
-  <div class="step"><span class="step-n">2</span><h2 class="ink">Masuk dulu</h2></div>
-  <div class="rounded-[16px] px-4 py-4 text-[13px] font-semibold leading-relaxed" style="background:var(--surface);color:var(--text-2);border:1px solid var(--border-1)">
-    Order aplikasi premium wajib masuk dulu. Belum punya akun? Daftar gratis, cuma butuh username, email, dan password.
+  <div id="loginNotice">
+    <div class="step"><span class="step-n">2</span><h2 class="ink">Masuk dulu</h2></div>
+    <div class="rounded-[16px] px-4 py-4 text-[13px] font-semibold leading-relaxed" style="background:var(--surface);color:var(--text-2);border:1px solid var(--border-1)">
+      Order aplikasi premium wajib masuk dulu. Belum punya akun? Daftar gratis, cuma butuh username, email, dan password.
+    </div>
   </div>
   <% } %>
+  <% } %>
 
+  <% const firstManual = !product.variants[0].instant || (liveAvailable && !product.variants[0].match); %>
   <div class="total-bar">
     <div>
       <p class="text-[11px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
       <p id="totalPrice" class="text-[19px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
     </div>
-    <% if (user) { %>
-    <button id="buyBtn" type="button" class="btn-pill">Order</button>
-    <a id="waBtn" href="#" target="_blank" rel="noopener" class="hidden btn-pill"><i class="fa-brands fa-whatsapp"></i> Order WA</a>
-    <% } else { %>
-    <a href="/login?next=/produk/<%= product.id %>" class="btn-pill">Masuk untuk Order</a>
-    <% } %>
+    <div class="flex items-center gap-2 shrink-0">
+      <% if (user && product.variants.some((v) => v.instant)) { %>
+      <button id="buyBtn" type="button" class="btn-pill<%= firstManual ? ' hidden' : '' %>">Order</button>
+      <% } else if (!user && product.variants.some((v) => v.instant)) { %>
+      <a id="loginBtn" href="/login?next=/produk/<%= product.id %>" class="btn-pill<%= firstManual ? ' hidden' : '' %>">Masuk untuk Order</a>
+      <% } %>
+      <a id="waBtn" href="#" target="_blank" rel="noopener" class="<%= firstManual ? 'btn-wa' : 'hidden btn-wa' %>"><i class="fa-brands fa-whatsapp"></i> Order WA</a>
+    </div>
   </div>
 
   <div id="orderError" class="hidden bg-rose-50 border border-rose-100 text-finance-red px-4 py-3 rounded-[16px] mt-4 text-xs font-semibold"></div>
 
-  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 mt-4 text-[11px] font-semibold" style="color:var(--text-3)">
+  <% if (product.variants.some((v) => v.instant)) { %>
+  <div id="trustInstant" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 mt-4 text-[11px] font-semibold" style="color:var(--text-3)">
     <span><i class="fas fa-bolt text-amber-500 mr-1"></i> Pengiriman instan</span>
     <span><i class="fas fa-shield-halved text-emerald-600 mr-1"></i> Garansi sesuai paket</span>
     <span><i class="fas fa-rotate-left text-finance-blue mr-1"></i> Refund otomatis bila gagal</span>
   </div>
+  <% } %>
+  <% if (product.variants.some((v) => !v.instant)) { %>
+  <div id="trustManual" class="hidden flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 mt-4 text-[11px] font-semibold" style="color:var(--text-3)">
+    <span><i class="fas fa-user-check text-finance-blue mr-1"></i> Diproses admin</span>
+    <span><i class="fas fa-shield-halved text-emerald-600 mr-1"></i> Garansi sesuai paket</span>
+    <span><i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Bayar via WhatsApp</span>
+  </div>
+  <% } %>
 
-  <p class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Pembayaran hanya memakai saldo — isi saldo dulu, lalu tekan Order dan akun langsung diproses. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
+  <% if (product.variants.some((v) => v.instant)) { %>
+  <p id="noteSaldo" class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Pembayaran hanya memakai saldo — isi saldo dulu, lalu tekan Order dan akun langsung diproses. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
+  <% } %>
+  <% if (product.variants.some((v) => !v.instant)) { %>
+  <p id="noteManual" class="hidden text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Produk ini diproses manual — tekan Order WA dan lanjutkan pembayaran lewat WhatsApp dengan admin. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
+  <% } %>
 </div>
 
 <script>
@@ -117,6 +141,13 @@
   var totalEl = document.getElementById('totalPrice');
   var buyBtn = document.getElementById('buyBtn');
   var waBtn = document.getElementById('waBtn');
+  var loginBtn = document.getElementById('loginBtn');
+  var saldoStrip = document.getElementById('saldoStrip');
+  var loginNotice = document.getElementById('loginNotice');
+  var noteSaldo = document.getElementById('noteSaldo');
+  var noteManual = document.getElementById('noteManual');
+  var trustInstant = document.getElementById('trustInstant');
+  var trustManual = document.getElementById('trustManual');
   var errBox = document.getElementById('orderError');
   var btns = Array.prototype.slice.call(document.querySelectorAll('.variant-btn'));
 
@@ -130,19 +161,24 @@
     });
     var lbl = document.getElementById('descLabel'); if (lbl) lbl.textContent = v.label;
     var nt = document.getElementById('descNote'); if (nt) { nt.textContent = btns[i].dataset.note || ''; nt.style.display = btns[i].dataset.note ? '' : 'none'; }
-    if (buyBtn && waBtn) {
+    // Varian manual: hanya tombol Order WA (tanpa login, tanpa saldo).
+    // Varian instan: tombol Order saldo (atau ajakan masuk bila belum login).
+    if (buyBtn) buyBtn.classList.toggle('hidden', v.manual);
+    if (loginBtn) loginBtn.classList.toggle('hidden', v.manual);
+    if (waBtn) {
+      waBtn.classList.toggle('hidden', !v.manual);
+      waBtn.classList.toggle('inline-flex', v.manual);
       if (v.manual) {
-        buyBtn.classList.add('hidden');
-        waBtn.classList.remove('hidden');
-        waBtn.classList.add('inline-flex');
         var text = 'Halo Vayrei Store, saya mau order ' + productName + ' ' + v.label;
         waBtn.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(text);
-      } else {
-        waBtn.classList.add('hidden');
-        waBtn.classList.remove('inline-flex');
-        buyBtn.classList.remove('hidden');
       }
     }
+    if (saldoStrip) saldoStrip.classList.toggle('hidden', v.manual);
+    if (loginNotice) loginNotice.classList.toggle('hidden', v.manual);
+    if (noteSaldo) noteSaldo.classList.toggle('hidden', v.manual);
+    if (noteManual) noteManual.classList.toggle('hidden', !v.manual);
+    if (trustInstant) trustInstant.classList.toggle('hidden', v.manual);
+    if (trustManual) trustManual.classList.toggle('hidden', !v.manual);
   }
   btns.forEach(function (b, i) { b.addEventListener('click', function () { select(i); }); });
   select(0);

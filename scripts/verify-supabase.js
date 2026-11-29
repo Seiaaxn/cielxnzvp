@@ -190,15 +190,18 @@ function makeClient(port) {
     assert.ok(g.text.includes('action="/register"'), 'form daftar tidak tampil');
   });
 
-  await check('GET /produk/capcut tanpa login -> 200, ajakan masuk, tanpa input WA/tombol Order', async () => {
+  await check('GET /produk/capcut tanpa login -> 200, varian pertama manual: WA tampil, ajakan masuk tersembunyi', async () => {
     const r = await client.req('GET', '/produk/capcut');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
-    assert.ok(r.text.includes('Masuk untuk Order'), 'tidak ada ajakan masuk');
-    assert.ok(r.text.includes('Masuk dulu'), 'tidak ada penjelasan login wajib');
+    assert.ok(r.text.includes('Mulai dari Rp'), 'harga mulai tidak tampil');
     assert.ok(r.text.includes('href="/toko"'), 'tautan kembali tidak mengarah ke /toko');
     assert.ok(r.text.includes('bg-amber-100'), 'badge Instan tidak memakai gaya landing');
-    assert.ok(!r.text.includes('id="waInput"'), 'input WA tampil padahal belum login');
+    assert.ok(r.text.includes('id="waBtn"'), 'tombol Order WA tidak ada');
+    assert.ok(!r.text.includes('hidden btn-wa'), 'tombol Order WA tersembunyi padahal varian pertama manual');
+    assert.ok(r.text.includes('id="loginBtn"'), 'ajakan masuk tidak ada');
+    assert.ok(r.text.includes('btn-pill hidden'), 'ajakan masuk tidak tersembunyi untuk varian manual');
     assert.ok(!r.text.includes('id="buyBtn"'), 'tombol Order tampil padahal belum login');
+    assert.ok(!r.text.includes('id="waInput"'), 'input WA tampil padahal belum login');
   });
 
   await check('Tanpa login: POST /order -> 401; /pesanan, /profile, /order/:id -> redirect /login', async () => {
@@ -264,6 +267,27 @@ function makeClient(port) {
     assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
     assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
+  });
+
+  await check('GET /produk/youtube (manual saja) -> hanya Order WA, tanpa Order saldo / ajakan masuk / saldo', async () => {
+    const r = await client.req('GET', '/produk/youtube');
+    assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(r.text.includes('id="waBtn"'), 'tombol Order WA tidak ada');
+    assert.ok(!r.text.includes('hidden btn-wa'), 'tombol Order WA tersembunyi');
+    assert.ok(!r.text.includes('id="buyBtn"'), 'tombol Order saldo tampil di produk manual');
+    assert.ok(!r.text.includes('id="loginBtn"'), 'ajakan masuk tampil di produk manual');
+    assert.ok(!r.text.includes('Masuk dulu'), 'ajakan masuk tampil di produk manual');
+    assert.ok(!r.text.includes('Saldo kamu'), 'strip saldo tampil di produk manual');
+    assert.ok(r.text.includes('id="noteManual"'), 'catatan manual tidak tampil');
+    assert.ok(!r.text.includes('id="noteSaldo"'), 'catatan saldo tampil di produk manual');
+    assert.ok(r.text.includes('id="trustManual"'), 'trust manual tidak tampil');
+    assert.ok(!r.text.includes('id="trustInstant"'), 'trust instan tampil di produk manual');
+    // Saat sudah masuk pun tetap tidak ada tombol Order saldo.
+    const l = await client.req('GET', '/produk/youtube', { jar: jarCiel });
+    assert.strictEqual(l.status, 200, `status login ${l.status}`);
+    assert.ok(!l.text.includes('id="buyBtn"'), 'tombol Order saldo tampil di produk manual (login)');
+    assert.ok(!l.text.includes('id="saldoStrip"'), 'strip saldo tampil di produk manual (login)');
+    assert.ok(l.text.includes('id="waBtn"'), 'tombol Order WA tidak ada (login)');
   });
 
   await check('POST /check-availability: username terpakai vs email baru', async () => {
