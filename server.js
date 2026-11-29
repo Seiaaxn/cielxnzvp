@@ -7,6 +7,8 @@ const db = require('./lib/db');
 const pay2 = require('./lib/pay2');
 const { iconUrl } = require('./lib/otp-icons');
 const DbSessionStore = require('./lib/session-store');
+const { PRODUCTS, CATEGORIES, minPrice, hasInstant, instantStock, byId: productById } = require('./lib/products');
+const { loadPremiumCatalog, matchVariant, fetchLiveCatalog } = require('./lib/premium');
 
 const PORT = Number(process.env.PORT || 3002);
 const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT || 10000);
@@ -46,10 +48,10 @@ for (const m of ['use', 'get', 'post', 'put', 'patch', 'delete', 'all']) {
 }
 
 /* Mode perawatan otomatis, tanpa ping dan tanpa timer:
-   - Semua data hanya lewat API DongtubeDB (lib/db.js). Saat koneksi gagal,
-     lib/db.js menandai down dan gate di bawah menolak SELURUH permintaan
-     (503 perawatan), termasuk halaman tamu dan berkas statis, sampai ada
-     percobaan koneksi yang berhasil.
+   - Semua data hanya lewat Supabase (Postgres, lib/db.js). Saat koneksi
+     gagal, lib/db.js menandai down dan gate di bawah menolak SELURUH
+     permintaan (503 perawatan), termasuk halaman tamu dan berkas statis,
+     sampai ada percobaan koneksi yang berhasil.
    - Pemulihan dicek HANYA saat ada permintaan nyata yang masuk: percobaan
      boot diulang dengan jeda minimal BOOT_RETRY_MS, jadi tidak pernah ada
      trafik tambahan. */
@@ -66,13 +68,13 @@ const downPage = (status) => {
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layanan tidak tersedia</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}.card{background:#fff;border-radius:24px;padding:40px 32px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.08)}h1{font-size:20px;margin:0 0 10px}p{font-size:14px;line-height:1.6;color:#475569;margin:0 0 8px}.code{font-size:12px;color:#94a3b8;margin-top:14px}</style></head><body><div class="card"><h1>${title}</h1><p>${body}</p><p class="code">HTTP ${status}</p></div></body></html>`;
 };
 
-/* Seluruh proses boot lewat API DongtubeDB dan idempoten, sehingga aman
+/* Seluruh proses boot lewat Supabase (Postgres) dan idempoten, sehingga aman
    dijalankan ulang setiap kali koneksi berhasil kembali. */
 async function bootSteps() {
   await db.ensureTables();
-  // Probe tulis NYATA (nilai acak dikirim sebagai parameter, karena fungsi SQL
-  // seperti randomblob diblokir API): kegagalan tulis walau baca masih bisa
-  // ikut terdeteksi, supaya tidak ada proses yang jalan tanpa tercatat.
+  // Probe tulis NYATA (nilai acak dikirim sebagai parameter): kegagalan
+  // tulis walau baca masih bisa ikut terdeteksi, supaya tidak ada proses
+  // yang jalan tanpa tercatat.
   await db.query(`INSERT INTO web_settings (key,value) VALUES('_db_probe',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [crypto.randomUUID()]);
   await db.query(`DELETE FROM web_settings WHERE key='_db_probe'`);
   // Penanda instance disimpan di database itu sendiri (tanpa berkas lokal),
@@ -88,7 +90,7 @@ async function bootSteps() {
      di web_settings), sehingga ganti password lewat halaman profil tidak
      hilang saat service restart. */
   const envAdminName = (process.env.ADMIN_USERNAME || 'admin').trim();
-  const envAdminEmail = (process.env.ADMIN_EMAIL || `${envAdminName}@dongtube.local`).trim().toLowerCase();
+  const envAdminEmail = (process.env.ADMIN_EMAIL || `${envAdminName}@vayrei.local`).trim().toLowerCase();
   const envAdminPass = process.env.ADMIN_PASSWORD || '';
   const adminRow = await db.getOne('SELECT id,role FROM web_users WHERE email=?', [envAdminEmail]);
   if (!adminRow) {
@@ -157,8 +159,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Secure hanya terpasang pada koneksi HTTPS sungguhan (akses langsung :3002 tetap jalan).
 app.set('trust proxy', 1);
 app.use(session({
-  // Sesi selalu disimpan di tabel web_sessions lewat API DongtubeDB, supaya
-  // setiap proses tercatat dan perilakunya sama di VPS maupun Vercel.
+  // Sesi selalu disimpan di tabel web_sessions lewat Supabase (Postgres),
+  // supaya setiap proses tercatat dan perilakunya sama di VPS maupun Vercel.
   store: new DbSessionStore(),
   secret: process.env.SESSION_SECRET || 'change_me',
   resave: false,
@@ -210,9 +212,10 @@ async function currentUser(req) {
 
 app.use((req, res, next) => {
   res.locals.settings = {
-    name: process.env.SITE_NAME || 'Dongtube OTP',
-    description: 'Sewa nomor virtual untuk verifikasi SMS ratusan platform. Kode OTP masuk dalam hitungan detik.',
+    name: process.env.SITE_NAME || 'Vayrei Store',
+    description: 'Toko aplikasi premium & sewa nomor OTP. Beli instan pakai saldo, akun terkirim otomatis.',
     logoUrl: '',
+    wa: String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942',
   };
   res.locals.reqPath = req.path;
   next();
@@ -231,9 +234,10 @@ app.use(async (req, res, next) => {
   const r = await db.getOne(
     `SELECT
        (SELECT COUNT(*) FROM web_orders WHERE user_id=? AND status IN ('submitting','active','received')) AS active,
-       (SELECT COUNT(*) FROM web_deposits WHERE user_id=? AND status='pending') AS pending`,
-    [u.id, u.id]);
-  res.locals.navBadges = { active: Number(r && r.active) || 0, pending: Number(r && r.pending) || 0 };
+       (SELECT COUNT(*) FROM web_deposits WHERE user_id=? AND status='pending') AS pending,
+       (SELECT COUNT(*) FROM web_prem_orders WHERE user_id=? AND status IN ('submitting','pending')) AS premPending`,
+    [u.id, u.id, u.id]);
+  res.locals.navBadges = { active: Number(r && r.active) || 0, pending: Number(r && r.pending) || 0, premPending: Number(r && r.premPending) || 0 };
   next();
 });
 
@@ -383,7 +387,7 @@ async function insertOrder(u, input, item, code, charged) {
   const cost = Number(item.amount) || 0;
   const r = await db.query(
     `INSERT INTO web_orders (user_id,pay2_id,country_id,service_name,service_code,product_id,phone,status,cost_price,charged_price,profit,expires_at_ms)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
     [
       u.id,
       String(item.id),
@@ -526,7 +530,7 @@ async function syncRemote(row, o) {
   if (Object.keys(updates).length) {
     const keys = Object.keys(updates);
     const set = keys.map((k) => `${k}=?`).join(',');
-    await db.query(`UPDATE web_orders SET ${set},updated_at=strftime('%s','now') WHERE id=?`,
+    await db.query(`UPDATE web_orders SET ${set},updated_at=(extract(epoch from now()))::bigint WHERE id=?`,
       [...keys.map((k) => updates[k]), row.id]);
     Object.assign(row, updates);
   }
@@ -563,23 +567,32 @@ async function cancelLocalOrder(u, row) {
   if (LOCAL_FINAL.includes(row.status)) throw fail(409, 'Pesanan ini sudah ditutup.');
   await pay2.cancel(row.pay2_id);
   const r = await db.query(
-    `UPDATE web_orders SET status='cancelled',refunded=1,profit=0,updated_at=strftime('%s','now') WHERE id=? AND refunded=0`,
+    `UPDATE web_orders SET status='cancelled',refunded=1,profit=0,updated_at=(extract(epoch from now()))::bigint WHERE id=? AND refunded=0`,
     [row.id]
   );
   if (r.changes) await refundLocal(u.id, Number(row.charged_price) || 0);
-  else await db.query(`UPDATE web_orders SET status='cancelled',updated_at=strftime('%s','now') WHERE id=? AND status NOT IN ('cancelled','finished')`, [row.id]);
+  else await db.query(`UPDATE web_orders SET status='cancelled',updated_at=(extract(epoch from now()))::bigint WHERE id=? AND status NOT IN ('cancelled','finished')`, [row.id]);
   row.status = 'cancelled';
   row.refunded = 1;
 }
 
 async function finishLocalOrder(u, row) {
   await pay2.finish(row.pay2_id);
-  await db.query(`UPDATE web_orders SET status='finished',updated_at=strftime('%s','now') WHERE id=? AND status NOT IN ('cancelled','finished')`, [row.id]);
+  await db.query(`UPDATE web_orders SET status='finished',updated_at=(extract(epoch from now()))::bigint WHERE id=? AND status NOT IN ('cancelled','finished')`, [row.id]);
   row.status = 'finished';
 }
 
 /* ================= halaman ================= */
-app.get('/', (req, res) => res.render('pages/landing', { title: '', hideBottomNav: true }));
+app.get('/', (req, res) => res.render('pages/landing', {
+  title: '',
+  hideBottomNav: true,
+  // Pratinjau produk populer dari katalog statis saja (tanpa panggilan API),
+  // supaya beranda tetap cepat walau katalog live sedang tidak terjangkau.
+  popular: PRODUCTS.slice(0, 8),
+  minPrice,
+  hasInstant,
+  instantStock,
+}));
 app.get('/login', (req, res) => res.render('pages/login', { error: LOGIN_ERRORS[req.query.err] || '', success: req.query.ok || '', hideBottomNav: true }));
 app.get('/register', (req, res) => res.render('pages/register', { error: REGISTER_ERRORS[req.query.err] || '', hideBottomNav: true }));
 app.get('/terms', (req, res) => res.render('pages/terms', { title: 'Syarat & Ketentuan', hideBottomNav: true }));
@@ -597,7 +610,7 @@ app.post('/register', async (req, res) => {
   const dupeName = await db.getOne('SELECT id FROM web_users WHERE LOWER(name)=?', [name.toLowerCase()]);
   if (dupeName) return res.redirect('/register?err=username-terpakai');
   try {
-    const r = await db.query('INSERT INTO web_users (name,email,password) VALUES (?,?,?)', [name, email, hashPassword(password)]);
+    const r = await db.query('INSERT INTO web_users (name,email,password) VALUES (?,?,?) RETURNING id', [name, email, hashPassword(password)]);
     await newSession(req);
     req.session.userId = r.lastInsertRowid;
     res.redirect('/otp');
@@ -942,6 +955,215 @@ app.post('/otp/orders/:id/cancel', requireAuth, async (req, res) => {
   }
 });
 
+/* ================= toko aplikasi premium =================
+   Alur beli sama seperti OTP: potong saldo dulu, order ke provider, lalu
+   refund penuh bila provider gagal. Harga yang ditagih adalah harga jual
+   LIVE (modal Dongtube +30% bulat ke Rp500) — bukan harga katalog statis —
+   karena modal bisa berubah; harga katalog hanya tampilan awal. */
+const PREM_ACTIVE_STATUSES = ['submitting', 'pending'];
+const waUrl = (wa, text) => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+
+function premOrderShape(row) {
+  let accounts = [];
+  try {
+    const parsed = row.account_json ? JSON.parse(row.account_json) : null;
+    if (Array.isArray(parsed)) accounts = parsed;
+  } catch (e) { accounts = []; }
+  return {
+    id: String(row.id),
+    status: row.status,
+    product_name: row.product_name || '',
+    variant_label: row.variant_label || '',
+    charged: Number(row.charged_price) || 0,
+    refunded: Boolean(row.refunded),
+    accounts,
+    createdAt: new Date((row.created_at || 0) * 1000),
+  };
+}
+
+/* Akun hanya diteruskan apa adanya saat order sukses (email, password,
+   dan cara login bila ada); tidak ada akun yang dibuat atau ditebak lokal. */
+function premAccountsFrom(order) {
+  const raw = (order && order.accounts) || [];
+  if (!Array.isArray(raw)) return [];
+  return raw.map((a) => {
+    if (typeof a === 'string') return { raw: a };
+    if (!a || typeof a !== 'object') return { raw: String(a) };
+    const out = { ...a };
+    if (!out.cara_login) out.cara_login = a.cara_login || a.login_instructions || a.instructions || a.note || null;
+    return out;
+  });
+}
+
+function mapPremError(e) {
+  if (e.status === 429) return fail(429, e.message || 'Terlalu banyak permintaan, tunggu sebentar.', 'rate_limited');
+  return fail(Number(e.status) || 500, e.message || 'Pesanan premium tidak dapat dibuat saat ini.', e.reason || null);
+}
+
+async function placePremOrder(u, rawInput) {
+  const input = rawInput || {};
+  const product = productById(String(input.product_id || '').trim());
+  if (!product) throw fail(404, 'Produk tidak ditemukan.');
+  const variantIndex = Math.floor(Number(input.variant_index));
+  const variant = product.variants[variantIndex];
+  if (!variant) throw fail(404, 'Varian tidak ditemukan.');
+  const wa = String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942';
+  const manualText = `Halo Vayrei Store, saya mau order ${product.name} ${variant.label}`;
+
+  let live;
+  try {
+    live = await fetchLiveCatalog();
+  } catch (e) {
+    throw fail(503, 'Katalog premium sedang tidak tersedia. Coba lagi sebentar lagi.', 'provider_down');
+  }
+  const match = matchVariant(product, variantIndex, live);
+  if (!match) {
+    // Tidak ada di katalog Dongtube = produk manual (Padlet), bukan instan.
+    return { manual: true, error: 'Produk ini tidak tersedia untuk pengiriman instan. Order manual via WhatsApp.', whatsapp: wa, wa_url: waUrl(wa, manualText) };
+  }
+  if (!match.available) throw fail(409, 'Stok produk ini sedang habis.', 'out_of_stock');
+
+  const charged = match.livePrice;
+  const cost = match.cost;
+  const debit = await db.query('UPDATE web_users SET balance=balance-? WHERE id=? AND balance>=?', [charged, u.id, charged]);
+  if (!debit.changes) throw fail(402, 'Saldo tidak cukup. Silakan isi saldo terlebih dahulu.', 'insufficient_balance');
+
+  let data;
+  try {
+    data = await pay2.premOrder({ product_id: match.dongtubeId, qty: 1 });
+  } catch (e) {
+    await refundLocal(u.id, charged);
+    throw mapPremError(e);
+  }
+
+  if (data.duplicate) {
+    // Idempotensi Dongtube: order identik dalam 90 detik mengembalikan order
+    // yang sama tanpa memotong saldo dua kali. Kembalikan saldo lalu
+    // tunjukkan pesanan yang sudah ada (atau tolak bila belum tercatat).
+    const dongtubeId = String((data.order && (data.order._id || data.order.id || data.order.order_id)) || '');
+    const existing = dongtubeId
+      ? await db.getOne('SELECT * FROM web_prem_orders WHERE user_id=? AND dongtube_order_id=?', [u.id, dongtubeId])
+      : null;
+    await refundLocal(u.id, charged);
+    if (!existing) throw fail(409, 'Permintaan sama baru saja dibuat. Tunggu sebentar lalu coba lagi.', 'duplicate');
+    return { success: true, duplicate: true, order: premOrderShape(existing) };
+  }
+
+  const order = (data && data.order) || data || {};
+  const status = String(order.status || 'pending');
+  const dongtubeOrderId = String(order._id || order.id || order.order_id || '');
+  const accounts = status === 'success' ? premAccountsFrom(order) : [];
+  const failed = status === 'failed';
+  const r = await db.query(
+    `INSERT INTO web_prem_orders (user_id,dongtube_order_id,product_id,product_name,variant_label,account_json,status,cost_price,charged_price,profit,refunded)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
+    [
+      u.id,
+      dongtubeOrderId || null,
+      product.id,
+      product.name,
+      variant.label,
+      accounts.length ? JSON.stringify(accounts) : null,
+      failed ? 'failed' : status,
+      cost,
+      charged,
+      failed ? 0 : charged - cost,
+      failed ? 1 : 0,
+    ]
+  );
+  if (failed) await refundLocal(u.id, charged);
+  const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [r.lastInsertRowid]);
+  return { success: true, duplicate: false, order: premOrderShape(row) };
+}
+
+/* Sinkronkan satu pesanan premium yang masih menunggu ke status provider:
+   sukses -> simpan akun; gagal -> tandai gagal dan refund penuh. */
+async function refreshPremOrder(row) {
+  if (!PREM_ACTIVE_STATUSES.includes(row.status) || !row.dongtube_order_id) return row;
+  let data;
+  try {
+    data = await pay2.premStatus(row.dongtube_order_id);
+  } catch (e) {
+    return row; // provider tidak terjangkau: biarkan status tersimpan apa adanya
+  }
+  const order = (data && data.order) || data || {};
+  const status = String(order.status || row.status);
+  if (status === row.status) return row;
+  const updates = { status };
+  if (status === 'success') {
+    const accounts = premAccountsFrom(order);
+    if (accounts.length) updates.account_json = JSON.stringify(accounts);
+  }
+  if (status === 'failed' && !row.refunded) {
+    updates.refunded = 1;
+    updates.profit = 0;
+  }
+  const wasRefunded = Boolean(row.refunded);
+  const keys = Object.keys(updates);
+  await db.query(`UPDATE web_prem_orders SET ${keys.map((k) => `${k}=?`).join(',')},updated_at=(extract(epoch from now()))::bigint WHERE id=?`,
+    [...keys.map((k) => updates[k]), row.id]);
+  Object.assign(row, updates);
+  if (status === 'failed' && !wasRefunded) await refundLocal(row.user_id, Number(row.charged_price) || 0);
+  return row;
+}
+
+app.get('/toko', async (req, res) => {
+  const { products, liveAvailable } = await loadPremiumCatalog();
+  res.render('pages/toko', {
+    title: 'Toko',
+    products,
+    categories: CATEGORIES,
+    liveAvailable,
+    minPrice,
+    hasInstant,
+    instantStock,
+  });
+});
+
+app.get('/produk/:id', async (req, res) => {
+  const product = productById(req.params.id);
+  if (!product) return res.redirect('/toko');
+  const { products, liveAvailable } = await loadPremiumCatalog();
+  const live = products.find((p) => p.id === product.id) || product;
+  res.render('pages/produk', {
+    title: product.name,
+    product: live,
+    liveAvailable,
+    balance: res.locals.user ? Number(res.locals.user.balance) || 0 : null,
+  });
+});
+
+app.post('/toko/order', requireAuthJson, async (req, res) => {
+  try {
+    const out = await placePremOrder(res.locals.user, req.body || {});
+    if (out.manual) return res.status(404).json({ error: out.error, whatsapp: out.whatsapp, wa_url: out.wa_url });
+    res.json(out);
+  } catch (e) {
+    sendError(res, e, 'Pesanan tidak dapat dibuat.');
+  }
+});
+
+app.get('/toko/order/:id/status', requireAuthJson, async (req, res) => {
+  try {
+    const u = res.locals.user;
+    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=? AND user_id=?', [req.params.id, u.id]);
+    if (!row) throw fail(404, 'Pesanan tidak ditemukan.');
+    if (PREM_ACTIVE_STATUSES.includes(row.status)) await refreshPremOrder(row);
+    res.json({ success: true, order: premOrderShape(row) });
+  } catch (e) {
+    sendError(res, e, 'Status pesanan gagal diperiksa.');
+  }
+});
+
+app.get('/pesanan', requireAuth, async (req, res) => {
+  const u = res.locals.user;
+  const rows = await db.getAll('SELECT * FROM web_prem_orders WHERE user_id=? ORDER BY id DESC LIMIT 50', [u.id]);
+  res.render('pages/pesanan', {
+    title: 'Pesanan',
+    orders: rows.map(premOrderShape),
+  });
+});
+
 /* ================= deposit ================= */
 function depositView(r) {
   return {
@@ -1017,7 +1239,7 @@ app.get('/api/invoice/:id', requireAuthJson, async (req, res) => {
       const data = await pay2.invoiceStatus(row.reference);
       status = String(data.status || 'pending');
       if (status === 'paid' || status === 'success') {
-        const r = await db.query(`UPDATE web_deposits SET status='paid',paid_at=strftime('%s','now') WHERE id=? AND status='pending'`, [row.id]);
+        const r = await db.query(`UPDATE web_deposits SET status='paid',paid_at=(extract(epoch from now()))::bigint WHERE id=? AND status='pending'`, [row.id]);
         if (r.changes) await refundLocal(u.id, Number(row.amount) || 0);
         status = 'paid';
       } else if (status !== 'pending') {
@@ -1054,11 +1276,19 @@ app.get('/admin', requireAuth, requireAdmin, async (req, res) => {
     FROM web_orders`);
   const statMonth = await db.getOne(`SELECT COUNT(*) AS orders,
       COALESCE(SUM(CASE WHEN refunded=0 THEN profit ELSE 0 END),0) AS profit
-    FROM web_orders WHERE created_at >= strftime('%s','now','start of month')`);
+    FROM web_orders WHERE created_at >= (extract(epoch from date_trunc('month', now())))::bigint`);
   const statusStat = await db.getAll(`SELECT status, COUNT(*) AS n,
       COALESCE(SUM(CASE WHEN refunded=0 THEN profit ELSE 0 END),0) AS profit
     FROM web_orders GROUP BY status ORDER BY n DESC`);
   const balanceStat = await db.getOne(`SELECT COALESCE(SUM(balance),0) AS total, COUNT(*) AS n FROM web_users`);
+  // Ringkasan aplikasi premium (terpisah dari OTP): pesanan, pendapatan, profit.
+  const premStat = await db.getOne(`SELECT COUNT(*) AS orders,
+      COALESCE(SUM(charged_price),0) AS revenue,
+      COALESCE(SUM(cost_price),0) AS cost,
+      COALESCE(SUM(CASE WHEN refunded=0 THEN profit ELSE 0 END),0) AS profit,
+      COALESCE(SUM(CASE WHEN refunded=1 THEN charged_price ELSE 0 END),0) AS refunded
+    FROM web_prem_orders`);
+  const premOrders = await db.getAll('SELECT * FROM web_prem_orders ORDER BY id DESC LIMIT 20');
   res.render('pages/admin', {
     title: 'Admin',
     users,
@@ -1067,6 +1297,8 @@ app.get('/admin', requireAuth, requireAdmin, async (req, res) => {
     statMonth,
     statusStat,
     balanceStat,
+    premStat,
+    premOrders,
     markup: setting ? setting.value : '30',
     error: ADMIN_ERRORS[req.query.err] || '',
     success: ADMIN_SUCCES[req.query.ok] || '',
@@ -1113,7 +1345,7 @@ app.post('/admin/users/:id/edit', requireAuth, requireAdmin, async (req, res) =>
     await db.query('UPDATE web_users SET name=?,email=?,role=?,markup_percent=? WHERE id=?',
       [name, email, role, markupVal, id]);
     if (amount !== null && op === 'add') await db.query('UPDATE web_users SET balance=balance+? WHERE id=?', [amount, id]);
-    else if (amount !== null && op === 'sub') await db.query('UPDATE web_users SET balance=MAX(0,balance-?) WHERE id=?', [amount, id]);
+    else if (amount !== null && op === 'sub') await db.query('UPDATE web_users SET balance=GREATEST(0,balance-?) WHERE id=?', [amount, id]);
     else if (amount !== null && op === 'set') await db.query('UPDATE web_users SET balance=? WHERE id=?', [amount, id]);
     return res.redirect('/admin?edit=' + id + '&ok=user');
   } catch (e) {
@@ -1128,6 +1360,7 @@ app.post('/admin/users/:id/delete', requireAuth, requireAdmin, async (req, res) 
   const target = await db.getOne('SELECT id FROM web_users WHERE id=?', [id]);
   if (!target) return res.redirect('/admin?err=user-tidak-ada');
   await db.query('DELETE FROM web_orders WHERE user_id=?', [id]);
+  await db.query('DELETE FROM web_prem_orders WHERE user_id=?', [id]);
   await db.query('DELETE FROM web_deposits WHERE user_id=?', [id]);
   await db.query('DELETE FROM web_users WHERE id=?', [id]);
   res.redirect('/admin?ok=hapus');
@@ -1160,12 +1393,12 @@ const ready = (async () => {
     await ensureBooted();
   } catch (e) {
     if (db.isDown() || e.reason === 'db_down') {
-      // Koneksi ke API DongtubeDB gagal: tetap jalankan proses dalam mode
+      // Koneksi ke Supabase gagal: tetap jalankan proses dalam mode
       // perawatan. Gate di awal menolak semua permintaan dan mengulang boot
       // sampai ada percobaan koneksi yang berhasil.
-      console.error(`[db] mode perawatan aktif: koneksi DongtubeDB gagal (${e && e.message}). Semua permintaan ditolak sampai pulih.`);
+      console.error(`[db] mode perawatan aktif: koneksi Supabase gagal (${e && e.message}). Semua permintaan ditolak sampai pulih.`);
       if (require.main === module) {
-        app.listen(PORT, () => console.log(`Dongtube Web mode perawatan di http://localhost:${PORT}`));
+        app.listen(PORT, () => console.log(`Vayrei Store mode perawatan di http://localhost:${PORT}`));
       }
       return;
     }
@@ -1179,7 +1412,7 @@ const ready = (async () => {
   // function dan Vercel memanggilnya langsung; gerbang di awal menunggu boot.
   // node server.js di VPS tetap seperti biasa.
   if (require.main === module) {
-    app.listen(PORT, () => console.log(`Dongtube Web running on http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`Vayrei Store running on http://localhost:${PORT}`));
   }
 })();
 // Pasang penangkap kosong: request pertama bisa meng-await ready setelah
