@@ -132,6 +132,23 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+/* Gambar OG (og:image) disajikan dari file base64 teks, bukan dari file
+   JPEG biner: push ke GitHub lewat Muse hanya bisa membawa file teks
+   UTF-8, jadi JPEG biner public/img/og.jpg tidak pernah sampai ke repo
+   dan og:image 404 di live. Buffer di-decode sekali saat boot dan
+   di-cache di memori; rute ini dipasang SEBELUM express.static supaya
+   selalu menang, di lokal maupun di Vercel. */
+let ogImageBuffer = null;
+try {
+  const ogB64 = require('fs').readFileSync(path.join(__dirname, 'public', 'img', 'og.jpg.b64'), 'utf8').trim();
+  ogImageBuffer = Buffer.from(ogB64, 'base64');
+} catch (e) { ogImageBuffer = null; }
+app.get('/img/og.jpg', (req, res) => {
+  if (!ogImageBuffer || ogImageBuffer.length < 100) return res.status(404).send('Not found');
+  res.type('image/jpeg');
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.send(ogImageBuffer);
+});
 app.use(express.static(path.join(__dirname, 'public')));
 // trust proxy 1: nginx di depan mengirim X-Forwarded-Proto, sehingga cookie
 // Secure hanya terpasang pada koneksi HTTPS sungguhan (akses langsung :3002 tetap jalan).

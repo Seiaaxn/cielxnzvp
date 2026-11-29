@@ -131,7 +131,7 @@ function makeClient(port) {
     });
     if (opts.jar) applyJar(opts.jar, res);
     const text = await res.text();
-    return { status: res.status, text, location: res.headers.get('location'), robots: res.headers.get('x-robots-tag') };
+    return { status: res.status, text, location: res.headers.get('location'), robots: res.headers.get('x-robots-tag'), contentType: res.headers.get('content-type') };
   }
   return { req };
 }
@@ -204,6 +204,7 @@ function makeClient(port) {
     assert.ok(home.text.includes('property="og:url"'), 'og:url tidak ada');
     const img = await client.req('GET', '/img/og.jpg');
     assert.strictEqual(img.status, 200, `og.jpg ${img.status}`);
+    assert.ok(String(img.contentType || '').includes('image/jpeg'), `og.jpg content-type ${img.contentType} (harus image/jpeg dari public/img/og.jpg.b64)`);
     const toko = await client.req('GET', '/toko');
     assert.ok(toko.text.includes('property="og:title" content="Toko - Ciel Store"'), 'og:title toko salah');
     assert.ok(toko.text.includes('background: var(--brand)'), 'chip aktif tidak biru');
