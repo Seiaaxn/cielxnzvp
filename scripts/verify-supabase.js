@@ -387,7 +387,7 @@ function makeClient(port) {
 
   await check('Harga & stok instan real-time: /api/live/produk pakai katalog segar + stok segar /stock, bukan harga statis products.js', async () => {
     // Canva Pro Invite 1 Bulan: modal stub diubah ke Rp2.000 supaya harga
-    // live (Rp4.000) berbeda dari harga statis (Rp1.500) — membuktikan
+    // live (Rp3.500) berbeda dari harga statis (Rp1.500) — membuktikan
     // harga tampil mengikuti Dongtube, bukan file products.js.
     premCatalog = [
       { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
@@ -403,19 +403,20 @@ function makeClient(port) {
       assert.ok(p.fetchedAt, 'tidak ada fetchedAt');
       const v = p.variants[0];
       assert.strictEqual(v.label, 'Pro Invite 1 Bulan (Instan)');
-      assert.strictEqual(v.price, 4000, `harga live ${v.price}, seharusnya 2000 + komisi 2000 -> 4000`);
+      assert.strictEqual(v.price, 3500, `harga live ${v.price}, seharusnya 2000 + komisi 1500 -> 3500`);
       assert.strictEqual(v.stock, 7, `stok ${v.stock}, seharusnya stok segar 7 bukan stok katalog 45`);
       assert.strictEqual(v.stockSource, 'fresh');
       assert.strictEqual(v.available, true);
       // Halaman produk SSR ikut memakai harga live yang sama.
       const page = await client.req('GET', '/produk/canva');
       assert.strictEqual(page.status, 200, `produk canva ${page.status}`);
-      assert.ok(page.text.includes('Rp4.000'), 'halaman produk tidak menampilkan harga live Rp4.000');
+      assert.ok(page.text.includes('Rp3.500'), 'halaman produk tidak menampilkan harga live Rp3.500');
+      assert.ok(page.text.includes('Harga live dari penyedia'), 'teks harga live hilang di produk instan');
       assert.ok(page.text.includes('Stok 7'), 'halaman produk tidak menampilkan stok segar 7');
       assert.ok(page.text.includes("'/api/live/produk/'"), 'skrip polling live tidak ada di halaman produk');
       assert.ok(page.text.includes('setInterval(refreshLive, 20000)'), 'polling 20 detik tidak ada');
       // Landing "Mulai dari": Canva termurah tetap Rp3.000 (varian manual
-      // Member 1 Bulan), karena harga live Invite (Rp4.000) kini lebih mahal
+      // Member 1 Bulan), karena harga live Invite (Rp3.500) kini lebih mahal
       // dari varian manual termurah. Kelive-an terbukti lewat endpoint dan
       // halaman produk di atas.
       const home = await client.req('GET', '/');
@@ -451,13 +452,13 @@ function makeClient(port) {
       assert.strictEqual(canva.instantStock, 7, `stok ${canva.instantStock}, seharusnya stok segar 7 bukan stok katalog 45`);
       assert.strictEqual(canva.hasInstant, true);
       // Harga mulai live dibuktikan lewat Viu: varian instan Lifetime
-      // (modal 520 + komisi 2000 = 2520) lebih murah dari varian manual
+      // (modal 520 + komisi 1500 = 2020) lebih murah dari varian manual
       // termurah Viu (Rp9.000), jadi minPrice ikut harga live. Canva tidak
-      // bisa dipakai: harga live Invite (4000) lebih mahal dari manual
+      // bisa dipakai: harga live Invite (3500) lebih mahal dari manual
       // termurahnya (3000), jadi minPrice Canva tetap 3000.
       const viu = p.products.find((x) => x.id === 'viu');
       assert.ok(viu, 'viu tidak ada di bulk live');
-      assert.strictEqual(viu.minPrice, 2520, `harga mulai live ${viu.minPrice}, seharusnya 520 + komisi 2000 -> 2520`);
+      assert.strictEqual(viu.minPrice, 2020, `harga mulai live ${viu.minPrice}, seharusnya 520 + komisi 1500 -> 2020`);
       const manual = p.products.find((x) => x.id === 'youtube');
       assert.ok(manual && manual.hasInstant === false, 'youtube seharusnya tanpa instan');
       // Cache 20 detik: panggilan kedua mengembalikan fetchedAt yang sama
@@ -471,8 +472,8 @@ function makeClient(port) {
       const r2 = await client.req('GET', '/api/live/toko');
       const p2 = JSON.parse(r2.text);
       assert.strictEqual(p2.fetchedAt, p.fetchedAt, 'bulk live tidak di-cache 20 detik');
-      assert.strictEqual(p2.products.find((x) => x.id === 'viu').minPrice, 2520, 'cache bulk live tidak dipakai');
-      // Setelah reset cache, angka baru ikut stub (Viu modal 1000 -> 3000).
+      assert.strictEqual(p2.products.find((x) => x.id === 'viu').minPrice, 2020, 'cache bulk live tidak dipakai');
+      // Setelah reset cache, angka baru ikut stub (Viu modal 1000 -> 2500).
       resetBulkLiveCache();
       premCatalog = [
         { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
@@ -481,7 +482,7 @@ function makeClient(port) {
       ];
       const r3 = await client.req('GET', '/api/live/toko');
       const p3 = JSON.parse(r3.text);
-      assert.strictEqual(p3.products.find((x) => x.id === 'viu').minPrice, 3000, 'harga bulk setelah reset cache tidak ikut stub');
+      assert.strictEqual(p3.products.find((x) => x.id === 'viu').minPrice, 2500, 'harga bulk setelah reset cache tidak ikut stub');
       assert.strictEqual(p3.products.find((x) => x.id === 'canva').instantStock, 10, 'stok bulk setelah reset cache tidak ikut stub');
       // Halaman toko memuat skrip polling bulk.
       const page = await client.req('GET', '/toko');
@@ -545,6 +546,8 @@ function makeClient(port) {
     assert.ok(r.text.includes('mau order aplikasi '), 'teks WA order baru tidak ada di detail produk');
     assert.ok(r.text.includes("toLowerCase() + ' ciel'"), 'teks WA order tanpa akhiran ciel');
     assert.ok(!r.text.includes('saya mau order'), 'teks WA order lama masih ada di detail produk');
+    // Deskripsi produk manual tidak boleh menyebut harga live dari penyedia.
+    assert.ok(!r.text.includes('Harga live dari penyedia'), 'teks harga live tampil di produk manual');
     // Saat sudah masuk pun tetap tidak ada tombol Order saldo.
     const l = await client.req('GET', '/produk/youtube', { jar: jarCiel });
     assert.strictEqual(l.status, 200, `status login ${l.status}`);
@@ -848,17 +851,17 @@ function makeClient(port) {
     assert.strictEqual(basicOnly.status, 200, `Basic Auth saja ${basicOnly.status}`);
     assert.ok(basicOnly.text.includes('Panel Admin'), 'Basic Auth tidak membuka panel admin');
     // Basic Auth juga boleh ubah komisi.
-    const basicPost = await client.req('POST', '/admin/commission', { form: { commission: '2000' }, headers: { Authorization: basicAuth } });
+    const basicPost = await client.req('POST', '/admin/commission', { form: { commission: '1500' }, headers: { Authorization: basicAuth } });
     assert.ok([301, 302, 303].includes(basicPost.status), `Basic Auth ubah komisi ${basicPost.status}`);
     const saved = await db.getOne("SELECT value FROM web_settings WHERE key='default_commission'");
-    assert.strictEqual(saved.value, '2000', `komisi via Basic Auth tersimpan ${saved.value}`);
+    assert.strictEqual(saved.value, '1500', `komisi via Basic Auth tersimpan ${saved.value}`);
     // Akun biasa/member yang sudah masuk ditolak 403.
     const biasa = await client.req('GET', '/admin', { jar: jarBudi });
     assert.strictEqual(biasa.status, 403, `akun biasa masuk admin: ${biasa.status}`);
     assert.ok(biasa.text.includes('Akses ditolak'), 'halaman 403 tanpa pesan penolakan');
     assert.ok(biasa.text.includes('budi@ciel.test'), 'halaman 403 tidak menampilkan akun yang masuk');
     assert.ok(biasa.text.includes('Kembali ke Beranda'), 'halaman 403 tanpa tombol kembali');
-    const biasaPost = await client.req('POST', '/admin/commission', { form: { commission: '2000' }, jar: jarBudi });
+    const biasaPost = await client.req('POST', '/admin/commission', { form: { commission: '1500' }, jar: jarBudi });
     assert.strictEqual(biasaPost.status, 403, `akun biasa ubah komisi: ${biasaPost.status}`);
     // Akun admin (sesi login) bisa membuka.
     await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
@@ -909,22 +912,22 @@ function makeClient(port) {
 
   await check('POST /admin/commission -> komisi tersimpan; harga CapCut tetap (fixedPrice Padlet)', async () => {
     await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
-    const m = await client.req('POST', '/admin/commission', { form: { commission: '2000' }, jar: jarBudi });
+    const m = await client.req('POST', '/admin/commission', { form: { commission: '1500' }, jar: jarBudi });
     assert.ok([301, 302, 303].includes(m.status), `komisi ${m.status}`);
     const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_commission'");
-    assert.strictEqual(row.value, '2000', `komisi tersimpan ${row.value}`);
+    assert.strictEqual(row.value, '1500', `komisi tersimpan ${row.value}`);
     // Rumus komisi tetap (rupiah, bukan persen): modal + komisi.
-    // Komisi 1000 -> harga naik Rp1.000 (3900 -> 4900), 2000 -> 5900, 5000 -> 8900.
+    // Komisi 1000 -> harga naik Rp1.000 (3900 -> 4900), 1500 -> 5400, 5000 -> 8900.
     const { sellPrice } = require('../lib/premium');
-    assert.strictEqual(sellPrice(8450, 2000), 10450, 'rumus komisi tetap berubah');
+    assert.strictEqual(sellPrice(8450, 1500), 9950, 'rumus komisi tetap berubah');
     assert.strictEqual(sellPrice(3900, 1000), 4900, 'komisi 1000 harus menaikkan harga Rp1.000');
-    assert.strictEqual(sellPrice(3900, 2000), 5900, 'komisi 2000 harus menaikkan harga Rp2.000');
+    assert.strictEqual(sellPrice(3900, 1500), 5400, 'komisi 1500 harus menaikkan harga Rp1.500');
     assert.strictEqual(sellPrice(3900, 5000), 8900, 'komisi 5000 harus menaikkan harga Rp5.000');
     // Tapi harga CapCut TIDAK mengikuti komisi: varian instan CapCut memakai
     // harga tetap dari Padlet (fixedPrice), bukan harga live Dongtube.
     const p = await client.req('GET', '/produk/capcut');
     assert.ok(p.text.includes('Rp17.000'), 'harga CapCut bukan Rp17.000 (fixed Padlet)');
-    assert.ok(!p.text.includes('Rp10.450'), 'harga CapCut masih mengikuti komisi live');
+    assert.ok(!p.text.includes('Rp9.950'), 'harga CapCut masih mengikuti komisi live');
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 

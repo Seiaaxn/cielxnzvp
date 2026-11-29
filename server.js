@@ -85,7 +85,7 @@ async function bootSteps() {
   if (!instanceMarker) {
     await db.query(`INSERT INTO web_settings (key,value) VALUES ('db_instance_id',?) ON CONFLICT(key) DO NOTHING`, [crypto.randomUUID()]);
   }
-  const commissionSetting = process.env.DEFAULT_COMMISSION || '2000';
+  const commissionSetting = process.env.DEFAULT_COMMISSION || '1500';
   await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_commission',?) ON CONFLICT(key) DO NOTHING`, [String(commissionSetting)]);
   booted = true;
   bootRetryAt = 0;
@@ -383,8 +383,8 @@ function requireAdmin(req, res, next) {
 
 async function getCommission() {
   const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_commission'");
-  const v = row ? Number(row.value) : 2000;
-  return Number.isFinite(v) && v >= 0 ? v : 2000;
+  const v = row ? Number(row.value) : 1500;
+  return Number.isFinite(v) && v >= 0 ? v : 1500;
 }
 
 /* Tambah saldo ke akun (dipakai dua arah yang sama: kredit deposit yang
@@ -994,7 +994,7 @@ app.get('/admin', requireAdmin, async (req, res) => {
     statMonth,
     statusStat,
     premOrders: premOrders.map(premOrderShape),
-    commission: setting ? setting.value : '2000',
+    commission: setting ? setting.value : '1500',
     dongtubeBalance,
     PRODUCTS,
     priceOverrides: await getPriceOverrides(),

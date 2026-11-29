@@ -79,7 +79,7 @@
       <li><%= product.warranty %></li>
       <% (product.notes || []).forEach(function(n) { %><li><%= n %></li><% }); %>
       <li id="descNote"></li>
-      <% if (liveAvailable) { %><li>Harga live dari penyedia.</li><% } %>
+      <% if (liveAvailable && product.variants.some((v) => v.instant)) { %><li>Harga live dari penyedia.</li><% } %>
     </ul>
   </details>
 
