@@ -21,6 +21,9 @@
   .side-overlay { position: fixed; inset: 0; z-index: 49; background: rgba(15,23,42,.45); backdrop-filter: blur(2px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
   .side-overlay.show { opacity: 1; visibility: visible; }
   @media (min-width: 1024px) { .side-overlay { display: none; } }
+  .theme-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 0; color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  .theme-btn:hover { background: rgba(255,255,255,.10); }
+  button.side-link { width: 100%; background: transparent; border: 0; font: inherit; cursor: pointer; text-align: left; }
 </style>
 
 <div class="app-topbar">
@@ -32,9 +35,12 @@
       <span class="text-white font-bold text-[15px] truncate"><%= settings.name %></span><%- include('verified-badge') %>
     <% } %>
   </a>
-  <button id="sidebarToggle" type="button" class="side-burger" aria-label="Buka menu">
-    <span></span><span></span><span></span>
-  </button>
+  <div class="flex items-center gap-1 shrink-0">
+    <button type="button" class="theme-btn js-theme-toggle" aria-label="Ubah ke mode terang"><i class="fa-solid fa-sun"></i></button>
+    <button id="sidebarToggle" type="button" class="side-burger" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </div>
 
 <aside id="appSidebar" class="app-sidebar" aria-label="Navigasi utama">
@@ -78,6 +84,7 @@
   </nav>
 
   <div class="p-3 shrink-0">
+    <button type="button" class="side-link js-theme-toggle" aria-label="Ubah ke mode terang"><i class="fa-solid fa-sun"></i><span class="theme-label">Mode Terang</span></button>
     <% if (user) { %>
       <a href="/logout" class="side-link"><i class="fa-solid fa-right-from-bracket"></i> Keluar</a>
     <% } else { %>
@@ -114,5 +121,26 @@
   sidebar.querySelectorAll('[data-nav]').forEach(function (a) {
     if (a.dataset.nav === key) a.classList.add('is-active');
   });
+  // Tema terang/gelap: pilihan tersimpan di localStorage, diterapkan di <head>.
+  function applyTheme(theme) {
+    var dark = theme !== 'light';
+    document.documentElement.classList.toggle('dark', dark);
+    try { localStorage.setItem('vayrei-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute('content', dark ? '#000000' : '#ffffff');
+    document.querySelectorAll('.js-theme-toggle').forEach(function (b) {
+      var icon = b.querySelector('i');
+      if (icon) icon.className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      var label = b.querySelector('.theme-label');
+      if (label) label.textContent = dark ? 'Mode Terang' : 'Mode Gelap';
+      b.setAttribute('aria-label', dark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap');
+    });
+  }
+  document.querySelectorAll('.js-theme-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+  });
+  applyTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 })();
 </script>

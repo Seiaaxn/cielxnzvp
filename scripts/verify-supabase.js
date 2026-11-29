@@ -160,6 +160,11 @@ function makeClient(port) {
     assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
     assert.ok(r.text.includes('Hubungi Admin'), 'tautan Hubungi Admin tidak ada di footer');
     assert.ok(!r.text.includes('Hubungi Admin ('), 'nomor WA masih tampil di footer');
+    assert.ok(r.text.includes('Beranda'), 'menu Beranda tidak ada');
+    assert.ok(!r.text.includes('Dashboard'), 'menu masih berbahasa Inggris');
+    assert.ok((r.text.match(/js-theme-toggle/g) || []).length >= 2, 'tombol tema kurang dari 2');
+    assert.ok(r.text.includes("localStorage.getItem('vayrei-theme')"), 'skrip tema di head tidak ada');
+    assert.ok(r.text.includes('Mode Terang'), 'label tombol tema tidak ada');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
