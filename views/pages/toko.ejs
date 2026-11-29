@@ -12,14 +12,14 @@
   .chip.is-on { background: #16a34a; color: #fff; border-color: #16a34a; }
   #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
 
-  .faq-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 18px; overflow: hidden; transition: border-color .2s ease; }
+  .faq-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden; transition: border-color .2s ease; }
   .faq-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; font-weight: 800; font-size: 13px; letter-spacing: -.01em; }
   .faq-card summary::-webkit-details-marker { display: none; }
   .faq-card[open] summary i { transform: rotate(180deg); }
   .faq-card[open] { border-color: rgba(34,197,94,.45); }
   .faq-answer { padding: 0 18px 15px; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
 
-  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
   .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
   /* Panggung kaca biru tempat ikon aplikasi berdiri */
   .podium { position: relative; aspect-ratio: 5 / 4; overflow: hidden;
@@ -41,7 +41,7 @@
   .podium-icon img { width: 74%; height: 74%; object-fit: contain; }
   .badge-instan { position: absolute; z-index: 3; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 8px; border-radius: 999px; background: #facc15; color: #1a1400; font-size: 10px; font-weight: 800; }
-  .btn-order { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 38px; border-radius: 12px;
+  .btn-order { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: 12px;
     background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; transition: background .2s ease; }
   .p-card:hover .btn-order { background: #15b34f; }
 </style>
@@ -118,7 +118,7 @@
             <% } %>
           </span>
         </div>
-        <div class="p-3.5">
+        <div class="p-4">
           <div class="flex items-start justify-between gap-2">
             <h3 class="text-[14px] font-bold ink leading-snug"><%= p.name %></h3>
             <% if (instan) { %>

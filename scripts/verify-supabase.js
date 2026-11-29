@@ -193,6 +193,7 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Masuk untuk Order'), 'tidak ada ajakan masuk');
     assert.ok(r.text.includes('Masuk dulu'), 'tidak ada penjelasan login wajib');
+    assert.ok(r.text.includes('href="/toko"'), 'tautan kembali tidak mengarah ke /toko');
     assert.ok(!r.text.includes('id="waInput"'), 'input WA tampil padahal belum login');
     assert.ok(!r.text.includes('id="buyBtn"'), 'tombol Order tampil padahal belum login');
   });
