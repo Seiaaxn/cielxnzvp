@@ -62,9 +62,15 @@
   <% if (user) { %>
   <div class="mx-4 mb-4 rounded-[16px] side-card p-3.5 shrink-0">
     <p class="text-[12px] font-bold side-brand truncate"><%= user.name || user.email %></p>
+    <% if (typeof dongtubeBalance !== 'undefined' && dongtubeBalance !== null) { %>
+    <p class="text-[11px] side-faint mt-0.5">Saldo Dongtube</p>
+    <p class="text-[17px] font-extrabold side-brand leading-tight">Rp <%= Number(dongtubeBalance).toLocaleString('id-ID') %></p>
+    <p class="text-[11px] side-faint mt-1">Dompet kamu: Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></p>
+    <% } else { %>
     <p class="text-[11px] side-faint mt-0.5">Saldo kamu</p>
     <p class="text-[17px] font-extrabold side-brand leading-tight">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></p>
     <a href="/deposit" class="mt-2.5 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-finance-blue text-white text-[12px] font-extrabold"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
+    <% } %>
   </div>
   <% } %>
 

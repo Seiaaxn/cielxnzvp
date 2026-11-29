@@ -226,6 +226,18 @@ async function currentUser(req) {
 
 app.use(async (req, res, next) => {
   res.locals.user = await currentUser(req);
+  // Admin melihat saldo Dongtube asli (API Key) di sidebar, bukan saldo dompetnya.
+  // Di-cache 60 detik di pay2.balance; kunci tidak ada / provider gagal -> null.
+  res.locals.dongtubeBalance = null;
+  if (res.locals.user && res.locals.user.role === 'admin') {
+    try {
+      const b = await pay2.balance();
+      const v = Number(b && b.balance);
+      if (Number.isFinite(v)) res.locals.dongtubeBalance = v;
+    } catch (e) {
+      res.locals.dongtubeBalance = null;
+    }
+  }
   next();
 });
 

@@ -589,6 +589,8 @@ function makeClient(port) {
     for (const p of ['/toko', '/produk/capcut', '/pesanan']) {
       const r = await client.req('GET', p, { jar: jarBudi });
       assert.ok(!r.text.includes('href="/admin"'), `tautan /admin tampil di ${p} (akun biasa)`);
+      assert.ok(r.text.includes('Saldo kamu'), `kartu saldo tidak tampil di ${p} (akun biasa)`);
+      assert.ok(!r.text.includes('Saldo Dongtube'), `saldo Dongtube tampil ke akun biasa di ${p}`);
     }
   });
 
@@ -596,6 +598,9 @@ function makeClient(port) {
     await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
     const r = await client.req('GET', '/toko', { jar: jarBudi });
     assert.ok(r.text.includes('href="/admin"'), 'tautan Admin tidak tampil untuk akun admin');
+    assert.ok(r.text.includes('Saldo Dongtube'), 'saldo Dongtube tidak tampil di sidebar admin');
+    assert.ok(r.text.includes('Rp 150.000'), 'saldo Dongtube sidebar tidak sesuai API Key (stub)');
+    assert.ok(r.text.includes('Dompet kamu:'), 'dompet akun admin tidak tampil di sidebar');
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
