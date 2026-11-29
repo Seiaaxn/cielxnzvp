@@ -8,7 +8,7 @@
           <% if (settings.logoUrl) { %>
             <img src="<%= settings.logoUrl %>" alt="<%= settings.name %>" loading="lazy" decoding="async" class="h-7 w-auto max-w-[120px] object-contain">
           <% } else { %>
-            <img src="/img/logo.jpg" alt="" loading="lazy" width="28" height="28" class="w-7 h-7 rounded-[8px] object-cover">
+            <img src="/img/logo.png" alt="" loading="lazy" width="28" height="28" class="w-7 h-7 rounded-[8px] object-cover">
           <% } %>
           <%= settings.name %>
         </a>
@@ -17,8 +17,9 @@
       <nav aria-label="Layanan">
         <h3 class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Layanan</h3>
         <ul class="text-[13px] font-medium text-slate-600 dark:text-slate-400">
+          <li><a href="/toko" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Toko Aplikasi Premium</a></li>
           <li><a href="/otp" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Beli Nomor OTP</a></li>
-          <li><a href="/otp/orders" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Riwayat Pesanan</a></li>
+          <li><a href="/pesanan" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Pesanan Saya</a></li>
           <li><a href="/deposit" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Isi Saldo</a></li>
         </ul>
       </nav>
@@ -34,7 +35,8 @@
         <h3 class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Perusahaan</h3>
         <ul class="text-[13px] font-medium text-slate-600 dark:text-slate-400">
           <li><a href="/" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Beranda</a></li>
-          <li><a href="/register" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Mulai Sekarang</a></li>
+          <li><a href="/terms" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Syarat &amp; Ketentuan</a></li>
+          <li><a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors"><i class="fa-brands fa-whatsapp mr-2"></i> Hubungi Admin (<%= settings.wa %>)</a></li>
         </ul>
       </nav>
     </div>
