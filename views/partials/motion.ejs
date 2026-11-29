@@ -1,0 +1,98 @@
+<%# Smooth scroll (Lenis) + animasi judul per kata (GSAP + ScrollTrigger).
+    Dimuat dari footer.ejs, jadi aktif di semua halaman yang memakai footer.
+    Dimatikan otomatis bila pengguna memilih "kurangi animasi". %>
+<style>
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+  .lenis.lenis-scrolling iframe { pointer-events: none; }
+  /* Satu kata = satu "topeng"; kata naik dari bawah topeng saat muncul */
+  .sw-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+  .sw-word { display: inline-block; will-change: transform; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.gsap || !window.ScrollTrigger) return;
+
+  function init() {
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ---------- Lenis: smooth scroll, disambungkan ke ScrollTrigger ---------- */
+    if (window.Lenis) {
+      // Area yang punya scroll sendiri (menu HP, modal, daftar panjang) jangan dibajak Lenis
+      document.querySelectorAll('#mobile-navigation-links, #notificationModal, [id$="Modal"], .overflow-y-auto, .overflow-auto, textarea, pre')
+        .forEach(function (el) { el.setAttribute('data-lenis-prevent', ''); });
+
+      var lenis = new Lenis({
+        duration: 1.1,
+        easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+        smoothWheel: true
+      });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+      window.lenis = lenis;
+
+      // Buka/tutup menu hamburger: kunci scroll halaman saat menu terbuka
+      var burger = document.getElementById('hamburger-toggle');
+      if (burger) burger.addEventListener('change', function () { burger.checked ? lenis.stop() : lenis.start(); });
+    }
+
+    /* ---------- Judul muncul per kata saat di-scroll ---------- */
+    function splitWords(el) {
+      el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) { return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; }
+      });
+      var nodes = [], words = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var mask = document.createElement('span');
+          mask.className = 'sw-mask';
+          mask.setAttribute('aria-hidden', 'true');
+          var word = document.createElement('span');
+          word.className = 'sw-word';
+          word.textContent = part;
+          mask.appendChild(word);
+          frag.appendChild(mask);
+          words.push(word);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      return words;
+    }
+
+    var heads = document.querySelectorAll('main h1, main h2, [data-split-words]');
+    heads.forEach(function (el) {
+      // Lewati judul yang diisi/diganti JS (punya id), terpotong (truncate), tersembunyi, atau di dalam modal
+      if (el.id || el.hasAttribute('data-no-split') || el.classList.contains('truncate')) return;
+      if (el.offsetParent === null || el.closest('.hidden, [role="dialog"], [id$="Modal"]')) return;
+      var words = splitWords(el);
+      if (!words.length) return;
+      gsap.set(words, { yPercent: 115, opacity: 0 });
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 90%',
+        once: true,
+        onEnter: function () {
+          gsap.to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.06 });
+        }
+      });
+    });
+
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
