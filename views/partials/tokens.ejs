@@ -115,6 +115,23 @@
     body:has(> footer) { padding-bottom: 0; }
     body > footer { padding-bottom: env(safe-area-inset-bottom); }
 
+    /* Badge terverifikasi: muncul membal, centang tergambar, lalu denyut
+       halo + goyang kecil berkala supaya terasa hidup. */
+    .vbadge { position: relative; transform-origin: center; animation: vb-pop .6s cubic-bezier(.34,1.56,.64,1) both, vb-wiggle 5s ease-in-out 2s infinite; }
+    .vbadge { filter: drop-shadow(0 0 3px rgba(59,130,246,.55)); }
+    .vbadge::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: #3b82f6; opacity: 0; z-index: -1; animation: vb-halo 2.6s ease-out 1s infinite; }
+    .vbadge .vb-tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: vb-draw .5s ease-out .35s forwards; }
+    .vbadge .vb-sheen { animation: vb-sheen 3.4s ease-in-out 1.2s infinite; }
+    @keyframes vb-sheen { 0% { transform: skewX(-20deg) translateX(0); } 45%, 100% { transform: skewX(-20deg) translateX(46px); } }
+    @keyframes vb-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    @keyframes vb-draw { to { stroke-dashoffset: 0; } }
+    @keyframes vb-halo { 0% { transform: scale(1); opacity: .45; } 70%, 100% { transform: scale(2); opacity: 0; } }
+    @keyframes vb-wiggle { 0%, 88%, 100% { transform: rotate(0) scale(1); } 91% { transform: rotate(-14deg) scale(1.12); } 94% { transform: rotate(12deg) scale(1.12); } 97% { transform: rotate(-6deg) scale(1.05); } }
+    @media (prefers-reduced-motion: reduce) {
+      .vbadge, .vbadge::after, .vbadge .vb-tick, .vbadge .vb-sheen { animation: none; }
+      .vbadge .vb-tick { stroke-dashoffset: 0; }
+    }
+
     .glass-card {
       background: var(--surface);
       border: 1px solid var(--border-1);
