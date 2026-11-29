@@ -7,8 +7,8 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 ## Fitur
 
 - Toko aplikasi premium: 51 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, dan filter instan. Tampilan kartu produk ala landing: ubin warna aplikasi + ubin ikon putih, lencana Instan, harga "mulai", tombol Order.
-- Warna aksen situs biru (`--brand` #2563eb, seperti landing); hijau hanya untuk WhatsApp (#25d366) dan status sukses/stok.
-- Judul hero di beranda berputar: "Vayrei Store —" diikuti tagline yang berganti tiap 3,5 detik ("Nyari aplikasi premium? Murah, aman, dan terpercaya?", "Aplikasi premium, instan otomatis.", dst.).
+- Warna aksen situs biru (`--brand` #2563eb, seperti landing); hijau dan kuning tidak dipakai untuk aksen (tombol Order WA, badge Instan, pil stok, tombol Isi Saldo, dan centang varian semuanya biru). Hijau hanya tersisa untuk status sukses/lunas.
+- Judul hero di beranda berputar (tagline berganti tiap 3,5 detik: "Nyari aplikasi premium? Murah, aman, dan terpercaya?", "Aplikasi premium, instan otomatis.", dst.) — tanpa awalan "Vayrei Store —".
 - Deskripsi produk di halaman detail tertutup secara default (klik untuk membuka).
 - Meta Open Graph + Twitter Card di semua halaman (judul, deskripsi, `og:url`, gambar `public/img/og.jpg` 1600x900); tiap produk memakai judul dan deskripsi produknya sendiri.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.

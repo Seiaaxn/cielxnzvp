@@ -14,7 +14,7 @@
         <img src="/img/logo.png" alt="" width="18" height="18" class="w-[18px] h-[18px] rounded-full object-cover"> Aplikasi premium &amp; pengiriman instan
       </span>
       <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] max-w-2xl">
-        Vayrei Store — <span id="heroRotator" class="hero-rotator">Nyari aplikasi premium? Murah, aman, dan terpercaya?</span>
+        <span id="heroRotator" class="hero-rotator">Nyari aplikasi premium? Murah, aman, dan terpercaya?</span>
       </h1>
       <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-white/80 max-w-xl leading-relaxed">
         Beli Netflix, Spotify, CapCut, Canva, dan <%= totalProducts %> aplikasi premium lainnya pakai saldo.
@@ -75,7 +75,7 @@
           </div>
           <div class="flex items-center gap-2">
             <h3 class="text-[13px] font-bold ink truncate"><%= p.name %></h3>
-            <% if (hasInstant(p)) { %><span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
+            <% if (hasInstant(p)) { %><span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
           </div>
           <p class="text-[11px] mt-1" style="color:var(--text-3)">mulai Rp <%= minPrice(p).toLocaleString('id-ID') %></p>
         </a>

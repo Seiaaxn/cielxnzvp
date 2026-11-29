@@ -150,6 +150,7 @@ function makeClient(port) {
     const r = await client.req('GET', '/');
     assert.strictEqual(r.status, 200);
     assert.ok(r.text.includes('Vayrei Store'), 'tidak ada teks Vayrei Store');
+    assert.ok(!r.text.includes('Vayrei Store —'), 'teks Vayrei Store — masih ada di hero');
     assert.ok(r.text.includes('id="heroRotator"'), 'teks hero tidak berputar');
     assert.ok(r.text.includes('Nyari aplikasi premium? Murah, aman, dan terpercaya?'), 'tagline hero baru tidak tampil');
     assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
@@ -176,6 +177,9 @@ function makeClient(port) {
     const toko = await client.req('GET', '/toko');
     assert.ok(toko.text.includes('property="og:title" content="Toko - Vayrei Store"'), 'og:title toko salah');
     assert.ok(toko.text.includes('background: var(--brand)'), 'chip aktif tidak biru');
+    assert.ok(toko.text.includes('bg-blue-100 text-blue-700'), 'badge Instan tidak biru');
+    assert.ok(!toko.text.includes('rounded-full bg-amber-100 text-amber-700'), 'masih ada badge kuning di toko');
+    assert.ok(!toko.text.includes('bg-emerald-50 text-emerald-700'), 'masih ada pil stok hijau di toko');
     const prod = await client.req('GET', '/produk/capcut');
     assert.ok(prod.text.includes('property="og:title" content="CapCut Pro - Vayrei Store"'), 'og:title produk salah');
     assert.ok(prod.text.includes('property="og:description"'), 'og:description produk tidak ada');
@@ -285,6 +289,8 @@ function makeClient(port) {
     assert.ok(r.text.includes('Private — 1 Minggu (Instan)'), 'varian instan tidak tampil');
     assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
     assert.ok(!r.text.includes('<details class="desc-card" open>'), 'deskripsi produk terbuka');
+    assert.ok(!r.text.includes('#25d366'), 'tombol WA masih hijau');
+    assert.ok(!r.text.includes('rounded-full bg-amber-100 text-amber-700'), 'badge Instan masih kuning');
     assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
   });

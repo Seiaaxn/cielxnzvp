@@ -10,7 +10,7 @@
 
   .chip { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-1); }
   .chip.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
-  #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
+  #tokoInstant.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
 
   .faq-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden; transition: border-color .2s ease; }
   .faq-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; font-weight: 800; font-size: 13px; letter-spacing: -.01em; }
@@ -29,8 +29,8 @@
 <div class="page-wrap w-full max-w-6xl mx-auto">
 
   <% if (!liveAvailable) { %>
-    <div class="bg-amber-50 border border-amber-100 text-amber-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
-      <div class="w-8 h-8 rounded-[12px] bg-amber-100 flex items-center justify-center shrink-0"><i class="fas fa-triangle-exclamation text-xs"></i></div>
+    <div class="bg-blue-50 border border-blue-100 text-blue-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
+      <div class="w-8 h-8 rounded-[12px] bg-blue-100 flex items-center justify-center shrink-0"><i class="fas fa-triangle-exclamation text-xs"></i></div>
       <p>Stok live sedang tidak tersedia — harga &amp; stok yang tampil berasal dari katalog. Harga final mengikuti katalog live saat kamu memesan.</p>
     </div>
   <% } %>
@@ -97,12 +97,12 @@
         </div>
         <div class="flex items-center gap-2 mt-3">
           <h3 class="text-[14px] font-bold ink truncate"><%= p.name %></h3>
-          <% if (instan) { %><span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
+          <% if (instan) { %><span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
         </div>
         <div class="flex items-center justify-between gap-2 mt-1">
           <p class="text-[11px]" style="color:var(--text-3)"><%= p.cat %> · <%= p.variants.length %> paket</p>
           <% if (instan) { %>
-            <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><span class="w-1.5 h-1.5 rounded-full <%= stok > 0 ? 'bg-emerald-500' : 'bg-slate-400' %>"></span><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
+            <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500' %>"><span class="w-1.5 h-1.5 rounded-full <%= stok > 0 ? 'bg-blue-500' : 'bg-slate-400' %>"></span><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
           <% } %>
         </div>
         <div class="mt-2 mb-3">
