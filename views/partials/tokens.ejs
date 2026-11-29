@@ -114,6 +114,12 @@
        (hideFooter) tetap memakai padding-bottom bawaan. */
     body:has(> footer) { padding-bottom: 0; }
     body > footer { padding-bottom: env(safe-area-inset-bottom); }
+    /* Desktop: latar footer membentang penuh ke kiri-kanan layar. Jarak 264px
+       untuk sidebar pindah dari margin ke padding, jadi isi footer tetap sejajar
+       dengan konten sementara warna abu-abunya menyambung sampai tepi. */
+    @media (min-width: 1024px) {
+      body > footer.app-main { margin-left: 0; padding-left: 264px; width: 100%; }
+    }
 
     /* Badge terverifikasi: muncul membal, centang tergambar, lalu denyut
        halo + goyang kecil berkala supaya terasa hidup. */
