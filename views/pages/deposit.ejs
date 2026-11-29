@@ -36,9 +36,9 @@
     <form id="invoiceForm" class="flex flex-col gap-4">
       <div class="w-full">
         <label for="amountInput" class="block text-xs font-semibold text-slate-700 mb-2 px-1">Nominal (Min. Rp <%= minDeposit.toLocaleString('id-ID')%>)</label>
-        <div class="flex items-center bg-slate-50 border border-white rounded-[16px] p-1.5 transition-all focus-within:border-finance-blue focus-within:ring-1 focus-within:ring-finance-blue">
+        <div>
           <input type="hidden" id="rawAmountInput" name="amount" required>
-          <input id="amountInput" type="text" inputmode="numeric" aria-label="Nominal invoice" class="flex-1 bg-transparent px-3 py-3 text-xs font-semibold text-slate-800 outline-none w-full" placeholder="<%= minDeposit.toLocaleString('id-ID')%>" required>
+          <input id="amountInput" type="text" inputmode="numeric" aria-label="Nominal invoice" class="w-full bg-slate-50 border border-white rounded-[16px] px-4 py-3 text-[13px] font-semibold text-slate-800 outline-none focus:border-finance-blue focus:ring-1 focus:ring-finance-blue" placeholder="<%= minDeposit.toLocaleString('id-ID')%>" required>
         </div>
         <p id="amountError" class="text-xs font-semibold text-finance-red mt-1.5 px-1 hidden"></p>
       </div>
