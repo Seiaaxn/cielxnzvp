@@ -1,0 +1,87 @@
+<%- include('../partials/header', { title: 'Pesanan' })%>
+
+<div class="page-wrap max-w-[480px] md:max-w-4xl mx-auto">
+  <%- include('../partials/page_hero', { heroTitle:'Pesanan Saya', heroSubtitle:'Riwayat pembelian aplikasi premium. Akun yang sudah terkirim tampil di sini.', heroIcon:'fa-box-open' })%>
+
+  <% if (!orders.length) { %>
+    <div class="bg-white rounded-[24px] p-10 text-center shadow-soft">
+      <div class="w-14 h-14 mx-auto rounded-[18px] bg-pastel-blue text-finance-blue flex items-center justify-center mb-4"><i class="fas fa-box-open text-lg"></i></div>
+      <p class="text-sm font-bold text-slate-600">Belum ada pesanan</p>
+      <p class="text-[12px] mt-1.5" style="color:var(--text-3)">Akun aplikasi premium yang kamu beli akan tampil di sini.</p>
+      <a href="/toko" class="inline-block mt-5 bg-finance-blue text-white px-6 py-2.5 rounded-[14px] text-xs font-bold">Buka Toko</a>
+    </div>
+  <% } else { %>
+    <div class="grid gap-3">
+      <% orders.forEach((order, index) => {
+        const statuses = { submitting:['Mengirim ke penyedia','bg-blue-50 text-blue-700'], pending:['Menunggu penyedia','bg-blue-50 text-blue-700'], success:['Akun terkirim','bg-emerald-50 text-emerald-600'], failed:['Gagal','bg-red-50 text-red-600'] };
+        const [label, style] = statuses[order.status] || [order.status, 'bg-slate-100 text-slate-600'];
+      %>
+        <article class="bg-white rounded-[20px] p-4 shadow-soft border border-white" data-order-id="<%= order.id %>" data-status="<%= order.status %>" data-auto-poll="<%= (order.status === 'submitting' || order.status === 'pending') && index < 5 ? 'true' : 'false' %>">
+          <div class="flex justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-[13px] font-bold text-slate-800"><%= order.product_name %></h2>
+              <p class="text-[10px] text-slate-400 mt-1"><%= order.variant_label %></p>
+            </div>
+            <span class="h-fit px-2 py-1 rounded-full text-[9px] font-bold <%= style %> order-status"><%= label %></span>
+          </div>
+          <div class="bg-slate-50 rounded-[14px] p-3 mt-3 space-y-2">
+            <div class="flex justify-between text-[10px]"><span class="text-slate-400">Total</span><span class="font-bold text-slate-700">Rp <%= Number(order.charged).toLocaleString('id-ID') %></span></div>
+            <% if (order.refunded) { %><div class="text-[10px] text-green-600">Saldo sudah dikembalikan otomatis.</div><% } %>
+            <% if (order.status === 'success' && order.accounts && order.accounts.length) { %>
+              <% order.accounts.forEach((acc) => { %>
+                <div class="border-t border-slate-200/70 pt-2 space-y-1.5">
+                  <% Object.keys(acc).forEach((k) => { if (k === 'cara_login' || acc[k] == null || acc[k] === '') return; %>
+                    <div class="flex justify-between gap-3 text-[10px]"><span class="text-slate-400 capitalize"><%= k.replace(/_/g, ' ') %></span><span class="font-mono font-bold text-slate-700 break-all text-right"><%= acc[k] %></span></div>
+                  <% }) %>
+                  <% if (acc.cara_login) { %><p class="text-[10px] leading-relaxed text-amber-700">Cara login: <%= acc.cara_login %></p><% } %>
+                  <button type="button" class="copy-acc bg-white border border-slate-200 rounded-[10px] px-3 py-1.5 text-[10px] font-bold text-slate-600" data-copy="<%= Object.keys(acc).filter((k) => k !== 'cara_login' && acc[k] != null && acc[k] !== '').map((k) => k + ': ' + acc[k]).join('\n').replace(/"/g, '&quot;') %>">Salin Akun</button>
+                </div>
+              <% }) %>
+            <% } %>
+          </div>
+          <p class="text-[9px] text-slate-400 mt-3"><%= new Date(order.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(/\./g,':') %> WIB</p>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<script>
+// Kartu pesanan yang masih menunggu dipantau otomatis (cek berkala 20 detik,
+// berhenti saat tidak ada lagi yang menunggu) supaya akun tampil tanpa
+// harus memuat ulang halaman.
+document.querySelectorAll('.copy-acc').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var t = btn.dataset.copy || '';
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { btn.textContent = 'Disalin'; });
+  });
+});
+var premPollers = [];
+document.querySelectorAll('[data-order-id][data-auto-poll="true"]').forEach(function (card) {
+  var orderId = card.dataset.orderId;
+  var statusLabel = card.querySelector('.order-status');
+  var busy = false;
+  async function refresh(silent) {
+    if (busy) return; busy = true;
+    try {
+      var r = await fetch('/toko/order/' + encodeURIComponent(orderId) + '/status');
+      var p = await apiJson(r);
+      if (r.ok && p && p.success) {
+        if (p.order.status === 'success' || p.order.status === 'failed') window.location.reload();
+      }
+    } catch (e) { /* coba lagi di tick berikutnya */ }
+    finally { busy = false; }
+  }
+  premPollers.push({ card: card, refresh: refresh });
+});
+if (premPollers.length) {
+  var premCycle = setInterval(function () {
+    if (document.hidden) return;
+    premPollers.forEach(function (item) { if (item.card.isConnected) item.refresh(true); });
+    if (!premPollers.some(function (item) { return item.card.isConnected && (item.card.dataset.status === 'submitting' || item.card.dataset.status === 'pending'); })) clearInterval(premCycle);
+  }, 20000);
+  premPollers.forEach(function (item) { item.refresh(true); });
+}
+</script>
+
+<%- include('../partials/footer')%>
