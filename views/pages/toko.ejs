@@ -1,20 +1,6 @@
 <%- include('../partials/header', { title: 'Toko' })%>
 
 <style>
-  .promo { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden;
-    border-radius: 22px; padding: 14px 14px 14px 18px; min-height: 76px; text-decoration: none;
-    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px); background-size: 14px 14px; transition: transform .25s ease; }
-  .promo:hover { transform: translateY(-2px); }
-  .promo h2 { font-size: 15px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
-  .promo p { font-size: 11px; margin-top: 3px; opacity: .85; font-weight: 500; }
-  .promo-green { background-color: #16a34a; color: #fff; }
-  .promo-dark { background-color: #07301c; color: #fff; border: 1px solid rgba(34,197,94,.25); }
-  .promo-yellow { background-color: #facc15; color: #1a1400; }
-  .promo-tiles { display: flex; align-items: center; flex-shrink: 0; }
-  .promo-tile { width: 36px; height: 36px; border-radius: 10px; border: 2px solid #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
-  .promo-tile + .promo-tile { margin-left: -12px; }
-  .promo-tile img { width: 100%; height: 100%; object-fit: cover; }
-  .promo-go { width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
 
   /* Bar pencarian + filter menempel di atas saat menggulir, supaya
      pencarian selalu terjangkau tanpa kembali ke atas halaman. */
@@ -176,42 +162,6 @@
       <% }) %>
     </div>
 
-    <p class="text-[12px] font-bold ink mt-6 mb-3 px-1">Masih belum ketemu jawabannya?</p>
-    <div class="grid gap-3 md:grid-cols-3">
-      <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="promo promo-green">
-        <div class="min-w-0">
-          <h2>Butuh Bantuan Order?</h2>
-          <p>Chat admin <%= settings.name %> lewat WhatsApp</p>
-        </div>
-        <div class="promo-tiles">
-          <span class="promo-tile" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>
-          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-        </div>
-        <span class="promo-go" style="background:rgba(255,255,255,.25);color:#fff"><i class="fas fa-chevron-right"></i></span>
-      </a>
-      <a href="/cara-order" class="promo promo-dark">
-        <div class="min-w-0">
-          <h2>Cara Order</h2>
-          <p>Isi saldo, tekan Order, akun terkirim</p>
-        </div>
-        <div class="promo-tiles">
-          <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-circle-question"></i></span>
-          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-        </div>
-        <span class="promo-go" style="border:2px solid #facc15;color:#facc15"><i class="fas fa-chevron-right"></i></span>
-      </a>
-      <a href="/pesanan" class="promo promo-yellow">
-        <div class="min-w-0">
-          <h2>Lacak Pesanan</h2>
-          <p>Cek akun di menu Pesanan</p>
-        </div>
-        <div class="promo-tiles">
-          <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-box-open"></i></span>
-          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-        </div>
-        <span class="promo-go" style="background:#1a1400;color:#facc15"><i class="fas fa-chevron-right"></i></span>
-      </a>
-    </div>
   </div>
 </div>
 

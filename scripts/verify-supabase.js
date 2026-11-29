@@ -175,7 +175,6 @@ function makeClient(port) {
     assert.ok(r.text.includes('Butuh bantuan?'), 'banner bantuan tidak tampil');
     assert.ok(r.text.includes('Bagaimana cara isi saldo?'), 'FAQ tidak tampil');
     assert.ok(r.text.includes('faq-card'), 'kartu FAQ tidak tampil');
-    assert.ok(r.text.includes('Masih belum ketemu jawabannya?'), 'kartu bantuan tidak tampil');
     assert.ok(r.text.includes('data-nav="toko"'), 'sidebar tidak tampil');
     assert.ok(!r.text.includes('bottom-nav'), 'bottom nav masih ada');
   });
