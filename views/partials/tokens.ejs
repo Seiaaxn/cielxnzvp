@@ -53,6 +53,16 @@
     }
     .dark .fixed-navbar { box-shadow: 0 1px 0 rgba(255,255,255,.08); }
 
+    /* Transisi tema halus: aktif sesaat saat tombol tema diklik. */
+    @media (prefers-reduced-motion: no-preference) {
+      .theme-transition, .theme-transition *, .theme-transition *::before, .theme-transition *::after {
+        transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
+        transition-delay: 0s !important;
+      }
+      .js-theme-toggle.anim i { animation: theme-pop .4s ease; }
+      @keyframes theme-pop { 0% { transform: rotate(-90deg) scale(.6); opacity: .4; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
