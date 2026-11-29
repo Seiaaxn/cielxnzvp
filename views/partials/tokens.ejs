@@ -345,6 +345,18 @@
     /* Jarak antar anak yang bertumpuk, menggantikan mb-6 pada tiap kartu. */
     .stack > * + * { margin-top: var(--sp-6); }
 
+    /* --- 4b. Lanskap + layar lebar 16:9 --------------------------------
+       Rotasi otomatis (lanskap) dan layar lebar memakai lebar penuh:
+       - Di lanskap pendek (HP/tablet diputar, tinggi <= 640px) jarak
+         vertikal dipadatkan supaya konten terlihat tanpa banyak scroll.
+         Hero yang memakai kelas hero-compact ikut dipendekkan.
+       - Batas lebar konten dinaikkan di template (max-w-[1440px],
+         2xl:max-w-[1680px]) karena Tailwind dimuat setelah file ini. */
+    @media (orientation: landscape) and (max-height: 640px) {
+      .page-wrap { padding-top: 12px; padding-bottom: 48px; }
+      .hero-compact { padding-top: 16px !important; padding-bottom: 16px !important; }
+    }
+
     /* --- 5. Bar pengumuman ---------------------------------------
        Bar di paling atas, di atas navbar. Tingginya dinamis karena teksnya
        bisa membungkus di layar sempit, jadi diukur oleh JS lalu disimpan

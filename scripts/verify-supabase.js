@@ -467,6 +467,17 @@ function makeClient(port) {
       assert.ok(page.text.includes('setInterval(refreshTokoLive, 30000)'), 'polling toko 30 detik tidak ada');
       assert.ok(page.text.includes('data-product-id'), 'kartu toko tanpa data-product-id');
       assert.ok(page.text.includes('tokoLiveNote'), 'catatan live tidak ada di halaman toko');
+      // Responsif 16:9 + lanskap: wrapper lebar penuh, grid 6 kolom di layar
+      // sangat lebar, aturan lanskap pendek (sidebar jadi drawer).
+      assert.ok(page.text.includes('max-w-[1440px]'), 'wrapper toko masih terkunci 1152px');
+      assert.ok(page.text.includes('2xl:max-w-[1680px]'), 'batas lebar 2xl toko tidak ada');
+      assert.ok(page.text.includes('2xl:grid-cols-6'), 'grid toko 6 kolom di layar sangat lebar tidak ada');
+      assert.ok(page.text.includes('hero-compact'), 'hero toko tanpa kelas hero-compact');
+      assert.ok(page.text.includes('@media (orientation: landscape) and (max-height: 640px)'), 'aturan CSS lanskap pendek tidak ada');
+      const home = await client.req('GET', '/');
+      assert.strictEqual(home.status, 200, `landing ${home.status}`);
+      assert.ok(home.text.includes('max-w-[1440px]'), 'wrapper landing masih terkunci 1152px');
+      assert.ok(home.text.includes('viewport-fit=cover'), 'meta viewport tanpa viewport-fit=cover');
     } finally {
       premCatalog = [
         { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },

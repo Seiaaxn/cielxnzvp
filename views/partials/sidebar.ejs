@@ -29,6 +29,21 @@
   .theme-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 0; color: var(--nav-text); font-size: 17px; cursor: pointer; flex-shrink: 0; }
   .theme-btn:hover { background: var(--nav-hover); }
   button.side-link { width: 100%; background: transparent; border: 0; font: inherit; cursor: pointer; text-align: left; }
+  /* Lanskap pendek (rotasi otomatis di HP/tablet, tinggi <= 640px):
+     sidebar kembali jadi drawer supaya konten memakai lebar penuh,
+     bukan terjepit 264px di layar yang pendek. Lebar .app-main yang
+     dikunci calc(100% - 264px) di atas ikut dikembalikan ke penuh,
+     begitu juga padding kiri footer. Topbar tampil lagi dan body
+     diberi ruang atas untuk topbar itu. */
+  @media (orientation: landscape) and (max-height: 640px) {
+    .app-sidebar { transform: translateX(-102%); }
+    .app-sidebar.open { transform: translateX(0); }
+    .app-main { margin-left: 0; width: 100% !important; max-width: none; }
+    .app-topbar { display: flex; }
+    .side-overlay { display: block; }
+    body { padding-top: calc(70px + env(safe-area-inset-top) + var(--announce-h, 0px)) !important; }
+    body > footer.app-main { padding-left: 0 !important; }
+  }
 </style>
 
 <div class="app-topbar">
