@@ -3,11 +3,13 @@
 <%
   const rp = (v) => 'Rp ' + Number(v || 0).toLocaleString('id-ID');
   const statusLabel = { submitting:'Mengirim', active:'Menunggu OTP', received:'OTP diterima', finished:'Selesai', expired:'Berakhir', cancelled:'Dibatalkan', failed:'Gagal' };
+  const premStatusLabel = { submitting:'Mengirim', pending:'Menunggu penyedia', success:'Terkirim', failed:'Gagal' };
+  const premStatusBadge = { success:'bg-emerald-50 text-emerald-600', pending:'bg-blue-50 text-blue-700', submitting:'bg-blue-50 text-blue-700', failed:'bg-red-50 text-red-600' };
   const statusBadge = { received:'bg-emerald-50 text-emerald-600', finished:'bg-emerald-50 text-emerald-600', active:'bg-blue-50 text-blue-700', submitting:'bg-blue-50 text-blue-700', cancelled:'bg-slate-100 text-slate-600', expired:'bg-slate-100 text-slate-600', failed:'bg-red-50 text-red-600' };
 %>
 
 <div class="page-wrap max-w-[480px] md:max-w-6xl mx-auto">
-  <%- include('../partials/page_hero', { heroTitle:'Panel Admin', heroSubtitle:'Pantau keuntungan, kelola user, markup, dan pesanan OTP.', heroIcon:'fa-gauge-high' })%>
+  <%- include('../partials/page_hero', { heroTitle:'Panel Admin', heroSubtitle:'Pantau keuntungan, kelola user, markup, pesanan OTP dan aplikasi premium.', heroIcon:'fa-gauge-high' })%>
 
   <% if (success) {%>
   <div class="bg-emerald-50 border border-emerald-100 text-finance-green px-5 py-4 rounded-[20px] mb-6 text-xs font-semibold flex items-center gap-3 shadow-sm">
@@ -55,6 +57,14 @@
       </div>
       <p class="t-display-sm ink"><%= rp(balanceStat.total) %></p>
       <p class="text-[11px] mt-1.5" style="color:var(--text-3)"><%= balanceStat.n %> akun terdaftar</p>
+    </div>
+    <div class="reveal bg-white rounded-[24px] shadow-soft border border-white p-5">
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-9 h-9 rounded-[12px] bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-bag-shopping text-xs"></i></div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.05em]" style="color:var(--text-3)">Premium</p>
+      </div>
+      <p class="t-display-sm text-emerald-600"><%= rp(premStat.profit) %></p>
+      <p class="text-[11px] mt-1.5" style="color:var(--text-3)">dari <%= premStat.orders %> pesanan · pendapatan <%= rp(premStat.revenue) %></p>
     </div>
   </section>
 
@@ -183,6 +193,46 @@
               <td class="px-4 py-3 text-right font-bold <%= Number(o.profit) < 0 ? 'text-finance-red' : 'text-emerald-600' %>"><%= rp(o.profit) %></td>
               <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold <%= statusBadge[o.status] || 'bg-slate-100 text-slate-600' %>"><%= statusLabel[o.status] || o.status %></span></td>
               <td class="px-4 py-3 font-mono" style="color:var(--text-2)"><%= o.phone || '-' %> <b class="text-finance-blue"><%= o.otp_code || '' %></b></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reveal mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-[15px] font-extrabold ink flex items-center gap-2"><i class="fas fa-bag-shopping text-finance-blue"></i> Pesanan Premium Terbaru</h2>
+      <span class="text-[11px] font-semibold" style="color:var(--text-3)">20 terakhir · pendapatan <%= rp(premStat.revenue) %> · modal <%= rp(premStat.cost) %> · refund <%= rp(premStat.refunded) %></span>
+    </div>
+    <div class="bg-white rounded-[24px] shadow-soft border border-white overflow-x-auto custom-scroll">
+      <table class="w-full text-left text-xs border-collapse min-w-[760px]">
+        <thead>
+          <tr class="text-[10px] uppercase tracking-[0.06em]" style="color:var(--text-3)">
+            <th class="px-4 py-3 font-bold">#</th>
+            <th class="px-4 py-3 font-bold">User</th>
+            <th class="px-4 py-3 font-bold">Produk</th>
+            <th class="px-4 py-3 font-bold">Varian</th>
+            <th class="px-4 py-3 font-bold text-right">Tagihan</th>
+            <th class="px-4 py-3 font-bold text-right">Profit</th>
+            <th class="px-4 py-3 font-bold">Status</th>
+            <th class="px-4 py-3 font-bold">Dibuat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!premOrders.length) { %>
+            <tr><td colspan="8" class="px-4 py-10 text-center font-semibold" style="color:var(--text-3)">Belum ada pesanan premium</td></tr>
+          <% } %>
+          <% premOrders.forEach(o => { %>
+            <tr class="border-t border-slate-50 hover:bg-slate-50/70 transition-colors">
+              <td class="px-4 py-3 font-mono font-bold text-slate-700"><%= o.id %></td>
+              <td class="px-4 py-3" style="color:var(--text-2)"><%= (users.find(x => x.id === o.user_id) || {}).name || ('#' + o.user_id) %></td>
+              <td class="px-4 py-3 font-semibold text-slate-800"><%= o.product_name %></td>
+              <td class="px-4 py-3" style="color:var(--text-2)"><%= o.variant_label %></td>
+              <td class="px-4 py-3 text-right font-semibold text-slate-800"><%= rp(o.charged_price) %></td>
+              <td class="px-4 py-3 text-right font-bold <%= Number(o.profit) < 0 ? 'text-finance-red' : 'text-emerald-600' %>"><%= rp(o.profit) %></td>
+              <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold <%= premStatusBadge[o.status] || 'bg-slate-100 text-slate-600' %>"><%= premStatusLabel[o.status] || o.status %></span></td>
+              <td class="px-4 py-3 text-right font-mono" style="color:var(--text-3)"><%= new Date((o.created_at || 0) * 1000).toLocaleDateString('id-ID') %></td>
             </tr>
           <% }) %>
         </tbody>
