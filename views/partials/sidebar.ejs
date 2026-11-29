@@ -124,10 +124,7 @@
   // Tema terang/gelap: pilihan tersimpan di localStorage, diterapkan di <head>.
   function applyTheme(theme) {
     var dark = theme !== 'light';
-    var root = document.documentElement;
-    var changed = root.classList.contains('dark') !== dark;
-    if (changed) root.classList.add('theme-transition');
-    root.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('dark', dark);
     try { localStorage.setItem('vayrei-theme', dark ? 'dark' : 'light'); } catch (e) {}
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute('content', dark ? '#000000' : '#ffffff');
@@ -137,9 +134,7 @@
       var label = b.querySelector('.theme-label');
       if (label) label.textContent = dark ? 'Mode Terang' : 'Mode Gelap';
       b.setAttribute('aria-label', dark ? 'Ubah ke mode terang' : 'Ubah ke mode gelap');
-      if (changed) { b.classList.remove('anim'); void b.offsetWidth; b.classList.add('anim'); }
     });
-    if (changed) setTimeout(function () { root.classList.remove('theme-transition'); }, 450);
   }
   document.querySelectorAll('.js-theme-toggle').forEach(function (b) {
     b.addEventListener('click', function () {

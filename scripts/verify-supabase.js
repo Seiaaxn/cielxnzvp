@@ -165,8 +165,8 @@ function makeClient(port) {
     assert.ok((r.text.match(/js-theme-toggle/g) || []).length >= 2, 'tombol tema kurang dari 2');
     assert.ok(r.text.includes("localStorage.getItem('vayrei-theme')"), 'skrip tema di head tidak ada');
     assert.ok(r.text.includes('Mode Terang'), 'label tombol tema tidak ada');
-    assert.ok(r.text.includes('theme-transition'), 'transisi tema tidak ada');
-    assert.ok(r.text.includes('theme-pop'), 'animasi ikon tema tidak ada');
+    assert.ok(!r.text.includes('theme-transition'), 'transisi tema masih ada');
+    assert.ok(!r.text.includes('theme-pop'), 'animasi ikon tema masih ada');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
