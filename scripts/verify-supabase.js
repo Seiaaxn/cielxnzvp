@@ -153,6 +153,8 @@ function makeClient(port) {
     assert.ok(!r.text.includes('Vayrei Store —'), 'teks Vayrei Store — masih ada di hero');
     assert.ok(r.text.includes('id="heroRotator"'), 'teks hero tidak berputar');
     assert.ok(r.text.includes('Nyari aplikasi premium? Murah, aman, dan terpercaya?'), 'tagline hero baru tidak tampil');
+    assert.ok(r.text.includes('Aplikasi premium &amp; pengiriman instan'), 'pil hero tidak tampil');
+    assert.ok(!r.text.includes('width="18" height="18"'), 'foto masih ada di samping teks pil hero');
     assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk populer tidak tampil');
     assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
