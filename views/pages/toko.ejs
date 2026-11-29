@@ -1,31 +1,118 @@
 <%- include('../partials/header', { title: 'Toko' })%>
 
+<style>
+  .promo { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden;
+    border-radius: 22px; padding: 18px 16px 18px 20px; min-height: 92px; text-decoration: none;
+    background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px); background-size: 14px 14px; transition: transform .25s ease; }
+  .promo:hover { transform: translateY(-2px); }
+  .promo h2 { font-size: 20px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+  .promo p { font-size: 13px; margin-top: 4px; opacity: .85; font-weight: 500; }
+  .promo-green { background-color: #16a34a; color: #fff; }
+  .promo-dark { background-color: #07301c; color: #fff; border: 1px solid rgba(34,197,94,.25); }
+  .promo-yellow { background-color: #facc15; color: #1a1400; }
+  .promo-tiles { display: flex; align-items: center; flex-shrink: 0; }
+  .promo-tile { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #fff; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+  .promo-tile + .promo-tile { margin-left: -12px; }
+  .promo-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .promo-go { width: 30px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+
+  .chip { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-1); }
+  .chip.is-on { background: #16a34a; color: #fff; border-color: #16a34a; }
+  #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
+
+  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; transition: transform .25s ease, border-color .25s ease; }
+  .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); }
+  /* Panggung kaca biru tempat ikon aplikasi berdiri */
+  .podium { position: relative; aspect-ratio: 5 / 4; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 105%, #f2f7ff 0%, #cfe0fc 45%, #b5cdf7 100%); }
+  .podium::before { content: ''; position: absolute; left: 17%; right: 17%; top: 12%; bottom: 14%;
+    border-radius: 999px 999px 0 0; border: 2px solid rgba(255,255,255,.7); border-bottom: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08)); }
+  .podium::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 5%; height: 18%;
+    background:
+      radial-gradient(ellipse at 50% 30%, #fff 0 38%, transparent 40%),
+      radial-gradient(ellipse at 50% 55%, rgba(120,170,245,.85) 0 55%, transparent 57%),
+      radial-gradient(ellipse at 50% 80%, rgba(255,255,255,.9) 0 70%, transparent 72%); }
+  .podium-icon { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -62%);
+    width: 36%; aspect-ratio: 1; border-radius: 22%; background: #fff; border: 3px solid rgba(255,255,255,.9);
+    box-shadow: 0 0 0 2px rgba(80,130,230,.45), 0 10px 22px -6px rgba(30,60,140,.45);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .podium-icon img { width: 74%; height: 74%; object-fit: contain; }
+  .badge-instan { position: absolute; z-index: 3; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 999px; background: #facc15; color: #1a1400; font-size: 11px; font-weight: 800; }
+  .btn-order { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: 14px;
+    background: #16a34a; color: #fff; font-size: 14px; font-weight: 800; transition: background .2s ease; }
+  .p-card:hover .btn-order { background: #15b34f; }
+</style>
+
 <div class="page-wrap max-w-[480px] md:max-w-6xl mx-auto">
-  <%- include('../partials/page_hero', { heroTitle:'Toko Aplikasi Premium', heroSubtitle:'51 aplikasi premium — streaming, musik, editing, VPN, AI, dan produktivitas. Beli pakai saldo, akun terkirim otomatis.', heroIcon:'fa-bag-shopping' })%>
 
   <% if (!liveAvailable) { %>
-    <div class="bg-amber-50 border border-amber-100 text-amber-800 px-5 py-4 rounded-[20px] mb-6 text-xs font-semibold flex items-center gap-3 shadow-sm">
+    <div class="bg-amber-50 border border-amber-100 text-amber-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
       <div class="w-8 h-8 rounded-[12px] bg-amber-100 flex items-center justify-center shrink-0"><i class="fas fa-triangle-exclamation text-xs"></i></div>
       <p>Stok live sedang tidak tersedia — harga &amp; stok yang tampil berasal dari katalog. Harga final mengikuti katalog live saat kamu memesan.</p>
     </div>
   <% } %>
 
-  <div class="bg-white rounded-[22px] shadow-soft border border-white p-4 mb-5">
+  <%# Banner promo: ubah teks & link sesuai kebutuhan %>
+  <div class="grid gap-3 md:grid-cols-3 mb-4">
+    <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="promo promo-green">
+      <div class="min-w-0">
+        <h2>Butuh Bantuan Order?</h2>
+        <p>Chat admin <%= settings.name %> lewat WhatsApp</p>
+      </div>
+      <div class="promo-tiles">
+        <span class="promo-tile" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>
+        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+      </div>
+      <span class="promo-go" style="background:rgba(255,255,255,.25);color:#fff"><i class="fas fa-chevron-right"></i></span>
+    </a>
+    <a href="/otp" class="promo promo-dark">
+      <div class="min-w-0">
+        <h2>Beli Nomor OTP</h2>
+        <p>Kode verifikasi masuk otomatis</p>
+      </div>
+      <div class="promo-tiles">
+        <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-mobile-screen-button"></i></span>
+        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+      </div>
+      <span class="promo-go" style="border:2px solid #facc15;color:#facc15"><i class="fas fa-chevron-right"></i></span>
+    </a>
+    <a href="/deposit" class="promo promo-yellow">
+      <div class="min-w-0">
+        <h2>Isi Saldo <%= settings.name %></h2>
+        <p>Top up lewat QRIS, saldo masuk otomatis</p>
+      </div>
+      <div class="promo-tiles">
+        <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-wallet"></i></span>
+        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+      </div>
+      <span class="promo-go" style="background:#1a1400;color:#facc15"><i class="fas fa-chevron-right"></i></span>
+    </a>
+  </div>
+
+  <div class="flex items-center justify-between rounded-[22px] px-5 py-3.5 mb-6" style="background:var(--surface);border:1px solid var(--border-1)">
+    <p class="text-[14px] font-semibold ink"><i class="fas fa-bag-shopping mr-2" style="color:#16a34a"></i><%= products.length %> produk premium <span style="color:var(--text-3)">· <%= products.filter((p) => hasInstant(p)).length %> tersedia instan</span></p>
+  </div>
+
+  <h2 class="text-[26px] font-extrabold tracking-tight ink mb-4 px-1">Produk</h2>
+
+  <div class="mb-5">
     <div class="relative">
-      <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-xs" style="color:var(--text-3)"></i>
       <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi"
-             class="w-full bg-slate-50 border border-white rounded-[14px] pl-10 pr-4 min-h-[46px] text-sm font-semibold text-slate-800 outline-none focus:border-finance-blue focus:ring-1 focus:ring-finance-blue">
+             class="w-full rounded-full pl-10 pr-4 min-h-[48px] text-sm font-semibold outline-none focus:ring-1" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
     </div>
     <div class="flex gap-2 overflow-x-auto mt-3 pb-1" role="tablist" aria-label="Filter kategori">
-      <button type="button" data-cat="" class="toko-chip min-h-[40px] inline-flex items-center px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-finance-blue text-white shadow-soft">Semua</button>
+      <button type="button" data-cat="" class="toko-chip chip is-on min-h-[40px] inline-flex items-center px-4 rounded-full text-[12px] font-bold whitespace-nowrap transition-all">Semua</button>
       <% categories.forEach((cat) => { %>
-        <button type="button" data-cat="<%= cat %>" class="toko-chip min-h-[40px] inline-flex items-center px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-slate-50 text-slate-600 border border-white hover:text-finance-blue"><%= cat %></button>
+        <button type="button" data-cat="<%= cat %>" class="toko-chip chip min-h-[40px] inline-flex items-center px-4 rounded-full text-[12px] font-bold whitespace-nowrap transition-all"><%= cat %></button>
       <% }) %>
-      <button type="button" id="tokoInstant" aria-pressed="false" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-slate-50 text-slate-600 border border-white hover:text-finance-blue"><i class="fas fa-bolt"></i> Instan saja</button>
+      <button type="button" id="tokoInstant" aria-pressed="false" class="chip min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full text-[12px] font-bold whitespace-nowrap transition-all"><i class="fas fa-bolt"></i> Instan saja</button>
     </div>
   </div>
 
-  <p id="tokoEmpty" class="hidden bg-white rounded-[24px] p-10 text-center shadow-soft text-sm font-bold text-slate-600">Tidak ada produk yang cocok dengan pencarianmu.</p>
+  <p id="tokoEmpty" class="hidden rounded-[24px] p-10 text-center text-sm font-bold" style="background:var(--surface);color:var(--text-2)">Tidak ada produk yang cocok dengan pencarianmu.</p>
 
   <div id="tokoGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
     <% products.forEach((p) => {
@@ -33,24 +120,29 @@
       const stok = p.variants.reduce((n, v) => n + (v.instant ? (v.match ? Number(v.match.liveStock) || 0 : Number(v.stock) || 0) : 0), 0);
       const instan = hasInstant(p);
     %>
-      <a href="/produk/<%= p.id %>" class="toko-card bg-white rounded-[22px] shadow-soft border border-white p-4 hover:-translate-y-1 transition-all duration-300 ease-spring block"
+      <a href="/produk/<%= p.id %>" class="toko-card p-card"
          data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>">
-        <div class="rounded-[16px] h-[104px] flex items-center justify-center mb-3 relative" style="background:<%= p.color %>14">
-          <% if (p.icon) { %>
-            <span class="w-16 h-16 rounded-[18px] flex items-center justify-center shadow-sm" style="background:#fff"><img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-10 h-10 object-contain"></span>
-          <% } else { %>
-            <span class="w-14 h-14 rounded-[16px] flex items-center justify-center text-white text-lg font-extrabold" style="background:<%= p.color %>"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
-          <% } %>
-          <% if (instan) { %>
-            <span class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span>
-          <% } %>
+        <div class="podium">
+          <% if (instan) { %><span class="badge-instan"><i class="fas fa-bolt"></i> Instan</span><% } %>
+          <span class="podium-icon"<% if (!p.icon) { %> style="background:<%= p.color %>"<% } %>>
+            <% if (p.icon) { %>
+              <img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async">
+            <% } else { %>
+              <span class="text-white text-2xl font-extrabold"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
+            <% } %>
+          </span>
         </div>
-        <h3 class="text-[13px] font-bold ink truncate"><%= p.name %></h3>
-        <p class="text-[11px] mt-0.5" style="color:var(--text-3)"><%= p.cat %></p>
-        <p class="text-[12px] font-bold text-slate-800 mt-1.5">mulai Rp <%= mulai.toLocaleString('id-ID') %></p>
-        <% if (instan) { %>
-          <p class="text-[10px] font-semibold mt-0.5 <%= stok > 0 ? 'text-emerald-600' : 'text-slate-400' %>"><%= stok > 0 ? ('Stok instan: ' + stok) : 'Stok instan habis' %></p>
-        <% } %>
+        <div class="p-3.5">
+          <h3 class="text-[17px] font-extrabold ink truncate"><%= p.name %></h3>
+          <p class="text-[12px] mt-0.5" style="color:var(--text-3)"><%= p.cat %> · mulai</p>
+          <div class="flex items-end justify-between gap-2 mt-0.5 mb-3">
+            <p class="text-[20px] font-extrabold ink leading-none">Rp<%= mulai.toLocaleString('id-ID') %></p>
+            <% if (instan) { %>
+              <p class="text-[11px] font-semibold <%= stok > 0 ? 'text-emerald-600' : 'text-slate-400' %>"><%= stok > 0 ? ('Stok ' + stok) : 'Stok habis' %></p>
+            <% } %>
+          </div>
+          <span class="btn-order">Order</span>
+        </div>
       </a>
     <% }) %>
   </div>
@@ -83,11 +175,7 @@
       activeCat = chip.dataset.cat;
       chips.forEach(function (c) {
         var on = c === chip;
-        c.classList.toggle('bg-finance-blue', on);
-        c.classList.toggle('text-white', on);
-        c.classList.toggle('shadow-soft', on);
-        c.classList.toggle('bg-slate-50', !on);
-        c.classList.toggle('text-slate-600', !on);
+        c.classList.toggle('is-on', on);
       });
       apply();
     });
@@ -95,10 +183,7 @@
   instantBtn.addEventListener('click', function () {
     instantOnly = !instantOnly;
     instantBtn.setAttribute('aria-pressed', String(instantOnly));
-    instantBtn.classList.toggle('bg-amber-100', instantOnly);
-    instantBtn.classList.toggle('text-amber-700', instantOnly);
-    instantBtn.classList.toggle('bg-slate-50', !instantOnly);
-    instantBtn.classList.toggle('text-slate-600', !instantOnly);
+    instantBtn.classList.toggle('is-on', instantOnly);
     apply();
   });
 })();
