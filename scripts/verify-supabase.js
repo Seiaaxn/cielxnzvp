@@ -162,12 +162,17 @@ function makeClient(port) {
     assert.ok(r.text.includes('Cara Order'), 'menu Cara Order tidak ada');
   });
 
-  await check('GET /toko -> 200, produk + badge Instan + pencarian + sidebar, tanpa bottom nav', async () => {
+  await check('GET /toko -> 200, hero + filter sticky + urutan + kartu, tanpa bottom nav', async () => {
     const r = await client.req('GET', '/toko');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(r.text.includes('Toko Aplikasi Premium'), 'hero tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');
     assert.ok(r.text.includes('Instan'), 'badge Instan tidak tampil');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
+    assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
+    assert.ok(r.text.includes('Semua Produk'), 'judul produk tidak tampil');
+    assert.ok(r.text.includes('Menampilkan'), 'jumlah hasil tidak tampil');
+    assert.ok(r.text.includes('Butuh bantuan?'), 'banner bantuan tidak tampil');
     assert.ok(r.text.includes('data-nav="toko"'), 'sidebar tidak tampil');
     assert.ok(!r.text.includes('bottom-nav'), 'bottom nav masih ada');
   });

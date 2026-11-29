@@ -522,6 +522,7 @@ app.get('/toko', async (req, res) => {
     minPrice,
     hasInstant,
     instantStock,
+    minAll: products.length ? Math.min(...products.map((p) => minPrice(p))) : 0,
   });
 });
 app.get('/terms', (req, res) => res.render('pages/terms', { title: 'Syarat & Ketentuan', hideBottomNav: true }));

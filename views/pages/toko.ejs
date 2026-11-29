@@ -16,12 +16,18 @@
   .promo-tile img { width: 100%; height: 100%; object-fit: cover; }
   .promo-go { width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
 
+  /* Bar pencarian + filter menempel di atas saat menggulir, supaya
+     pencarian selalu terjangkau tanpa kembali ke atas halaman. */
+  .toko-filterbar { position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 30; background: var(--page-bg); padding: 12px 2px; margin: 0 -2px; }
+  @media (min-width: 641px) and (max-width: 1023px) { .toko-filterbar { top: calc(70px + env(safe-area-inset-top)); } }
+  @media (min-width: 1024px) { .toko-filterbar { top: 0; } }
+
   .chip { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-1); }
   .chip.is-on { background: #16a34a; color: #fff; border-color: #16a34a; }
   #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
 
-  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; transition: transform .25s ease, border-color .25s ease; }
-  .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); }
+  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
   /* Panggung kaca biru tempat ikon aplikasi berdiri */
   .podium { position: relative; aspect-ratio: 5 / 4; overflow: hidden;
     background: radial-gradient(120% 90% at 50% 105%, #f2f7ff 0%, #cfe0fc 45%, #b5cdf7 100%); }
@@ -56,62 +62,47 @@
     </div>
   <% } %>
 
-  <%# Banner promo: ubah teks & link sesuai kebutuhan %>
-  <div class="grid gap-3 md:grid-cols-3 mb-4">
-    <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="promo promo-green">
-      <div class="min-w-0">
-        <h2>Butuh Bantuan Order?</h2>
-        <p>Chat admin <%= settings.name %> lewat WhatsApp</p>
+  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-white" style="background:var(--nav-grad);">
+    <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image:radial-gradient(circle at 100% 0%,#fff 0%,transparent 45%);"></div>
+    <div class="relative z-10 px-6 sm:px-8 py-7 sm:py-9">
+      <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/60">Vayrei Store</p>
+      <h1 class="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium</h1>
+      <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-white/75 max-w-xl leading-relaxed">Semua akun dikirim instan otomatis dan dibayar pakai saldo. Pilih aplikasinya, tekan Order, akun langsung tampil.</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/12 ring-1 ring-white/20 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-bag-shopping"></i> <%= products.length %> produk</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/12 ring-1 ring-white/20 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-bolt"></i> <%= products.filter((p) => hasInstant(p)).length %> tersedia instan</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/12 ring-1 ring-white/20 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-tag"></i> mulai Rp<%= minAll.toLocaleString('id-ID') %></span>
       </div>
-      <div class="promo-tiles">
-        <span class="promo-tile" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>
-        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-      </div>
-      <span class="promo-go" style="background:rgba(255,255,255,.25);color:#fff"><i class="fas fa-chevron-right"></i></span>
-    </a>
-    <a href="/cara-order" class="promo promo-dark">
-      <div class="min-w-0">
-        <h2>Cara Order</h2>
-        <p>Isi saldo, tekan Order, akun terkirim</p>
-      </div>
-      <div class="promo-tiles">
-        <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-circle-question"></i></span>
-        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-      </div>
-      <span class="promo-go" style="border:2px solid #facc15;color:#facc15"><i class="fas fa-chevron-right"></i></span>
-    </a>
-    <a href="/pesanan" class="promo promo-yellow">
-      <div class="min-w-0">
-        <h2>Lacak Pesanan</h2>
-        <p>Cek akun di menu Pesanan</p>
-      </div>
-      <div class="promo-tiles">
-        <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-box-open"></i></span>
-        <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
-      </div>
-      <span class="promo-go" style="background:#1a1400;color:#facc15"><i class="fas fa-chevron-right"></i></span>
-    </a>
-  </div>
+    </div>
+  </section>
 
-  <div class="flex items-center justify-between rounded-[22px] px-4 py-2.5 mb-5" style="background:var(--surface);border:1px solid var(--border-1)">
-    <p class="text-[12px] font-semibold ink"><i class="fas fa-bag-shopping mr-2" style="color:#16a34a"></i><%= products.length %> produk premium <span style="color:var(--text-3)">· <%= products.filter((p) => hasInstant(p)).length %> tersedia instan</span></p>
-  </div>
-
-  <h2 class="text-[19px] font-extrabold tracking-tight ink mb-3 px-1">Produk</h2>
-
-  <div class="mb-5">
+  <div class="toko-filterbar">
     <div class="relative">
       <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-xs" style="color:var(--text-3)"></i>
       <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi"
              class="w-full rounded-full pl-10 pr-4 min-h-[42px] text-[13px] font-semibold outline-none focus:ring-1" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
     </div>
-    <div class="flex gap-2 overflow-x-auto mt-3 pb-1" role="tablist" aria-label="Filter kategori">
-      <button type="button" data-cat="" class="toko-chip chip is-on min-h-[36px] inline-flex items-center px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">Semua</button>
-      <% categories.forEach((cat) => { %>
-        <button type="button" data-cat="<%= cat %>" class="toko-chip chip min-h-[36px] inline-flex items-center px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><%= cat %></button>
-      <% }) %>
-      <button type="button" id="tokoInstant" aria-pressed="false" class="chip min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><i class="fas fa-bolt"></i> Instan saja</button>
+    <div class="flex items-center gap-2 mt-3">
+      <div class="flex gap-2 overflow-x-auto pb-1 flex-1" role="tablist" aria-label="Filter kategori">
+        <button type="button" data-cat="" class="toko-chip chip is-on min-h-[36px] inline-flex items-center px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all">Semua <span class="opacity-70 ml-1"><%= products.length %></span></button>
+        <% categories.forEach((cat) => { %>
+          <button type="button" data-cat="<%= cat %>" class="toko-chip chip min-h-[36px] inline-flex items-center px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><%= cat %> <span class="opacity-70 ml-1"><%= products.filter((p) => p.cat === cat).length %></span></button>
+        <% }) %>
+        <button type="button" id="tokoInstant" aria-pressed="false" class="chip min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><i class="fas fa-bolt"></i> Instan saja</button>
+      </div>
+      <label class="sr-only" for="tokoSort">Urutkan produk</label>
+      <select id="tokoSort" class="shrink-0 rounded-full px-3 min-h-[36px] text-[11px] font-bold outline-none focus:ring-1" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
+        <option value="populer">Paling populer</option>
+        <option value="murah">Harga termurah</option>
+        <option value="mahal">Harga termahal</option>
+        <option value="nama">Nama A–Z</option>
+      </select>
     </div>
+  </div>
+
+  <div class="flex items-end justify-between gap-3 px-1 mt-2 mb-3">
+    <h2 class="text-[19px] font-extrabold tracking-tight ink">Semua Produk</h2>
+    <p id="tokoCount" class="text-[11px] font-semibold shrink-0" style="color:var(--text-3)">Menampilkan <%= products.length %> dari <%= products.length %> produk</p>
   </div>
 
   <p id="tokoEmpty" class="hidden rounded-[24px] p-10 text-center text-sm font-bold" style="background:var(--surface);color:var(--text-2)">Tidak ada produk yang cocok dengan pencarianmu.</p>
@@ -123,7 +114,7 @@
       const instan = hasInstant(p);
     %>
       <a href="/produk/<%= p.id %>" class="toko-card p-card"
-         data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>">
+         data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>" data-price="<%= mulai %>">
         <div class="podium">
           <% if (instan) { %><span class="badge-instan"><i class="fas fa-bolt"></i> Instan</span><% } %>
           <span class="podium-icon"<% if (!p.icon) { %> style="background:<%= p.color %>"<% } %>>
@@ -141,7 +132,7 @@
               <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><span class="w-1.5 h-1.5 rounded-full <%= stok > 0 ? 'bg-emerald-500' : 'bg-slate-400' %>"></span><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
             <% } %>
           </div>
-          <p class="text-[11px] mt-0.5" style="color:var(--text-3)"><%= p.cat %></p>
+          <p class="text-[11px] mt-0.5" style="color:var(--text-3)"><%= p.cat %> · <%= p.variants.length %> paket</p>
           <div class="mt-2 mb-3">
             <p class="text-[10px] font-semibold" style="color:var(--text-3)">mulai dari</p>
             <p class="text-[17px] font-extrabold ink leading-tight">Rp<%= mulai.toLocaleString('id-ID') %></p>
@@ -151,6 +142,48 @@
       </a>
     <% }) %>
   </div>
+
+  <div class="mt-10">
+    <div class="flex items-center gap-3 mb-4 px-1">
+      <span class="w-9 h-9 rounded-[12px] bg-pastel-blue text-finance-blue flex items-center justify-center"><i class="fas fa-circle-question text-sm"></i></span>
+      <h2 class="text-lg sm:text-xl font-extrabold tracking-tight ink">Butuh bantuan?</h2>
+    </div>
+    <div class="grid gap-3 md:grid-cols-3">
+      <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="promo promo-green">
+        <div class="min-w-0">
+          <h2>Butuh Bantuan Order?</h2>
+          <p>Chat admin <%= settings.name %> lewat WhatsApp</p>
+        </div>
+        <div class="promo-tiles">
+          <span class="promo-tile" style="background:#22c55e"><i class="fa-brands fa-whatsapp"></i></span>
+          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+        </div>
+        <span class="promo-go" style="background:rgba(255,255,255,.25);color:#fff"><i class="fas fa-chevron-right"></i></span>
+      </a>
+      <a href="/cara-order" class="promo promo-dark">
+        <div class="min-w-0">
+          <h2>Cara Order</h2>
+          <p>Isi saldo, tekan Order, akun terkirim</p>
+        </div>
+        <div class="promo-tiles">
+          <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-circle-question"></i></span>
+          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+        </div>
+        <span class="promo-go" style="border:2px solid #facc15;color:#facc15"><i class="fas fa-chevron-right"></i></span>
+      </a>
+      <a href="/pesanan" class="promo promo-yellow">
+        <div class="min-w-0">
+          <h2>Lacak Pesanan</h2>
+          <p>Cek akun di menu Pesanan</p>
+        </div>
+        <div class="promo-tiles">
+          <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-box-open"></i></span>
+          <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
+        </div>
+        <span class="promo-go" style="background:#1a1400;color:#facc15"><i class="fas fa-chevron-right"></i></span>
+      </a>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -158,8 +191,12 @@
   var search = document.getElementById('tokoSearch');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.toko-chip'));
   var instantBtn = document.getElementById('tokoInstant');
+  var sortSel = document.getElementById('tokoSort');
+  var grid = document.getElementById('tokoGrid');
   var cards = Array.prototype.slice.call(document.querySelectorAll('.toko-card'));
+  var originalOrder = cards.slice();
   var empty = document.getElementById('tokoEmpty');
+  var countEl = document.getElementById('tokoCount');
   var activeCat = '';
   var instantOnly = false;
   function apply() {
@@ -172,7 +209,14 @@
       card.style.display = ok ? '' : 'none';
       if (ok) shown += 1;
     });
+    var mode = sortSel ? sortSel.value : 'populer';
+    var ordered = originalOrder.slice();
+    if (mode === 'murah') ordered.sort(function (a, b) { return Number(a.dataset.price) - Number(b.dataset.price); });
+    else if (mode === 'mahal') ordered.sort(function (a, b) { return Number(b.dataset.price) - Number(a.dataset.price); });
+    else if (mode === 'nama') ordered.sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name, 'id'); });
+    ordered.forEach(function (card) { grid.appendChild(card); });
     empty.classList.toggle('hidden', shown > 0);
+    if (countEl) countEl.textContent = 'Menampilkan ' + shown + ' dari ' + cards.length + ' produk';
   }
   search.addEventListener('input', apply);
   chips.forEach(function (chip) {
@@ -191,6 +235,7 @@
     instantBtn.classList.toggle('is-on', instantOnly);
     apply();
   });
+  if (sortSel) sortSel.addEventListener('change', apply);
 })();
 </script>
 
