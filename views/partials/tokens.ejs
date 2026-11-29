@@ -114,28 +114,18 @@
        (hideFooter) tetap memakai padding-bottom bawaan. */
     body:has(> footer) { padding-bottom: 0; }
     body > footer { padding-bottom: env(safe-area-inset-bottom); }
-    /* Desktop: latar footer membentang penuh ke kiri-kanan layar. Jarak 264px
-       untuk sidebar pindah dari margin ke padding, jadi isi footer tetap sejajar
-       dengan konten sementara warna abu-abunya menyambung sampai tepi. */
-    @media (min-width: 1024px) {
-      body > footer.app-main { margin-left: 0; padding-left: 264px; width: 100%; }
+    /* Latar footer harus selalu menyentuh tepi kiri, kanan, dan bawah layar,
+       apa pun lebar footer-nya (di mode desktop HP / lebar layout berbeda
+       footer bisa lebih sempit dari halaman). Pseudo-element di belakang
+       footer melebar 100vw ke kedua sisi memakai warna footer; html sudah
+       overflow-x:hidden sehingga tidak muncul scrollbar. */
+    body > footer { position: relative; isolation: isolate; width: auto; max-width: none; margin-right: 0; }
+    body > footer::before {
+      content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; right: -100vw;
+      background: inherit; border-top: 1px solid var(--border-1);
     }
-
-    /* Badge terverifikasi: muncul membal, centang tergambar, lalu denyut
-       halo + goyang kecil berkala supaya terasa hidup. */
-    .vbadge { position: relative; transform-origin: center; animation: vb-pop .6s cubic-bezier(.34,1.56,.64,1) both, vb-wiggle 5s ease-in-out 2s infinite; }
-    .vbadge { filter: drop-shadow(0 0 3px rgba(59,130,246,.55)); }
-    .vbadge::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: #3b82f6; opacity: 0; z-index: -1; animation: vb-halo 2.6s ease-out 1s infinite; }
-    .vbadge .vb-tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: vb-draw .5s ease-out .35s forwards; }
-    .vbadge .vb-sheen { animation: vb-sheen 3.4s ease-in-out 1.2s infinite; }
-    @keyframes vb-sheen { 0% { transform: skewX(-20deg) translateX(0); } 45%, 100% { transform: skewX(-20deg) translateX(46px); } }
-    @keyframes vb-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
-    @keyframes vb-draw { to { stroke-dashoffset: 0; } }
-    @keyframes vb-halo { 0% { transform: scale(1); opacity: .45; } 70%, 100% { transform: scale(2); opacity: 0; } }
-    @keyframes vb-wiggle { 0%, 88%, 100% { transform: rotate(0) scale(1); } 91% { transform: rotate(-14deg) scale(1.12); } 94% { transform: rotate(12deg) scale(1.12); } 97% { transform: rotate(-6deg) scale(1.05); } }
-    @media (prefers-reduced-motion: reduce) {
-      .vbadge, .vbadge::after, .vbadge .vb-tick, .vbadge .vb-sheen { animation: none; }
-      .vbadge .vb-tick { stroke-dashoffset: 0; }
+    @media (min-width: 1024px) {
+      body > footer.app-main { margin-left: 0; padding-left: 264px; }
     }
 
     .glass-card {
