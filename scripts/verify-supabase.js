@@ -168,6 +168,8 @@ function makeClient(port) {
     assert.ok(r.text.includes('Toko Aplikasi Premium'), 'hero tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');
     assert.ok(r.text.includes('Instan'), 'badge Instan tidak tampil');
+    assert.ok(r.text.includes('rounded-[16px] h-[104px]'), 'ubin produk ala landing tidak tampil');
+    assert.ok(!r.text.includes('podium'), 'panggung kaca lama masih ada');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
     assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
     assert.ok(r.text.includes('Semua Produk'), 'judul produk tidak tampil');
@@ -194,6 +196,7 @@ function makeClient(port) {
     assert.ok(r.text.includes('Masuk untuk Order'), 'tidak ada ajakan masuk');
     assert.ok(r.text.includes('Masuk dulu'), 'tidak ada penjelasan login wajib');
     assert.ok(r.text.includes('href="/toko"'), 'tautan kembali tidak mengarah ke /toko');
+    assert.ok(r.text.includes('bg-amber-100'), 'badge Instan tidak memakai gaya landing');
     assert.ok(!r.text.includes('id="waInput"'), 'input WA tampil padahal belum login');
     assert.ok(!r.text.includes('id="buyBtn"'), 'tombol Order tampil padahal belum login');
   });

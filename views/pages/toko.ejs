@@ -19,28 +19,8 @@
   .faq-card[open] { border-color: rgba(34,197,94,.45); }
   .faq-answer { padding: 0 18px 15px; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
 
-  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
-  .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
-  /* Panggung kaca biru tempat ikon aplikasi berdiri */
-  .podium { position: relative; aspect-ratio: 5 / 4; overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 105%, #f2f7ff 0%, #cfe0fc 45%, #b5cdf7 100%); }
-  .podium::before { content: ''; position: absolute; left: 17%; right: 17%; top: 12%; bottom: 14%;
-    border-radius: 999px 999px 0 0; border: 2px solid rgba(255,255,255,.7); border-bottom: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08)); }
-  .podium::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 5%; height: 18%;
-    background:
-      radial-gradient(ellipse at 50% 30%, #fff 0 38%, transparent 40%),
-      radial-gradient(ellipse at 50% 55%, rgba(120,170,245,.85) 0 55%, transparent 57%),
-      radial-gradient(ellipse at 50% 80%, rgba(255,255,255,.9) 0 70%, transparent 72%); }
-  .podium-icon { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -62%);
-    width: 36%; aspect-ratio: 1; border-radius: 22%; background: #fff; border: 3px solid rgba(255,255,255,.9);
-    box-shadow: 0 0 0 2px rgba(80,130,230,.45), 0 10px 22px -6px rgba(30,60,140,.45);
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-    transition: transform .25s ease; }
-  .p-card:hover .podium-icon { transform: translate(-50%, -62%) scale(1.07); }
-  .podium-icon img { width: 74%; height: 74%; object-fit: contain; }
-  .badge-instan { position: absolute; z-index: 3; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 8px; border-radius: 999px; background: #facc15; color: #1a1400; font-size: 10px; font-weight: 800; }
+  .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; box-shadow: var(--shadow-card); padding: 16px; transition: transform .25s ease, box-shadow .25s ease; }
+  .p-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
   .btn-order { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: 12px;
     background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; transition: background .2s ease; }
   .p-card:hover .btn-order { background: #15b34f; }
@@ -108,30 +88,28 @@
     %>
       <a href="/produk/<%= p.id %>" class="toko-card p-card"
          data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>" data-price="<%= mulai %>">
-        <div class="podium">
-          <% if (instan) { %><span class="badge-instan"><i class="fas fa-bolt"></i> Instan</span><% } %>
-          <span class="podium-icon"<% if (!p.icon) { %> style="background:<%= p.color %>"<% } %>>
-            <% if (p.icon) { %>
-              <img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async">
-            <% } else { %>
-              <span class="text-white text-2xl font-extrabold"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
-            <% } %>
-          </span>
+        <div class="rounded-[16px] h-[104px] flex items-center justify-center" style="background:<%= p.color %>14">
+          <% if (p.icon) { %>
+            <span class="w-16 h-16 rounded-[18px] flex items-center justify-center shadow-sm" style="background:#fff"><img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-10 h-10 object-contain"></span>
+          <% } else { %>
+            <span class="w-14 h-14 rounded-[16px] flex items-center justify-center text-white text-lg font-extrabold" style="background:<%= p.color %>"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
+          <% } %>
         </div>
-        <div class="p-4">
-          <div class="flex items-start justify-between gap-2">
-            <h3 class="text-[14px] font-bold ink leading-snug"><%= p.name %></h3>
-            <% if (instan) { %>
-              <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><span class="w-1.5 h-1.5 rounded-full <%= stok > 0 ? 'bg-emerald-500' : 'bg-slate-400' %>"></span><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
-            <% } %>
-          </div>
-          <p class="text-[11px] mt-0.5" style="color:var(--text-3)"><%= p.cat %> · <%= p.variants.length %> paket</p>
-          <div class="mt-2 mb-3">
-            <p class="text-[10px] font-semibold" style="color:var(--text-3)">mulai dari</p>
-            <p class="text-[17px] font-extrabold ink leading-tight">Rp<%= mulai.toLocaleString('id-ID') %></p>
-          </div>
-          <span class="btn-order">Order <i class="fas fa-arrow-right text-[10px] ml-1"></i></span>
+        <div class="flex items-center gap-2 mt-3">
+          <h3 class="text-[14px] font-bold ink truncate"><%= p.name %></h3>
+          <% if (instan) { %><span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
         </div>
+        <div class="flex items-center justify-between gap-2 mt-1">
+          <p class="text-[11px]" style="color:var(--text-3)"><%= p.cat %> · <%= p.variants.length %> paket</p>
+          <% if (instan) { %>
+            <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><span class="w-1.5 h-1.5 rounded-full <%= stok > 0 ? 'bg-emerald-500' : 'bg-slate-400' %>"></span><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
+          <% } %>
+        </div>
+        <div class="mt-2 mb-3">
+          <p class="text-[10px] font-semibold" style="color:var(--text-3)">mulai dari</p>
+          <p class="text-[17px] font-extrabold ink leading-tight">Rp<%= mulai.toLocaleString('id-ID') %></p>
+        </div>
+        <span class="btn-order">Order <i class="fas fa-arrow-right text-[10px] ml-1"></i></span>
       </a>
     <% }) %>
   </div>
