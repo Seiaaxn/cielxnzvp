@@ -411,6 +411,10 @@ function makeClient(port) {
     assert.ok(!r.text.includes('hidden btn-wa'), 'tombol Order WA tersembunyi padahal varian pertama manual (tanpa live match)');
     assert.ok(r.text.includes('btn-pill hidden'), 'ajakan masuk tidak tersembunyi untuk varian manual');
     assert.ok(r.text.includes('.btn-pill.hidden'), 'perbaikan hidden tombol tidak ada');
+    // 29 Nov 2026: varian VIP 1 Bulan Rp27.000 dihapus atas permintaan user.
+    assert.ok(!r.text.includes('VIP 1 Bulan'), 'varian Wink VIP 1 Bulan masih tampil');
+    assert.ok(!r.text.includes('Rp27.000'), 'harga Wink Rp27.000 masih tampil');
+    assert.ok(r.text.includes('VIP 1 Minggu'), 'varian Wink VIP 1 Minggu hilang');
   });
 
   await check('POST /check-availability: username terpakai vs email baru', async () => {
