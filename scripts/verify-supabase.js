@@ -369,8 +369,8 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Sharing 1 Tahun'), 'varian Sharing tidak ada');
     assert.ok(r.text.includes('Private 1 Tahun'), 'varian Private tidak ada');
-    assert.ok(r.text.includes('Rp5.000'), 'harga Sharing tidak sesuai Padlet');
-    assert.ok(r.text.includes('Rp9.000'), 'harga Private tidak sesuai Padlet');
+    assert.ok(r.text.includes('Rp8.000'), 'harga Sharing tidak sesuai Padlet');
+    assert.ok(r.text.includes('Rp12.000'), 'harga Private tidak sesuai Padlet');
   });
 
   await check('GET /produk/wink tanpa login -> varian pertama tanpa live match: WA tampil, ajakan masuk tersembunyi + perbaikan hidden', async () => {
