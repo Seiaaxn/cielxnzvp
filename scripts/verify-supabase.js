@@ -468,8 +468,8 @@ function makeClient(port) {
   });
 
   let orderId;
-  await check('POST /order instan (saldo) -> 200, langsung success, saldo terpotong 11000', async () => {
-    // CapCut varian 1 (Private — 1 Minggu, instan, live 8450 -> jual 11000).
+  await check('POST /order instan (saldo) -> 200, langsung success, saldo terpotong 17000', async () => {
+    // CapCut varian 1 (Private 1 Minggu, instan, harga tetap Padlet 17000).
     const before = premOrderCalls;
     const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     assert.strictEqual(r.status, 200, `order ${r.status}: ${r.text.slice(0, 300)}`);
@@ -478,7 +478,7 @@ function makeClient(port) {
     assert.strictEqual(payload.payment_method, 'saldo');
     assert.strictEqual(payload.order.status, 'success', `status ${payload.order.status}`);
     assert.strictEqual(payload.order.invoice_id, null, 'order saldo tidak boleh punya invoice');
-    assert.strictEqual(payload.order.charged, 11000, `harga ${payload.order.charged}`);
+    assert.strictEqual(payload.order.charged, 17000, `harga ${payload.order.charged}`);
     assert.ok(payload.order.accounts.length, 'akun tidak ada');
     assert.strictEqual(payload.order.accounts[0].email, 'capcut@ciel.test');
     assert.strictEqual(premOrderCalls, before + 1, 'premOrder tidak dipanggil');
@@ -490,7 +490,7 @@ function makeClient(port) {
     const ciel = await db.getOne('SELECT id FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(row.user_id, ciel.id, `user_id ${row.user_id} bukan ${ciel.id}`);
     const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
-    assert.strictEqual(Number(u.balance), 9000, `saldo ${u.balance}`);
+    assert.strictEqual(Number(u.balance), 3000, `saldo ${u.balance}`);
   });
 
   await check('GET /order/:id pemilik -> 200, "Dibayar pakai saldo" + akun tampil; akun lain -> 404', async () => {
@@ -525,11 +525,11 @@ function makeClient(port) {
   });
 
   await check('POST /order saldo kurang -> 402, saldo tidak berubah', async () => {
-    // Saldo tinggal 9000 < 11000 (harga CapCut varian 1).
+    // Saldo tinggal 3000 < 17000 (harga CapCut varian 1).
     const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     assert.strictEqual(r.status, 402, `status ${r.status}: ${r.text.slice(0, 200)}`);
     const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
-    assert.strictEqual(Number(u.balance), 9000, `saldo berubah ${u.balance}`);
+    assert.strictEqual(Number(u.balance), 3000, `saldo berubah ${u.balance}`);
   });
 
   await check('POST /order saldo saat provider gagal -> failed + saldo kembali penuh', async () => {
@@ -538,7 +538,7 @@ function makeClient(port) {
     const poll = await client.req('GET', `/api/invoice/${ref}`, { jar: jarCiel });
     assert.strictEqual(JSON.parse(poll.text).status, 'paid');
     let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
-    assert.strictEqual(Number(u.balance), 29000, `saldo ${u.balance}`);
+    assert.strictEqual(Number(u.balance), 23000, `saldo ${u.balance}`);
     premOrderShouldFail = true;
     const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     premOrderShouldFail = false;
@@ -548,7 +548,7 @@ function makeClient(port) {
     assert.strictEqual(payload.order.status, 'failed', `status ${payload.order.status}`);
     assert.strictEqual(payload.refunded, true);
     u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
-    assert.strictEqual(Number(u.balance), 29000, `saldo tidak kembali ${u.balance}`);
+    assert.strictEqual(Number(u.balance), 23000, `saldo tidak kembali ${u.balance}`);
   });
 
   await check('POST /order instan pending (status provider) -> poll /order/:id/status sampai success + akun tampil', async () => {
@@ -569,7 +569,7 @@ function makeClient(port) {
     assert.strictEqual(payload.order.accounts.length, 0, 'akun sudah ada padahal masih pending');
     const pendingId = payload.order.id;
     let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
-    assert.strictEqual(Number(u.balance), 18000, `saldo ${u.balance}`);
+    assert.strictEqual(Number(u.balance), 6000, `saldo ${u.balance}`);
     // /pesanan menampilkan label Diproses untuk status pending.
     const list = await client.req('GET', '/pesanan', { jar: jarCiel });
     assert.strictEqual(list.status, 200, `pesanan ${list.status}`);
@@ -692,15 +692,20 @@ function makeClient(port) {
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
-  await check('POST /admin/markup -> markup baru dipakai harga live', async () => {
+  await check('POST /admin/markup -> markup tersimpan; harga CapCut tetap (fixedPrice Padlet)', async () => {
     await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
     const m = await client.req('POST', '/admin/markup', { form: { markup: '35' }, jar: jarBudi });
     assert.ok([301, 302, 303].includes(m.status), `markup ${m.status}`);
     const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
     assert.strictEqual(row.value, '35', `markup tersimpan ${row.value}`);
-    // 8450 + 35% = 11407.5 -> bulat ke atas Rp500 = 11500.
+    // Rumus markup live tetap jalan untuk varian non-fixed: 8450 + 35% = 11407.5 -> 11500.
+    const { sellPrice } = require('../lib/premium');
+    assert.strictEqual(sellPrice(8450, 35), 11500, 'rumus markup live berubah');
+    // Tapi harga CapCut TIDAK mengikuti markup: varian instan CapCut memakai
+    // harga tetap dari Padlet (fixedPrice), bukan harga live Dongtube.
     const p = await client.req('GET', '/produk/capcut');
-    assert.ok(p.text.includes('Rp11.500'), 'harga live tidak mengikuti markup baru');
+    assert.ok(p.text.includes('Rp17.000'), 'harga CapCut bukan Rp17.000 (fixed Padlet)');
+    assert.ok(!p.text.includes('Rp11.500'), 'harga CapCut masih mengikuti markup live');
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
