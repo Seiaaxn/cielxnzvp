@@ -15,8 +15,8 @@ const { loadPremiumCatalog, matchVariant, fetchLiveCatalog } = require('./lib/pr
    bayar QRIS -> akun tampil otomatis begitu lunas. Tidak ada isi saldo
    atau OTP di mana pun: pesanan terikat akun yang masuk, dan nomor
    WhatsApp yang diisi saat order dipakai sebagai kontak pengiriman akun.
-   Panel admin dijaga HTTP Basic Auth (ADMIN_USERNAME /
-   ADMIN_PASSWORD), bukan sesi login. */
+   Panel admin hanya bisa dibuka akun toko yang ber-role admin (sesi login):
+   pengguna biasa/member dan pengunjung yang belum masuk tidak bisa masuk. */
 
 const PORT = Number(process.env.PORT || 3002);
 const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT || 10000);
@@ -284,35 +284,18 @@ const PROFILE_ERRORS = {
 };
 const PROFILE_SUCCES = { updated: 'Data akun berhasil diperbarui.', password: 'Password berhasil diganti.' };
 
-/* Panel admin dijaga HTTP Basic Auth (bukan sesi login): kredensial dari
-   .env ADMIN_USERNAME / ADMIN_PASSWORD. Tanpa password admin di .env,
-   panel tidak bisa dibuka sama sekali. */
-function timingSafeEq(a, b) {
-  const ha = crypto.createHash('sha256').update(String(a)).digest();
-  const hb = crypto.createHash('sha256').update(String(b)).digest();
-  return crypto.timingSafeEqual(ha, hb);
-}
-function requireBasicAdmin(req, res, next) {
+/* Panel admin hanya untuk akun toko ber-role admin (sesi login): pengguna
+   biasa/member dan pengunjung yang belum masuk tidak bisa membuka /admin.
+   Akun pemilik dijadikan admin lewat SQL di Supabase:
+   UPDATE web_users SET role='admin' WHERE email='...'; */
+function requireAdmin(req, res, next) {
   // Panel admin tidak ditautkan di mana pun dan tidak boleh terindeks mesin
-  // pencari: hanya yang tahu alamatnya + kredensial Basic Auth yang bisa masuk.
+  // pencari: hanya akun admin yang bisa masuk.
   res.set('X-Robots-Tag', 'noindex, nofollow');
-  const adminUser = (process.env.ADMIN_USERNAME || 'admin').trim();
-  const adminPass = String(process.env.ADMIN_PASSWORD || '');
-  const h = req.get('Authorization') || '';
-  const m = /^Basic\s+(.+)$/i.exec(h);
-  let ok = false;
-  if (adminPass && m) {
-    try {
-      const decoded = Buffer.from(m[1], 'base64').toString('utf8');
-      const idx = decoded.indexOf(':');
-      const u = idx === -1 ? decoded : decoded.slice(0, idx);
-      const p = idx === -1 ? '' : decoded.slice(idx + 1);
-      ok = timingSafeEq(u, adminUser) && timingSafeEq(p, adminPass);
-    } catch (e) { ok = false; }
-  }
-  if (!ok) {
-    res.set('WWW-Authenticate', 'Basic realm="Ciel Store Admin"');
-    return res.status(401).type('html').send('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Admin</title></head><body><h1>Perlu login admin</h1><p>Masukkan username dan password admin.</p></body></html>');
+  const u = res.locals.user;
+  if (!u) return res.redirect('/login?next=/admin');
+  if (u.role !== 'admin') {
+    return res.status(403).type('html').send('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Akses ditolak</title></head><body><h1>Akses ditolak</h1><p>Halaman admin hanya bisa dibuka menggunakan akun admin. Akun kamu tidak punya akses ini.</p><p><a href="/">Kembali ke Beranda</a></p></body></html>');
   }
   next();
 }
@@ -784,7 +767,7 @@ app.get('/pesanan', requireAuth, async (req, res) => {
 });
 
 /* ================= admin ================= */
-app.get('/admin', requireBasicAdmin, async (req, res) => {
+app.get('/admin', requireAdmin, async (req, res) => {
   const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
   // Ringkasan keuntungan: profit = harga jual - harga modal provider.
   const stat = await db.getOne(`SELECT COUNT(*) AS orders,
@@ -820,7 +803,7 @@ app.get('/admin', requireBasicAdmin, async (req, res) => {
     dongtubeBalance,
   });
 });
-app.post('/admin/markup', requireBasicAdmin, async (req, res) => {
+app.post('/admin/markup', requireAdmin, async (req, res) => {
   // Angka saja dan dijepit 0-1000: nilai liar dari form tidak boleh masuk ke DB.
   const v = String(Math.min(1000, Math.max(0, Number(req.body.markup) || 0)));
   await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_percent',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [v]);

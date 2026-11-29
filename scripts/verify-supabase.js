@@ -10,8 +10,6 @@ const path = require('path');
 const assert = require('assert');
 
 process.env.DATABASE_URL = 'postgres://postgres:postgres@localhost:5432/postgres';
-process.env.ADMIN_USERNAME = 'admin';
-process.env.ADMIN_PASSWORD = 'adminpass123';
 process.env.PAY2_API_KEY = 'test-key';
 process.env.SESSION_SECRET = 'test-session-secret-yang-panjang';
 process.env.STORE_WA = '6285863756942';
@@ -560,16 +558,25 @@ function makeClient(port) {
     assert.strictEqual(p.location, '/login', `redirect ${p.location}`);
   });
 
-  await check('GET /admin tanpa auth -> 401; dengan Basic Auth -> 200', async () => {
+  await check('GET /admin hanya untuk akun admin (sesi login), bukan Basic Auth', async () => {
+    // Pengunjung yang belum masuk diarahkan ke login.
     const noAuth = await client.req('GET', '/admin');
-    assert.strictEqual(noAuth.status, 401, `tanpa auth ${noAuth.status}`);
+    assert.ok([301, 302, 303].includes(noAuth.status), `tanpa sesi ${noAuth.status}`);
+    assert.ok(String(noAuth.location || '').includes('/login'), 'pengunjung tidak diarahkan ke login');
     assert.ok(String(noAuth.robots || '').includes('noindex'), 'admin tanpa noindex');
-    // Akun biasa yang sudah masuk tetap tidak boleh membuka /admin.
+    // Basic Auth saja (tanpa sesi admin) tidak lagi membuka /admin.
+    const basicOnly = await client.req('GET', '/admin', { headers: { Authorization: basicAuth } });
+    assert.ok([301, 302, 303].includes(basicOnly.status), `Basic Auth saja ${basicOnly.status}`);
+    assert.ok(String(basicOnly.location || '').includes('/login'), 'Basic Auth saja tidak diarahkan ke login');
+    // Akun biasa/member yang sudah masuk ditolak 403.
     const biasa = await client.req('GET', '/admin', { jar: jarBudi });
-    assert.strictEqual(biasa.status, 401, `akun biasa masuk admin: ${biasa.status}`);
+    assert.strictEqual(biasa.status, 403, `akun biasa masuk admin: ${biasa.status}`);
+    assert.ok(biasa.text.includes('Akses ditolak'), 'halaman 403 tanpa pesan penolakan');
     const biasaPost = await client.req('POST', '/admin/markup', { form: { markup: '30' }, jar: jarBudi });
-    assert.strictEqual(biasaPost.status, 401, `akun biasa ubah markup: ${biasaPost.status}`);
-    const r = await client.req('GET', '/admin', { headers: { Authorization: basicAuth } });
+    assert.strictEqual(biasaPost.status, 403, `akun biasa ubah markup: ${biasaPost.status}`);
+    // Akun admin (sesi login) bisa membuka.
+    await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
+    const r = await client.req('GET', '/admin', { jar: jarBudi });
     assert.strictEqual(r.status, 200, `admin ${r.status}`);
     assert.ok(String(r.robots || '').includes('noindex'), 'admin (200) tanpa noindex');
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
@@ -579,6 +586,7 @@ function makeClient(port) {
     assert.ok(!r.text.includes('—'), 'masih ada em dash di /admin');
     assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
     assert.ok(r.text.includes('capcut@ciel.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
+    await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
   await check('Tautan /admin tidak muncul di mana pun (publik maupun akun biasa)', async () => {
@@ -605,13 +613,15 @@ function makeClient(port) {
   });
 
   await check('POST /admin/markup -> markup baru dipakai harga live', async () => {
-    const m = await client.req('POST', '/admin/markup', { form: { markup: '35' }, headers: { Authorization: basicAuth } });
+    await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
+    const m = await client.req('POST', '/admin/markup', { form: { markup: '35' }, jar: jarBudi });
     assert.ok([301, 302, 303].includes(m.status), `markup ${m.status}`);
     const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
     assert.strictEqual(row.value, '35', `markup tersimpan ${row.value}`);
     // 8450 + 35% = 11407.5 -> bulat ke atas Rp500 = 11500.
     const p = await client.req('GET', '/produk/capcut');
     assert.ok(p.text.includes('Rp11.500'), 'harga live tidak mengikuti markup baru');
+    await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
   await check('Rute lama OTP -> 404 (deposit sudah kembali, bukan rute lama)', async () => {

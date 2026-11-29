@@ -17,7 +17,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 - Harga jual live dari modal Dongtube + markup (default 30%, diatur dari panel admin), dibulatkan ke atas ke Rp500.
 - Produk non-instan dipesan manual lewat WhatsApp admin.
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
-- Panel admin (HTTP Basic Auth): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim. Panel tidak ditautkan di footer; di navigasi samping tautannya hanya tampil bila akun yang masuk ber-role admin. Akun biasa (yang masuk lewat login toko) selalu ditolak 401, dan halaman admin dikirim dengan header `X-Robots-Tag: noindex, nofollow`.
+- Panel admin (akun admin): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim. Panel tidak ditautkan di footer; di navigasi samping tautannya hanya tampil bila akun yang masuk ber-role admin. Akun biasa (yang masuk lewat login toko) selalu ditolak 403, dan halaman admin dikirim dengan header `X-Robots-Tag: noindex, nofollow`.
 - Responsif dengan navigasi samping: di desktop sidebar tetap di kiri (Beranda, Toko, Pesanan, Cara order, Isi Saldo, Profil), di HP jadi drawer dari tombol hamburger di bar atas. Konten memakai lebar penuh di HP/tablet (padding 12px, tanpa kunci 480px di tengah layar) dan baru dibatasi max 1152px di desktop; sidebar hitam seperti referensi.
 
 ## Kebutuhan
@@ -45,7 +45,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
    cp .env.example .env
    ```
 
-3. Isi `.env`. Isi minimal `PAY2_API_KEY`, `DATABASE_URL` (lihat "Database (Supabase)" di bawah), `SESSION_SECRET`, dan `ADMIN_PASSWORD` untuk membuka panel admin. Base URL Dongtube sudah dikodekan di `lib/pay2.js`.
+3. Isi `.env`. Isi minimal `PAY2_API_KEY`, `DATABASE_URL` (lihat "Database (Supabase)" di bawah), dan `SESSION_SECRET`. Panel admin dibuka dengan akun toko ber-role admin, bukan password terpisah. Base URL Dongtube sudah dikodekan di `lib/pay2.js`.
 
 4. Jalankan:
 
@@ -73,8 +73,6 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 | SESSION_SECRET | ya | Kunci rahasia sesi login (express-session). Isi nilai acak yang panjang — kalau bocor, sesi siapa pun bisa dipalsukan. |
 | MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 10000. |
 | DEFAULT_MARKUP_PERCENT | tidak | Markup awal dalam persen, default 30. |
-| ADMIN_USERNAME | tidak | Nama admin Basic Auth, default admin. |
-| ADMIN_PASSWORD | ya | Password admin Basic Auth. Kosong berarti panel admin tidak bisa dibuka. |
 
 Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan lewat `DATABASE_URL` ke Supabase di atas.
 
@@ -166,7 +164,7 @@ Di Vercel tidak ada layanan tambahan: yang dibundel hanya kode, view, dan berkas
 
 Push repo ini ke GitHub, lalu import di dashboard Vercel dengan framework Other. Environment variables yang diisi:
 
-- `DATABASE_URL`, `PAY2_API_KEY`, `SESSION_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`: sama seperti VPS.
+- `DATABASE_URL`, `PAY2_API_KEY`, `SESSION_SECRET`: sama seperti VPS.
 - `SITE_NAME`, `STORE_WA`, `DEFAULT_MARKUP_PERCENT`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
 
 `PORT` tidak dipakai di Vercel.
@@ -186,7 +184,7 @@ Terakhir, deploy lewat tombol di dashboard atau `vercel --prod`. Dua hal yang be
 
 ## Keamanan produksi
 
-- Isi `ADMIN_PASSWORD` yang kuat sebelum situs dibuka ke publik; tanpa itu panel admin tidak bisa dibuka.
+- Panel admin hanya bisa dibuka akun ber-role admin; jadikan akun pemilik admin lewat SQL (`UPDATE web_users SET role='admin' WHERE email='...';`) di Supabase sebelum situs dibuka ke publik.
 - Pembuatan order dibatasi rate limit per IP, 10 percobaan tiap 5 menit.
 - API key Dongtube tidak pernah disimpan di frontend atau file publik — hanya di environment server.
 
@@ -194,7 +192,7 @@ Terakhir, deploy lewat tombol di dashboard atau `vercel --prod`. Dua hal yang be
 
 ```text
 ciel-store/
-├── server.js            rute, akun (login wajib), checkout, QRIS, admin Basic Auth, gerbang perawatan, entry VPS dan Vercel
+├── server.js            rute, akun (login wajib), checkout, QRIS, admin (akun admin), gerbang perawatan, entry VPS dan Vercel
 ├── lib/
 │   ├── db.js            klien Postgres (Supabase), seluruh akses database lewat driver pg
 │   ├── pay2.js          klien API Dongtube: invoice QRIS + endpoint premium /api/prem/*
