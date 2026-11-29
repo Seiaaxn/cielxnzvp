@@ -709,6 +709,28 @@ function makeClient(port) {
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
+  await check('Koreksi harga 7 varian manual dari daftar Padlet user (17:41 WIB)', async () => {
+    // Harga lama dari Padlet Juli sudah di bawah modal Padlet terbaru; harga baru
+    // = Padlet + markup level saat ini. Harga lama tidak boleh muncul lagi.
+    const cases = [
+      ['/produk/wetv', 'Rp40.000', 'Rp32.000'],
+      ['/produk/hbomax', 'Rp30.000', 'Rp22.000'],
+      ['/produk/hbomax', 'Rp105.000', 'Rp42.000'],
+      ['/produk/applemusic', 'Rp25.000', null],
+      ['/produk/claude', 'Rp90.000', 'Rp47.000'],
+      ['/produk/studocu', 'Rp30.000', 'Rp22.000'],
+      ['/produk/wps', 'Rp17.000', 'Rp13.000'],
+    ];
+    for (const [path, baru, lama] of cases) {
+      const r = await client.req('GET', path);
+      assert.strictEqual(r.status, 200, `${path} ${r.status}`);
+      assert.ok(r.text.includes(baru), `${path} tidak menampilkan ${baru}`);
+      if (lama) assert.ok(!r.text.includes(lama), `${path} masih menampilkan harga lama ${lama}`);
+    }
+    const yt = await client.req('GET', '/produk/youtube');
+    assert.ok(yt.text.includes('Invite max 2 bulan.'), 'note Invite max 2 bulan tidak tampil di YouTube');
+  });
+
   await check('Rute lama OTP -> 404 (deposit sudah kembali, bukan rute lama)', async () => {
     for (const p of ['/otp', '/otp/orders']) {
       const r = await client.req('GET', p);
