@@ -162,6 +162,22 @@ function makeClient(port) {
     assert.ok(r.text.includes('Cara Order'), 'menu Cara Order tidak ada');
   });
 
+  await check('OG meta: semua halaman punya og:title/description/image + twitter card', async () => {
+    const home = await client.req('GET', '/');
+    assert.ok(home.text.includes('property="og:image"'), 'og:image tidak ada di beranda');
+    assert.ok(home.text.includes('/img/og.jpg'), 'og:image bukan og.jpg');
+    assert.ok(home.text.includes('name="twitter:card" content="summary_large_image"'), 'twitter card tidak ada');
+    assert.ok(home.text.includes('property="og:url"'), 'og:url tidak ada');
+    const img = await client.req('GET', '/img/og.jpg');
+    assert.strictEqual(img.status, 200, `og.jpg ${img.status}`);
+    const toko = await client.req('GET', '/toko');
+    assert.ok(toko.text.includes('property="og:title" content="Toko - Vayrei Store"'), 'og:title toko salah');
+    assert.ok(toko.text.includes('background: var(--brand)'), 'chip aktif tidak biru');
+    const prod = await client.req('GET', '/produk/capcut');
+    assert.ok(prod.text.includes('property="og:title" content="CapCut Pro - Vayrei Store"'), 'og:title produk salah');
+    assert.ok(prod.text.includes('property="og:description"'), 'og:description produk tidak ada');
+  });
+
   await check('GET /toko -> 200, hero + filter sticky + urutan + kartu, tanpa bottom nav', async () => {
     const r = await client.req('GET', '/toko');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
@@ -288,6 +304,16 @@ function makeClient(port) {
     assert.ok(!l.text.includes('id="buyBtn"'), 'tombol Order saldo tampil di produk manual (login)');
     assert.ok(!l.text.includes('id="saldoStrip"'), 'strip saldo tampil di produk manual (login)');
     assert.ok(l.text.includes('id="waBtn"'), 'tombol Order WA tidak ada (login)');
+  });
+
+  await check('GET /produk/wink tanpa login -> varian pertama tanpa live match: WA tampil, ajakan masuk tersembunyi + perbaikan hidden', async () => {
+    const r = await client.req('GET', '/produk/wink');
+    assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(r.text.includes('VIP'), 'varian Wink tidak tampil');
+    assert.ok(r.text.includes('id="waBtn"'), 'tombol Order WA tidak ada');
+    assert.ok(!r.text.includes('hidden btn-wa'), 'tombol Order WA tersembunyi padahal varian pertama manual (tanpa live match)');
+    assert.ok(r.text.includes('btn-pill hidden'), 'ajakan masuk tidak tersembunyi untuk varian manual');
+    assert.ok(r.text.includes('.btn-pill.hidden'), 'perbaikan hidden tombol tidak ada');
   });
 
   await check('POST /check-availability: username terpakai vs email baru', async () => {

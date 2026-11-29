@@ -1,4 +1,4 @@
-<%- include('../partials/header', { title: 'Toko' })%>
+<%- include('../partials/header', { title: 'Toko', description: 'Toko aplikasi premium Vayrei Store — Netflix, Spotify, CapCut, Canva, dan 51+ aplikasi lainnya. Pengiriman instan otomatis, bayar pakai saldo.' })%>
 
 <style>
 
@@ -9,21 +9,21 @@
   @media (min-width: 1024px) { .toko-filterbar { top: 0; } }
 
   .chip { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-1); }
-  .chip.is-on { background: #16a34a; color: #fff; border-color: #16a34a; }
+  .chip.is-on { background: var(--brand); color: #fff; border-color: var(--brand); }
   #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
 
   .faq-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; overflow: hidden; transition: border-color .2s ease; }
   .faq-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; font-weight: 800; font-size: 13px; letter-spacing: -.01em; }
   .faq-card summary::-webkit-details-marker { display: none; }
   .faq-card[open] summary i { transform: rotate(180deg); }
-  .faq-card[open] { border-color: rgba(34,197,94,.45); }
+  .faq-card[open] { border-color: rgba(79,141,232,.45); }
   .faq-answer { padding: 0 18px 15px; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
 
   .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; box-shadow: var(--shadow-card); padding: 16px; transition: transform .25s ease, box-shadow .25s ease; }
   .p-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
   .btn-order { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border-radius: 12px;
-    background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; transition: background .2s ease; }
-  .p-card:hover .btn-order { background: #15b34f; }
+    background: var(--brand); color: #fff; font-size: 13px; font-weight: 800; transition: background .2s ease; }
+  .p-card:hover .btn-order { background: var(--brand-hover); }
 </style>
 
 <div class="page-wrap w-full max-w-6xl mx-auto">

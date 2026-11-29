@@ -6,13 +6,23 @@
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="/img/logo.png" type="image/png">
   <%- include('tokens') %>
-  <title><%= typeof title !== 'undefined' && title ? title + ' - ' + settings.name : settings.name %></title>
-  <meta name="description" content="<%= settings.description %>">
-  <meta name="robots" content="index, follow">
+  <% const pageTitle = typeof title !== 'undefined' && title ? title + ' - ' + settings.name : settings.name; %>
+  <% const pageDesc = typeof description !== 'undefined' && description ? description : settings.description; %>
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta name="robots" content="<%= typeof robots !== 'undefined' && robots ? robots : 'index, follow' %>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="<%= settings.name %>">
-  <meta property="og:title" content="<%= typeof title !== 'undefined' && title ? title + ' - ' + settings.name : settings.name %>">
-  <meta property="og:description" content="<%= settings.description %>">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= typeof pageUrl !== 'undefined' && pageUrl ? pageUrl : '' %>">
+  <meta property="og:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/og.jpg' %>">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= pageTitle %>">
+  <meta name="twitter:description" content="<%= pageDesc %>">
+  <meta name="twitter:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/og.jpg' %>">
 </head>
 <body>
 

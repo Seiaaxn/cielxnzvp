@@ -68,7 +68,7 @@ const downPage = (status) => {
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layanan tidak tersedia</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}.card{background:#fff;border-radius:24px;padding:40px 32px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.08)}h1{font-size:20px;margin:0 0 10px}p{font-size:14px;line-height:1.6;color:#475569;margin:0 0 8px}.code{font-size:12px;color:#94a3b8;margin-top:14px}</style></head><body><div class="card"><h1>${title}</h1><p>${body}</p><p class="code">HTTP ${status}</p></div></body></html>`;
 };
 
-const notFoundPage = () => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidak ditemukan</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;font-family:system-ui,-apple-system,sans-serif;color:#f4f6fa}.card{text-align:center;padding:32px}h1{font-size:20px;margin:0 0 10px}a{color:#22c55e;font-weight:700}</style></head><body><div class="card"><h1>Halaman tidak ditemukan</h1><p><a href="/">Kembali ke Toko</a></p></div></body></html>`;
+const notFoundPage = () => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidak ditemukan</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;font-family:system-ui,-apple-system,sans-serif;color:#f4f6fa}.card{text-align:center;padding:32px}h1{font-size:20px;margin:0 0 10px}a{color:#4f8de8;font-weight:700}</style></head><body><div class="card"><h1>Halaman tidak ditemukan</h1><p><a href="/">Kembali ke Toko</a></p></div></body></html>`;
 
 /* Seluruh proses boot lewat Supabase (Postgres) dan idempoten, sehingga aman
    dijalankan ulang setiap kali koneksi berhasil kembali. */
@@ -185,11 +185,15 @@ function attemptOk(bucket, max, windowMs) {
 app.use((req, res, next) => {
   res.locals.settings = {
     name: process.env.SITE_NAME || 'Vayrei Store',
-    description: 'Toko aplikasi premium. Masuk untuk order, bayar QRIS, akun terkirim otomatis.',
+    description: 'Toko aplikasi premium. Isi saldo, tekan Order, akun terkirim otomatis.',
     logoUrl: '',
     wa: String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942',
   };
   res.locals.reqPath = req.path;
+  // URL kanonis halaman + gambar OG (absolut, untuk dibagikan ke medsos).
+  const base = `${req.protocol}://${req.get('host')}`;
+  res.locals.pageUrl = base + req.originalUrl;
+  res.locals.ogImage = `${base}/img/og.jpg`;
   next();
 });
 
