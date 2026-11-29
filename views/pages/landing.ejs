@@ -18,7 +18,7 @@
       </h1>
       <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-white/80 max-w-xl leading-relaxed">
         Beli Netflix, Spotify, CapCut, Canva, dan <%= totalProducts %> aplikasi premium lainnya pakai saldo.
-        Akun terkirim otomatis begitu dibeli — tanpa menunggu admin online.
+        Akun terkirim otomatis begitu dibeli, tanpa menunggu admin online.
       </p>
       <div class="mt-7 flex flex-wrap gap-3">
         <% if (user) { %>
@@ -93,7 +93,7 @@
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <% [
-        ['fa-bolt', 'Instan & otomatis', 'Akun aplikasi premium tampil langsung di halaman Pesanan begitu dibeli — tanpa menunggu admin online.'],
+        ['fa-bolt', 'Instan & otomatis', 'Akun aplikasi premium tampil langsung di halaman Pesanan begitu dibeli, tanpa menunggu admin online.'],
         ['fa-tags', 'Harga transparan', 'Harga tiap aplikasi dan varian tertera jelas sebelum beli. Tidak ada biaya tersembunyi di akhir.'],
         ['fa-qrcode', 'Isi saldo QRIS', 'Top up lewat QRIS kapan saja. Saldo masuk otomatis begitu pembayaran terkonfirmasi, lalu dipakai untuk semua pembelian.'],
         ['fa-rotate-left', 'Refund otomatis', 'Order premium gagal di sisi penyedia? Saldo dikembalikan penuh otomatis, tanpa perlu klaim.'],
@@ -119,7 +119,7 @@
       <% [
         ['01', 'Daftar', 'Buat akun gratis dengan username dan email, lalu masuk ke toko.'],
         ['02', 'Isi saldo', 'Top up saldo lewat QRIS. Saldo masuk otomatis begitu pembayaran terkonfirmasi.'],
-        ['03', 'Beli & akun terkirim', 'Pilih aplikasi dan varian, bayar pakai saldo — akun langsung tampil di halaman Pesanan.'],
+        ['03', 'Beli & akun terkirim', 'Pilih aplikasi dan varian, bayar pakai saldo, akun langsung tampil di halaman Pesanan.'],
       ].forEach(([no, judul, isi]) => { %>
         <div class="bg-white rounded-[22px] shadow-soft border border-white p-6">
           <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-finance-blue text-white text-[12px] font-extrabold mb-3"><%= no %></span>

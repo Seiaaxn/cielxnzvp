@@ -309,7 +309,7 @@ function makeClient(port) {
   await check('GET /produk/capcut setelah login -> 200, saldo + tombol Order tampil, tanpa input WA', async () => {
     const r = await client.req('GET', '/produk/capcut', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
-    assert.ok(r.text.includes('Private — 1 Minggu (Instan)'), 'varian instan tidak tampil');
+    assert.ok(r.text.includes('Private 1 Minggu (Instan)'), 'varian instan tidak tampil');
     assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
     assert.ok(!r.text.includes('<details class="desc-card" open>'), 'deskripsi produk terbuka');
     assert.ok(!r.text.includes('#25d366'), 'tombol WA masih hijau');
@@ -435,6 +435,7 @@ function makeClient(port) {
   await check('GET /order/:id pemilik -> 200, "Dibayar pakai saldo" + akun tampil; akun lain -> 404', async () => {
     const r = await client.req('GET', `/order/${orderId}`, { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(!r.text.includes('—'), 'masih ada em dash di halaman order');
     assert.ok(r.text.includes('Dibayar pakai saldo'), 'tulisan saldo tidak ada');
     assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil');
     assert.ok(!r.text.includes('/qris/test.png'), 'QR tidak boleh tampil');
@@ -500,6 +501,7 @@ function makeClient(port) {
   await check('GET /pesanan pemilik -> 200, akun tampil; akun lain -> Belum ada pesanan', async () => {
     const r = await client.req('GET', '/pesanan', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(!r.text.includes('—'), 'masih ada em dash di /pesanan');
     assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil di /pesanan');
     const other = await client.req('GET', '/pesanan', { jar: jarBudi });
     assert.strictEqual(other.status, 200, `status ${other.status}`);
@@ -551,6 +553,7 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `admin ${r.status}`);
     assert.ok(String(r.robots || '').includes('noindex'), 'admin (200) tanpa noindex');
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
+    assert.ok(!r.text.includes('—'), 'masih ada em dash di /admin');
     assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
     assert.ok(r.text.includes('capcut@vayrei.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
   });
@@ -587,6 +590,15 @@ function makeClient(port) {
     for (const p of ['/otp', '/otp/orders']) {
       const r = await client.req('GET', p);
       assert.strictEqual(r.status, 404, `${p} -> ${r.status}`);
+    }
+  });
+
+  await check('Tidak ada em dash di halaman publik', async () => {
+    for (const p of ['/', '/toko', '/produk/capcut', '/produk/netflix', '/produk/youtube', '/produk/wink', '/cara-order', '/terms', '/login', '/register']) {
+      const r = await client.req('GET', p);
+      assert.strictEqual(r.status, 200, `${p} ${r.status}`);
+      assert.ok(!r.text.includes('—'), `masih ada em dash di ${p}`);
+      assert.ok(!r.text.includes('–'), `masih ada en dash di ${p}`);
     }
   });
 

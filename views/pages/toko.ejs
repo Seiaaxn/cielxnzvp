@@ -1,4 +1,4 @@
-<%- include('../partials/header', { title: 'Toko', description: 'Toko aplikasi premium Vayrei Store — Netflix, Spotify, CapCut, Canva, dan 51+ aplikasi lainnya. Pengiriman instan otomatis, bayar pakai saldo.' })%>
+<%- include('../partials/header', { title: 'Toko', description: 'Toko aplikasi premium Vayrei Store: Netflix, Spotify, CapCut, Canva, dan 51+ aplikasi lainnya. Pengiriman instan otomatis, bayar pakai saldo.' })%>
 
 <style>
 
@@ -26,7 +26,7 @@
   .hero-search input { color: #f1f5f9; }
   .hero-search input::placeholder { color: #94a3b8; }
   #tokoSearch:focus-visible { outline: none; }
-  /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh —
+  /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh,
      ganti cincin abu netral supaya fokus tetap terlihat. */
   #tokoSort:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(148,163,184,.55); }
 
@@ -46,7 +46,7 @@
   <% if (!liveAvailable) { %>
     <div class="bg-blue-50 border border-blue-100 text-blue-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
       <div class="w-8 h-8 rounded-[12px] bg-blue-100 flex items-center justify-center shrink-0"><i class="fas fa-triangle-exclamation text-xs"></i></div>
-      <p>Stok live sedang tidak tersedia — harga &amp; stok yang tampil berasal dari katalog. Harga final mengikuti katalog live saat kamu memesan.</p>
+      <p>Stok live sedang tidak tersedia, harga &amp; stok yang tampil berasal dari katalog. Harga final mengikuti katalog live saat kamu memesan.</p>
     </div>
   <% } %>
 
@@ -55,7 +55,7 @@
     <div class="relative z-10 px-6 sm:px-8 py-7 sm:py-9">
       <span class="inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1.5 text-[11px] font-bold"><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span></span> Proses Otomatis 24 Jam</span>
       <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
-      <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri — Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
+      <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
       <form id="tokoSearchForm" class="hero-search mt-5 flex items-center gap-2 rounded-full p-1.5 pl-4 max-w-xl">
         <i class="fas fa-search text-xs text-slate-400 shrink-0"></i>
         <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi" class="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-semibold">
@@ -79,7 +79,7 @@
           <option value="populer">Paling populer</option>
           <option value="murah">Harga termurah</option>
           <option value="mahal">Harga termahal</option>
-          <option value="nama">Nama A–Z</option>
+          <option value="nama">Nama A-Z</option>
         </select>
         <% categories.forEach((cat) => { %>
           <button type="button" data-cat="<%= cat %>" class="toko-chip chip min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><i class="fas <%= catIcons[cat] || 'fa-tag' %>"></i> <%= cat %> <span class="opacity-70 ml-1"><%= products.filter((p) => p.cat === cat).length %></span></button>
@@ -139,9 +139,9 @@
 
     <div class="space-y-2.5 mt-4">
       <% [
-        ['Bagaimana cara order di Vayrei Store?', 'Daftar dan masuk dulu, lalu isi saldo di menu Isi Saldo (minimal Rp10.000 via QRIS). Setelah saldo masuk, buka Toko, pilih aplikasi dan paketnya, lalu tekan Order — akun langsung tampil begitu penyedia mengirimnya.'],
+        ['Bagaimana cara order di Vayrei Store?', 'Daftar dan masuk dulu, lalu isi saldo di menu Isi Saldo (minimal Rp10.000 via QRIS). Setelah saldo masuk, buka Toko, pilih aplikasi dan paketnya, lalu tekan Order, akun langsung tampil begitu penyedia mengirimnya.'],
         ['Bagaimana cara isi saldo?', 'Buka menu Isi Saldo, pilih nominal, lalu scan kode QRIS dan bayar. Saldo masuk otomatis ke akunmu begitu pembayaran terkonfirmasi.'],
-        ['Apakah bisa bayar langsung tanpa isi saldo?', 'Tidak. Semua pesanan dibayar pakai saldo — tidak ada pembayaran QRIS per order. Isi saldo dulu, baru order.'],
+        ['Apakah bisa bayar langsung tanpa isi saldo?', 'Tidak. Semua pesanan dibayar pakai saldo, tidak ada pembayaran QRIS per order. Isi saldo dulu, baru order.'],
         ['Akun saya tidak muncul setelah order, kenapa?', 'Tunggu sebentar lalu muat ulang halaman pembayaran, atau cek menu Pesanan. Kalau akun tetap belum tampil, hubungi admin lewat WhatsApp dengan nomor pesananmu.'],
         ['Pesanan saya gagal, apakah saldo saya kembali?', 'Ya. Kalau provider gagal setelah saldo terpotong, saldo dikembalikan penuh otomatis. Kamu bisa cek saldonya di menu Profil.'],
         ['Apakah akun yang saya beli bergaransi?', 'Garansi mengikuti ketentuan tiap paket. Akun bergaransi diganti atau diperbaiki selama masa garansi bila ada kendala login; varian bertanda "No Garansi" tidak bisa diklaim.'],
