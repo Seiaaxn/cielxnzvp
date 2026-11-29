@@ -476,6 +476,13 @@ function makeClient(port) {
     }
   });
 
+  await check('Sidebar menampilkan Admin bila akun ber-role admin', async () => {
+    await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@vayrei.test']);
+    const r = await client.req('GET', '/toko', { jar: jarBudi });
+    assert.ok(r.text.includes('href="/admin"'), 'tautan Admin tidak tampil untuk akun admin');
+    await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@vayrei.test']);
+  });
+
   await check('POST /admin/markup -> markup baru dipakai harga live', async () => {
     const m = await client.req('POST', '/admin/markup', { form: { markup: '35' }, headers: { Authorization: basicAuth } });
     assert.ok([301, 302, 303].includes(m.status), `markup ${m.status}`);
