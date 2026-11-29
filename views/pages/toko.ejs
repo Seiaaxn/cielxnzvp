@@ -26,6 +26,13 @@
   .chip.is-on { background: #16a34a; color: #fff; border-color: #16a34a; }
   #tokoInstant.is-on { background: #facc15; color: #1a1400; border-color: #facc15; }
 
+  .faq-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 18px; overflow: hidden; transition: border-color .2s ease; }
+  .faq-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; font-weight: 800; font-size: 13px; letter-spacing: -.01em; }
+  .faq-card summary::-webkit-details-marker { display: none; }
+  .faq-card[open] summary i { transform: rotate(180deg); }
+  .faq-card[open] { border-color: rgba(34,197,94,.45); }
+  .faq-answer { padding: 0 18px 15px; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
+
   .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
   .p-card:hover { transform: translateY(-3px); border-color: rgba(34,197,94,.5); box-shadow: 0 16px 32px -16px rgba(16,24,40,.28); }
   /* Panggung kaca biru tempat ikon aplikasi berdiri */
@@ -144,10 +151,32 @@
   </div>
 
   <div class="mt-10">
-    <div class="flex items-center gap-3 mb-4 px-1">
+    <div class="flex items-center gap-3 mb-2 px-1">
       <span class="w-9 h-9 rounded-[12px] bg-pastel-blue text-finance-blue flex items-center justify-center"><i class="fas fa-circle-question text-sm"></i></span>
-      <h2 class="text-lg sm:text-xl font-extrabold tracking-tight ink">Butuh bantuan?</h2>
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold tracking-tight ink">Butuh bantuan?</h2>
+        <p class="text-[12px] font-medium" style="color:var(--text-3)">Jawaban cepat untuk pertanyaan yang paling sering ditanyakan.</p>
+      </div>
     </div>
+
+    <div class="space-y-2.5 mt-4">
+      <% [
+        ['Bagaimana cara order di Vayrei Store?', 'Daftar dan masuk dulu, lalu isi saldo di menu Isi Saldo (minimal Rp10.000 via QRIS). Setelah saldo masuk, buka Toko, pilih aplikasi dan paketnya, lalu tekan Order — akun langsung tampil begitu penyedia mengirimnya.'],
+        ['Bagaimana cara isi saldo?', 'Buka menu Isi Saldo, pilih nominal, lalu scan kode QRIS dan bayar. Saldo masuk otomatis ke akunmu begitu pembayaran terkonfirmasi.'],
+        ['Apakah bisa bayar langsung tanpa isi saldo?', 'Tidak. Semua pesanan dibayar pakai saldo — tidak ada pembayaran QRIS per order. Isi saldo dulu, baru order.'],
+        ['Akun saya tidak muncul setelah order, kenapa?', 'Tunggu sebentar lalu muat ulang halaman pembayaran, atau cek menu Pesanan. Kalau akun tetap belum tampil, hubungi admin lewat WhatsApp dengan nomor pesananmu.'],
+        ['Pesanan saya gagal, apakah saldo saya kembali?', 'Ya. Kalau provider gagal setelah saldo terpotong, saldo dikembalikan penuh otomatis. Kamu bisa cek saldonya di menu Profil.'],
+        ['Apakah akun yang saya beli bergaransi?', 'Garansi mengikuti ketentuan tiap paket. Akun bergaransi diganti atau diperbaiki selama masa garansi bila ada kendala login; varian bertanda "No Garansi" tidak bisa diklaim.'],
+        ['Produk tanpa tanda Instan bagaimana cara belinya?', 'Produk tanpa tanda Instan diproses manual. Tekan tombol Order WA di halaman produk dan lanjutkan lewat WhatsApp dengan admin.'],
+      ].forEach(([q, a]) => { %>
+        <details class="faq-card">
+          <summary class="ink"><span><%= q %></span><i class="fas fa-chevron-down text-xs transition-transform shrink-0"></i></summary>
+          <p class="faq-answer"><%= a %></p>
+        </details>
+      <% }) %>
+    </div>
+
+    <p class="text-[12px] font-bold ink mt-6 mb-3 px-1">Masih belum ketemu jawabannya?</p>
     <div class="grid gap-3 md:grid-cols-3">
       <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="promo promo-green">
         <div class="min-w-0">
