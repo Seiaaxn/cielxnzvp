@@ -339,6 +339,32 @@ function makeClient(port) {
     Object.assign(jarCiel.cookies, jarLogin.cookies);
   });
 
+  await check('POST /login dengan ADMIN_USERNAME + ADMIN_PASSWORD (env) -> masuk sebagai admin', async () => {
+    // Password env salah: tetap ditolak.
+    const wrong = await client.req('POST', '/login', { form: { login: 'admin', password: 'salah123' } });
+    assert.ok(String(wrong.location).includes('err=email-atau-password-salah'), `redirect ${wrong.location}`);
+    // Kredensial env benar (juga dengan huruf besar di username): masuk + sesi admin dibuat.
+    const jarAdmin = makeJar();
+    const r = await client.req('POST', '/login', { form: { login: 'Admin', password: 'adminpass123' }, jar: jarAdmin });
+    assert.ok([301, 302, 303].includes(r.status), `login env admin ${r.status}`);
+    assert.ok(jarAdmin.cookies['connect.sid'], 'cookie sesi login env admin tidak dibuat');
+    const row = await db.getOne("SELECT * FROM web_users WHERE email='admin@admin.local'");
+    assert.ok(row, 'akun env admin tidak dibuat di web_users');
+    assert.strictEqual(row.role, 'admin', `role akun env admin ${row.role}`);
+    // Sesi itu bisa membuka /admin dan profil.
+    const adm = await client.req('GET', '/admin', { jar: jarAdmin });
+    assert.strictEqual(adm.status, 200, `env admin buka /admin ${adm.status}`);
+    assert.ok(adm.text.includes('Panel Admin'), 'panel admin tidak tampil untuk env admin');
+    const prof = await client.req('GET', '/profile', { jar: jarAdmin });
+    assert.strictEqual(prof.status, 200, `env admin buka profil ${prof.status}`);
+    // Login env kedua kalinya tidak membuat akun ganda.
+    const jarAdmin2 = makeJar();
+    const r2 = await client.req('POST', '/login', { form: { login: 'admin', password: 'adminpass123' }, jar: jarAdmin2 });
+    assert.ok([301, 302, 303].includes(r2.status), `login env admin kedua ${r2.status}`);
+    const rows = await db.getAll("SELECT id FROM web_users WHERE email='admin@admin.local'");
+    assert.strictEqual(rows.length, 1, `akun env admin ganda: ${rows.length}`);
+  });
+
   await check('GET /produk/capcut setelah login -> 200, saldo + tombol Order tampil, tanpa input WA', async () => {
     const r = await client.req('GET', '/produk/capcut', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);

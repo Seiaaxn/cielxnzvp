@@ -335,6 +335,38 @@ function validBasicAdmin(req) {
   if (!c) return false;
   return timingSafeEqual(c.username, u) && timingSafeEqual(c.password, p);
 }
+/* Akun admin dari env (ADMIN_USERNAME + ADMIN_PASSWORD) juga bisa masuk
+   lewat form /login biasa, bukan hanya Basic Auth /admin. Baris akunnya
+   dibuat otomatis di web_users saat pertama kali dipakai, ber-role admin,
+   dengan password acak yang tidak bisa dipakai masuk — yang berlaku hanya
+   kredensial env. Bila email/username itu sudah dipakai akun biasa, akun
+   tersebut TIDAK dinaikkan jadi admin; login env lalu gagal seperti biasa. */
+function envAdminIdentity() {
+  const u = String(process.env.ADMIN_USERNAME || '').trim();
+  const p = String(process.env.ADMIN_PASSWORD || '');
+  if (!u || !p) return null;
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(u) ? u.toLowerCase() : u.toLowerCase() + '@admin.local';
+  return { username: u.toLowerCase(), password: p, name: u, email };
+}
+async function loginAsEnvAdmin(login, password) {
+  const ident = envAdminIdentity();
+  if (!ident) return null;
+  if (!timingSafeEqual(login, ident.username) || !timingSafeEqual(password, ident.password)) return null;
+  let row = await db.getOne('SELECT * FROM web_users WHERE email=? LIMIT 1', [ident.email]);
+  if (row) {
+    if (row.role !== 'admin') return null;
+    return row;
+  }
+  try {
+    const r = await db.query(
+      'INSERT INTO web_users (name,email,password,role) VALUES (?,?,?,?) RETURNING id',
+      [ident.name, ident.email, hashPassword(crypto.randomBytes(32).toString('hex')), 'admin']);
+    return await db.getOne('SELECT * FROM web_users WHERE id=?', [r.lastInsertRowid]);
+  } catch (e) {
+    if (/unique/i.test(String(e && e.message))) return null;
+    throw e;
+  }
+}
 function requireAdmin(req, res, next) {
   // Panel admin tidak ditautkan di mana pun dan tidak boleh terindeks mesin
   // pencari: hanya akun admin yang bisa masuk.
@@ -703,6 +735,13 @@ app.post('/login', async (req, res) => {
   const login = String(req.body.login || req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   if (!login || !password) return res.redirect('/login?err=email-atau-password-salah');
+  // Admin dari env (ADMIN_USERNAME + ADMIN_PASSWORD) masuk lewat /login biasa.
+  const envAdmin = await loginAsEnvAdmin(login, password);
+  if (envAdmin) {
+    await newSession(req);
+    req.session.userId = envAdmin.id;
+    return res.redirect(safeNext(req.body.next));
+  }
   const user = await db.getOne('SELECT * FROM web_users WHERE email=? OR LOWER(name)=? LIMIT 1', [login, login]);
   if (!user || !verifyPassword(password, user.password)) return res.redirect('/login?err=email-atau-password-salah');
   await newSession(req);
