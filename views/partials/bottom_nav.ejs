@@ -6,12 +6,11 @@
 <nav class="bottom-nav" aria-label="Aksi cepat">
   <div class="bottom-nav-inner">
     <% const badge = (typeof navBadges !== 'undefined' && navBadges) ? navBadges : null; %>
-    <a href="/deposit" class="bottom-nav-link"<% if (badge && badge.pending > 0) { %> aria-label="Isi Saldo, <%= badge.pending %> invoice menunggu pembayaran"<% } %>>
+    <a href="/toko" class="bottom-nav-link">
       <span class="bottom-nav-icon">
-        <i class="fa-solid fa-wallet" aria-hidden="true"></i>
-        <% if (badge && badge.pending > 0) { %><span class="bottom-nav-badge"><%= badge.pending > 99 ? '99+' : String(badge.pending) %></span><% } %>
+        <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
       </span>
-      <span class="bottom-nav-label">Isi Saldo</span>
+      <span class="bottom-nav-label">Toko</span>
     </a>
     <a href="/otp" class="bottom-nav-link"<% if (badge && badge.active > 0) { %> aria-label="OTP, <%= badge.active %> pesanan aktif"<% } %>>
       <span class="bottom-nav-icon">
@@ -20,11 +19,19 @@
       </span>
       <span class="bottom-nav-label">OTP</span>
     </a>
-    <a href="/otp/orders" class="bottom-nav-link">
+    <a href="/deposit" class="bottom-nav-link"<% if (badge && badge.pending > 0) { %> aria-label="Isi Saldo, <%= badge.pending %> invoice menunggu pembayaran"<% } %>>
       <span class="bottom-nav-icon">
-        <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+        <% if (badge && badge.pending > 0) { %><span class="bottom-nav-badge"><%= badge.pending > 99 ? '99+' : String(badge.pending) %></span><% } %>
       </span>
-      <span class="bottom-nav-label">Riwayat</span>
+      <span class="bottom-nav-label">Isi Saldo</span>
+    </a>
+    <a href="/pesanan" class="bottom-nav-link"<% if (badge && badge.premPending > 0) { %> aria-label="Pesanan, <%= badge.premPending %> pesanan premium menunggu"<% } %>>
+      <span class="bottom-nav-icon">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+        <% if (badge && badge.premPending > 0) { %><span class="bottom-nav-badge"><%= badge.premPending > 99 ? '99+' : String(badge.premPending) %></span><% } %>
+      </span>
+      <span class="bottom-nav-label">Pesanan</span>
     </a>
     <a href="/profile" class="bottom-nav-link">
       <span class="bottom-nav-icon">
@@ -48,7 +55,7 @@
   }
   .bottom-nav-inner {
     max-width: 72rem; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0 clamp(0.5rem, 3vw, 1.5rem);
   }
   .bottom-nav .bottom-nav-link {
