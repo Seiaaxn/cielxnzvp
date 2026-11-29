@@ -1,4 +1,4 @@
-/* Verifikasi toko premium (login wajib, tanpa OTP, bayar QRIS atau saldo)
+/* Verifikasi toko premium (login wajib, tanpa OTP, bayar saldo saja)
    TANPA Supabase live:
    server.js yang asli di-boot melawan pg-mem (Postgres in-memory) dengan
    memonkey-patch require('pg') sebelum server.js dimuat, lalu diuji lewat
@@ -237,11 +237,12 @@ function makeClient(port) {
     Object.assign(jarCiel.cookies, jarLogin.cookies);
   });
 
-  await check('GET /produk/capcut setelah login -> 200, input WA + tombol Order tampil', async () => {
+  await check('GET /produk/capcut setelah login -> 200, saldo + tombol Order tampil, tanpa input WA', async () => {
     const r = await client.req('GET', '/produk/capcut', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Private — 1 Minggu (Instan)'), 'varian instan tidak tampil');
-    assert.ok(r.text.includes('id="waInput"'), 'input WA tidak tampil');
+    assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
+    assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
   });
 
@@ -252,62 +253,11 @@ function makeClient(port) {
     assert.strictEqual(JSON.parse(free.text).available, true, 'email baru seharusnya tersedia');
   });
 
-  await check('POST /order WA tidak valid (login) -> 400', async () => {
-    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1, wa: '123' }, jar: jarCiel });
-    assert.strictEqual(r.status, 400, `status ${r.status}: ${r.text.slice(0, 200)}`);
-  });
-
   await check('POST /order varian manual (login) -> 404 + wa_url', async () => {
-    const r = await client.req('POST', '/order', { json: { product_id: 'netflix', variant_index: 0, wa: '081234567890' }, jar: jarCiel });
+    const r = await client.req('POST', '/order', { json: { product_id: 'netflix', variant_index: 0 }, jar: jarCiel });
     assert.strictEqual(r.status, 404, `status ${r.status}: ${r.text.slice(0, 200)}`);
     const payload = JSON.parse(r.text);
     assert.ok(String(payload.wa_url).startsWith('https://wa.me/6285863756942'), 'wa_url salah');
-  });
-
-  let orderId;
-  await check('POST /order instan (login) -> 200, invoice QRIS, pesanan terikat akun', async () => {
-    // CapCut varian 1 (Private — 1 Minggu, instan, live 8450 -> jual 11000).
-    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1, wa: '081234567890' }, jar: jarCiel });
-    assert.strictEqual(r.status, 200, `order ${r.status}: ${r.text.slice(0, 300)}`);
-    const payload = JSON.parse(r.text);
-    assert.ok(payload.success, `order tidak sukses: ${r.text.slice(0, 200)}`);
-    assert.strictEqual(payload.order.status, 'awaiting_payment');
-    assert.strictEqual(payload.order.charged, 11000, `harga ${payload.order.charged}`);
-    assert.strictEqual(payload.order.invoice_id, 'inv-1');
-    assert.ok(payload.order.qris_image, 'tidak ada qris_image');
-    orderId = payload.order.id;
-    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
-    assert.ok(row, 'pesanan tidak tercatat di DB');
-    assert.strictEqual(row.buyer_wa, '6281234567890', `buyer_wa ${row.buyer_wa}`);
-    assert.strictEqual(row.dongtube_product_id, 'dt-102');
-    const ciel = await db.getOne('SELECT id FROM web_users WHERE email=?', ['ciel@vayrei.test']);
-    assert.strictEqual(row.user_id, ciel.id, `user_id ${row.user_id} bukan ${ciel.id}`);
-    assert.strictEqual(premOrderCalls, 0, 'provider sudah dihubungi sebelum lunas');
-  });
-
-  await check('GET /order/:id pemilik -> 200 QR tampil; akun lain -> 404', async () => {
-    const r = await client.req('GET', `/order/${orderId}`, { jar: jarCiel });
-    assert.strictEqual(r.status, 200, `status ${r.status}`);
-    assert.ok(r.text.includes('/qris/test.png'), 'QR tidak tampil');
-    assert.ok(r.text.includes('Menunggu pembayaran'), 'status tidak tampil');
-    // Akun kedua tidak boleh melihat pesanan akun pertama.
-    const reg = await client.req('POST', '/register', {
-      form: { username: 'budi', email: 'budi@vayrei.test', password: 'pass1234' },
-      jar: jarBudi,
-    });
-    assert.ok([301, 302, 303].includes(reg.status), `register budi ${reg.status}`);
-    const other = await client.req('GET', `/order/${orderId}`, { jar: jarBudi });
-    assert.strictEqual(other.status, 404, `akun lain melihat pesanan: ${other.status}`);
-    const otherStatus = await client.req('GET', `/order/${orderId}/status`, { jar: jarBudi });
-    assert.strictEqual(otherStatus.status, 404, `akun lain cek status: ${otherStatus.status}`);
-  });
-
-  await check('GET /order/:id/status saat belum lunas -> tetap awaiting_payment', async () => {
-    const r = await client.req('GET', `/order/${orderId}/status`, { jar: jarCiel });
-    assert.strictEqual(r.status, 200, `status ${r.status}`);
-    const payload = JSON.parse(r.text);
-    assert.strictEqual(payload.order.status, 'awaiting_payment');
-    assert.strictEqual(premOrderCalls, 0, 'provider dihubungi padahal belum lunas');
   });
 
   await check('GET /deposit (login) -> 200, saldo tampil; tanpa login -> redirect', async () => {
@@ -350,33 +300,65 @@ function makeClient(port) {
     assert.strictEqual(Number(u.balance), 20000, `saldo ganda ${u.balance}`);
   });
 
-  let saldoOrderId;
-  await check('POST /order saldo: cukup -> 200, langsung success, saldo terpotong 11000', async () => {
+  let orderId;
+  await check('POST /order instan (saldo) -> 200, langsung success, saldo terpotong 11000', async () => {
+    // CapCut varian 1 (Private — 1 Minggu, instan, live 8450 -> jual 11000).
     const before = premOrderCalls;
-    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1, wa: '081234567890', payment_method: 'saldo' }, jar: jarCiel });
-    assert.strictEqual(r.status, 200, `status ${r.status}: ${r.text.slice(0, 300)}`);
+    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
+    assert.strictEqual(r.status, 200, `order ${r.status}: ${r.text.slice(0, 300)}`);
     const payload = JSON.parse(r.text);
     assert.ok(payload.success, `order tidak sukses: ${r.text.slice(0, 200)}`);
     assert.strictEqual(payload.payment_method, 'saldo');
     assert.strictEqual(payload.order.status, 'success', `status ${payload.order.status}`);
     assert.strictEqual(payload.order.invoice_id, null, 'order saldo tidak boleh punya invoice');
+    assert.strictEqual(payload.order.charged, 11000, `harga ${payload.order.charged}`);
     assert.ok(payload.order.accounts.length, 'akun tidak ada');
+    assert.strictEqual(payload.order.accounts[0].email, 'capcut@vayrei.test');
     assert.strictEqual(premOrderCalls, before + 1, 'premOrder tidak dipanggil');
-    saldoOrderId = payload.order.id;
+    orderId = payload.order.id;
+    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
+    assert.ok(row, 'pesanan tidak tercatat di DB');
+    assert.strictEqual(row.buyer_wa, '', `buyer_wa ${row.buyer_wa}`);
+    assert.strictEqual(row.dongtube_product_id, 'dt-102');
+    const ciel = await db.getOne('SELECT id FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    assert.strictEqual(row.user_id, ciel.id, `user_id ${row.user_id} bukan ${ciel.id}`);
     const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
     assert.strictEqual(Number(u.balance), 9000, `saldo ${u.balance}`);
   });
 
-  await check('GET /order/:id order saldo -> 200, tulisan "Dibayar pakai saldo", tanpa QR', async () => {
-    const r = await client.req('GET', `/order/${saldoOrderId}`, { jar: jarCiel });
+  await check('GET /order/:id pemilik -> 200, "Dibayar pakai saldo" + akun tampil; akun lain -> 404', async () => {
+    const r = await client.req('GET', `/order/${orderId}`, { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Dibayar pakai saldo'), 'tulisan saldo tidak ada');
     assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil');
+    assert.ok(!r.text.includes('/qris/test.png'), 'QR tidak boleh tampil');
+    // Akun kedua tidak boleh melihat pesanan akun pertama.
+    const reg = await client.req('POST', '/register', {
+      form: { username: 'budi', email: 'budi@vayrei.test', password: 'pass1234' },
+      jar: jarBudi,
+    });
+    assert.ok([301, 302, 303].includes(reg.status), `register budi ${reg.status}`);
+    const other = await client.req('GET', `/order/${orderId}`, { jar: jarBudi });
+    assert.strictEqual(other.status, 404, `akun lain melihat pesanan: ${other.status}`);
+    const otherStatus = await client.req('GET', `/order/${orderId}/status`, { jar: jarBudi });
+    assert.strictEqual(otherStatus.status, 404, `akun lain cek status: ${otherStatus.status}`);
+  });
+
+  await check('GET /order/:id/status sesudah order -> success, order premium cuma 1x', async () => {
+    const before = premOrderCalls;
+    const r = await client.req('GET', `/order/${orderId}/status`, { jar: jarCiel });
+    assert.strictEqual(r.status, 200, `status ${r.status}`);
+    const payload = JSON.parse(r.text);
+    assert.strictEqual(payload.order.status, 'success', `status ${payload.order.status}`);
+    assert.strictEqual(premOrderCalls, before, `premOrder dipanggil ulang (${premOrderCalls - before}x)`);
+    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
+    assert.strictEqual(row.status, 'success');
+    assert.ok(String(row.account_json).includes('capcut@vayrei.test'), 'akun tidak tersimpan');
   });
 
   await check('POST /order saldo kurang -> 402, saldo tidak berubah', async () => {
     // Saldo tinggal 9000 < 11000 (harga CapCut varian 1).
-    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1, wa: '081234567890', payment_method: 'saldo' }, jar: jarCiel });
+    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     assert.strictEqual(r.status, 402, `status ${r.status}: ${r.text.slice(0, 200)}`);
     const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
     assert.strictEqual(Number(u.balance), 9000, `saldo berubah ${u.balance}`);
@@ -390,7 +372,7 @@ function makeClient(port) {
     let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
     assert.strictEqual(Number(u.balance), 29000, `saldo ${u.balance}`);
     premOrderShouldFail = true;
-    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1, wa: '081234567890', payment_method: 'saldo' }, jar: jarCiel });
+    const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     premOrderShouldFail = false;
     assert.strictEqual(r.status, 200, `status ${r.status}: ${r.text.slice(0, 300)}`);
     const payload = JSON.parse(r.text);
@@ -401,36 +383,12 @@ function makeClient(port) {
     assert.strictEqual(Number(u.balance), 29000, `saldo tidak kembali ${u.balance}`);
   });
 
-  await check('GET /produk/:id (login) tampilkan pilihan cara bayar', async () => {
+  await check('GET /produk/:id (login) tampilkan saldo, tanpa input WA', async () => {
     const r = await client.req('GET', '/produk/capcut', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
-    assert.ok(r.text.includes('id="payMethodBox"'), 'pilihan cara bayar tidak tampil');
-    assert.ok(r.text.includes('Cara bayar'), 'label cara bayar tidak ada');
-  });
-
-  await check('Setelah lunas: status -> success, akun tersimpan, order premium cuma 1x', async () => {
-    invoicePaid = true;
-    const before = premOrderCalls;
-    const r = await client.req('GET', `/order/${orderId}/status`, { jar: jarCiel });
-    assert.strictEqual(r.status, 200, `status ${r.status}`);
-    const payload = JSON.parse(r.text);
-    assert.strictEqual(payload.order.status, 'success', `status ${payload.order.status}`);
-    assert.ok(payload.order.accounts.length, 'akun tidak ada');
-    assert.strictEqual(payload.order.accounts[0].email, 'capcut@vayrei.test');
-    assert.strictEqual(premOrderCalls, before + 1, `premOrder dipanggil ${premOrderCalls - before}x`);
-    // Poll kedua tidak boleh mengirim order premium lagi.
-    const r2 = await client.req('GET', `/order/${orderId}/status`, { jar: jarCiel });
-    assert.strictEqual(JSON.parse(r2.text).order.status, 'success');
-    assert.strictEqual(premOrderCalls, before + 1, `premOrder dipanggil ulang (${premOrderCalls - before}x)`);
-    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
-    assert.strictEqual(row.status, 'success');
-    assert.ok(String(row.account_json).includes('capcut@vayrei.test'), 'akun tidak tersimpan');
-  });
-
-  await check('GET /order/:id (lunas) -> 200, akun tampil', async () => {
-    const r = await client.req('GET', `/order/${orderId}`, { jar: jarCiel });
-    assert.strictEqual(r.status, 200, `status ${r.status}`);
-    assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil di halaman pembayaran');
+    assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
+    assert.ok(!r.text.includes('id="waInput"'), 'input WA masih ada');
+    assert.ok(!r.text.includes('id="payMethodBox"'), 'pilihan cara bayar masih ada');
   });
 
   await check('GET /pesanan pemilik -> 200, akun tampil; akun lain -> Belum ada pesanan', async () => {
@@ -504,7 +462,8 @@ function makeClient(port) {
     const c = await client.req('GET', '/cara-order');
     const t = await client.req('GET', '/terms');
     assert.strictEqual(c.status, 200, `cara-order ${c.status}`);
-    assert.ok(c.text.includes('Daftar / Masuk'), 'langkah daftar tidak tampil');
+    assert.ok(c.text.includes('Isi Saldo'), 'langkah isi saldo tidak tampil');
+    assert.ok(c.text.includes('Panduan Aplikasi Instan'), 'panduan instan tidak tampil');
     assert.strictEqual(t.status, 200, `terms ${t.status}`);
   });
 

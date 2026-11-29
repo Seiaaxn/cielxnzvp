@@ -153,20 +153,6 @@ const pct = (v) => Math.max(0, Number(v) || 0);
 const digits = (v) => String(v ?? '').trim().replace(/[^0-9]/g, '');
 const rp = (n) => `Rp ${(Number(n) || 0).toLocaleString('id-ID')}`;
 
-/* Nomor WhatsApp pembeli = identitas pesanan. Normalisasi ke format
-   internasional tanpa + (62...): 0812... -> 62812..., 812... -> 62812... */
-function normalizeWa(raw) {
-  let d = digits(raw);
-  if (!d) return '';
-  if (d.startsWith('62')) return d;
-  if (d.startsWith('0')) return '62' + d.slice(1);
-  if (d.startsWith('8')) return '62' + d;
-  return d;
-}
-function validWa(d) {
-  return /^62[0-9]{8,13}$/.test(d);
-}
-
 function fail(status, message, reason) {
   const e = new Error(message);
   e.status = status;
@@ -327,12 +313,11 @@ async function creditBalance(userId, amount) {
 }
 
 /* ================= pesanan =================
-   Status: awaiting_payment (QRIS dibuat, menunggu bayar) -> processing
-   (lunas, order premium dikirim ke provider) -> success (akun tampil) /
-   failed (provider gagal setelah lunas — pembeli hubungi admin WA) /
-   expired (QRIS kedaluwarsa sebelum dibayar). Pesanan selalu terikat
-   akun pembeli (user_id); buyer_wa adalah nomor yang diisi saat order,
-   dipakai sebagai kontak pengiriman akun. */
+   Status: processing (saldo terpotong, order premium dikirim ke provider)
+   -> success (akun tampil) / failed (provider gagal setelah saldo
+   terpotong — saldo kembali penuh otomatis). Pesanan selalu terikat akun
+   pembeli (user_id); kolom buyer_wa dipertahankan kosong untuk
+   kompatibilitas baris lama. */
 const PREM_PROCESSING = ['processing'];
 const waUrl = (wa, text) => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
 
@@ -379,11 +364,11 @@ function mapPremError(e) {
   return fail(Number(e.status) || 500, e.message || 'Pesanan premium tidak dapat dibuat saat ini.', e.reason || null);
 }
 
-/* Buat pesanan: cocokkan varian instan ke katalog live, buat invoice
-   QRIS Dongtube, simpan pesanan sebagai awaiting_payment. TIDAK ada potong
-   saldo dan TIDAK ada order ke provider di langkah ini — order premium
-   baru dikirim setelah invoice lunas (lihat fulfillOrder), jadi uang
-   pembeli tidak pernah jalan mendahului pembayaran. */
+/* Buat pesanan (HANYA lewat saldo, seperti alur OTP dulu): cocokkan varian
+   instan ke katalog live, potong saldo secara atomik, lalu kirim order
+   premium ke provider SEKARANG karena pembayarannya sudah pasti. Provider
+   gagal = saldo kembali penuh + pesanan 'failed'. Tidak ada nomor WhatsApp
+   pembeli lagi — pesanan terikat akun yang masuk. */
 async function placeOrder(rawInput, userId) {
   const input = rawInput || {};
   const product = productById(String(input.product_id || '').trim());
@@ -391,8 +376,7 @@ async function placeOrder(rawInput, userId) {
   const variantIndex = Math.floor(Number(input.variant_index));
   const variant = product.variants[variantIndex];
   if (!variant) throw fail(404, 'Varian tidak ditemukan.');
-  const wa = normalizeWa(input.wa || input.whatsapp || '');
-  if (!validWa(wa)) throw fail(400, 'Nomor WhatsApp tidak valid. Isi nomor aktif, contoh 0812xxxxxxx.', 'invalid_request');
+  const wa = ''; // tidak ada lagi nomor WhatsApp pembeli — pesanan terikat akun
   const storeWa = String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942';
   const manualText = `Halo Vayrei Store, saya mau order ${product.name} ${variant.label}`;
 
@@ -412,141 +396,41 @@ async function placeOrder(rawInput, userId) {
 
   const charged = match.livePrice;
   const cost = match.cost;
-  const method = String(input.payment_method || 'qris').toLowerCase() === 'saldo' ? 'saldo' : 'qris';
-
-  if (method === 'saldo') {
-    /* Bayar pakai saldo: potong atomik dulu (gagal bila saldo kurang),
-       simpan pesanan sebagai 'processing', lalu kirim order premium
-       SEKARANG karena pembayarannya sudah pasti. Provider gagal =
-       saldo kembali penuh + pesanan 'failed'; tidak ada uang yang
-       menggantung. */
-    const debit = await db.query('UPDATE web_users SET balance=balance-? WHERE id=? AND balance>=?', [charged, userId, charged]);
-    if (!debit.changes) throw fail(402, 'Saldo tidak cukup. Silakan isi saldo terlebih dahulu.', 'insufficient_balance');
-    const r = await db.query(
-      `INSERT INTO web_prem_orders (user_id,buyer_wa,dongtube_product_id,product_id,product_name,variant_label,account_json,status,cost_price,charged_price,profit,refunded,invoice_id,qris_image,invoice_expired_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
-      [userId, wa, match.dongtubeId, product.id, product.name, variant.label, null, 'processing', cost, charged, charged - cost, 0, null, null, null]
-    );
-    let row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [r.lastInsertRowid]);
-    let data;
-    try {
-      data = await pay2.premOrder({ product_id: row.dongtube_product_id, qty: 1 });
-    } catch (e) {
-      console.error(`[order] premOrder (saldo) gagal untuk pesanan #${row.id}: ${e && e.message}`);
-      await creditBalance(userId, charged);
-      await db.query(`UPDATE web_prem_orders SET status='failed',refunded=1,updated_at=(extract(epoch from now()))::bigint WHERE id=?`, [row.id]);
-      row.status = 'failed';
-      row.refunded = 1;
-      return { success: true, order: premOrderShape(row), payment_method: 'saldo', refunded: true };
-    }
-    if (data.duplicate) {
-      // Idempotensi Dongtube: order identik dalam 90 detik mengembalikan
-      // order yang sama tanpa menagih dua kali — kembalikan saldo.
-      const dongtubeId = String((data.order && (data.order._id || data.order.id || data.order.order_id)) || '');
-      const existing = dongtubeId
-        ? await db.getOne('SELECT * FROM web_prem_orders WHERE dongtube_order_id=?', [dongtubeId])
-        : null;
-      await creditBalance(userId, charged);
-      if (existing && existing.id !== row.id) return { success: true, duplicate: true, order: premOrderShape(existing), payment_method: 'saldo', refunded: true };
-      if (!existing) throw fail(409, 'Permintaan sama baru saja dibuat. Tunggu sebentar lalu coba lagi.', 'duplicate');
-    }
-    const order = (data && data.order) || data || {};
-    const status = String(order.status || 'processing');
-    const dongtubeOrderId = String(order._id || order.id || order.order_id || '');
-    const updates = { status };
-    if (dongtubeOrderId) updates.dongtube_order_id = dongtubeOrderId;
-    if (status === 'success') {
-      const accounts = premAccountsFrom(order);
-      if (accounts.length) updates.account_json = JSON.stringify(accounts);
-    }
-    const keys = Object.keys(updates);
-    await db.query(`UPDATE web_prem_orders SET ${keys.map((k) => `${k}=?`).join(',')},updated_at=(extract(epoch from now()))::bigint WHERE id=?`,
-      [...keys.map((k) => updates[k]), row.id]);
-    Object.assign(row, updates);
-    if (status === 'failed') {
-      await creditBalance(userId, charged);
-      await db.query(`UPDATE web_prem_orders SET refunded=1 WHERE id=?`, [row.id]);
-      row.refunded = 1;
-      return { success: true, order: premOrderShape(row), payment_method: 'saldo', refunded: true };
-    }
-    return { success: true, order: premOrderShape(row), payment_method: 'saldo' };
-  }
-
-  let inv;
-  try {
-    inv = await pay2.invoiceCreate(charged);
-  } catch (e) {
-    throw fail(503, 'QRIS tidak dapat dibuat saat ini. Coba lagi sebentar lagi.', 'provider_down');
-  }
-  const reference = String(inv.invoice_id || inv.reference || '');
-  if (!reference) throw fail(502, 'Invoice tidak dapat dibuat saat ini.');
-  const expiredAt = inv.expired_at ? Math.floor(new Date(inv.expired_at).getTime() / 1000) : null;
-
+  /* Bayar pakai saldo: potong atomik dulu (gagal bila saldo kurang),
+     simpan pesanan sebagai 'processing', lalu kirim order premium
+     SEKARANG karena pembayarannya sudah pasti. Provider gagal =
+     saldo kembali penuh + pesanan 'failed'; tidak ada uang yang
+     menggantung. */
+  const debit = await db.query('UPDATE web_users SET balance=balance-? WHERE id=? AND balance>=?', [charged, userId, charged]);
+  if (!debit.changes) throw fail(402, 'Saldo tidak cukup. Silakan isi saldo terlebih dahulu.', 'insufficient_balance');
   const r = await db.query(
     `INSERT INTO web_prem_orders (user_id,buyer_wa,dongtube_product_id,product_id,product_name,variant_label,account_json,status,cost_price,charged_price,profit,refunded,invoice_id,qris_image,invoice_expired_at)
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id`,
-    [
-      userId,
-      wa,
-      match.dongtubeId,
-      product.id,
-      product.name,
-      variant.label,
-      null,
-      'awaiting_payment',
-      cost,
-      charged,
-      charged - cost,
-      0,
-      reference,
-      String(inv.qris_image || ''),
-      Number.isFinite(expiredAt) ? expiredAt : null,
-    ]
+    [userId, wa, match.dongtubeId, product.id, product.name, variant.label, null, 'processing', cost, charged, charged - cost, 0, null, null, null]
   );
-  const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [r.lastInsertRowid]);
-  return {
-    success: true,
-    order: premOrderShape(row),
-    payment_method: 'qris',
-    fee: Number(inv.fee) || 0,
-    total: Number(inv.total) || charged,
-  };
-}
-
-/* Setelah invoice lunas: klaim pesanan secara atomik (UPDATE ... WHERE
-   status='awaiting_payment'), lalu kirim order premium ke provider.
-   Klaim atomik mencegah dua polling bersamaan mengirim order ganda untuk
-   satu pembayaran yang sama. Gagal sementara (provider tidak terjangkau)
-   dibiarkan 'processing' supaya polling berikutnya mencoba lagi; hanya
-   status 'failed' dari provider yang menandai pesanan gagal. */
-async function fulfillOrder(row) {
-  const claimed = await db.query(
-    `UPDATE web_prem_orders SET status='processing',updated_at=(extract(epoch from now()))::bigint WHERE id=? AND status='awaiting_payment'`,
-    [row.id]
-  );
-  if (!claimed.changes) {
-    return db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [row.id]);
-  }
-  row.status = 'processing';
+  let row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [r.lastInsertRowid]);
   let data;
   try {
     data = await pay2.premOrder({ product_id: row.dongtube_product_id, qty: 1 });
   } catch (e) {
-    console.error(`[order] premOrder gagal untuk pesanan #${row.id}: ${e && e.message}`);
-    return row; // tetap processing; polling berikutnya mencoba lagi
+    console.error(`[order] premOrder (saldo) gagal untuk pesanan #${row.id}: ${e && e.message}`);
+    await creditBalance(userId, charged);
+    await db.query(`UPDATE web_prem_orders SET status='failed',refunded=1,updated_at=(extract(epoch from now()))::bigint WHERE id=?`, [row.id]);
+    row.status = 'failed';
+    row.refunded = 1;
+    return { success: true, order: premOrderShape(row), payment_method: 'saldo', refunded: true };
   }
-
   if (data.duplicate) {
     // Idempotensi Dongtube: order identik dalam 90 detik mengembalikan
-    // order yang sama tanpa menagih dua kali.
+    // order yang sama tanpa menagih dua kali — kembalikan saldo.
     const dongtubeId = String((data.order && (data.order._id || data.order.id || data.order.order_id)) || '');
     const existing = dongtubeId
       ? await db.getOne('SELECT * FROM web_prem_orders WHERE dongtube_order_id=?', [dongtubeId])
       : null;
-    if (existing && existing.id !== row.id) return existing;
-    if (!existing) return row;
+    await creditBalance(userId, charged);
+    if (existing && existing.id !== row.id) return { success: true, duplicate: true, order: premOrderShape(existing), payment_method: 'saldo', refunded: true };
+    if (!existing) throw fail(409, 'Permintaan sama baru saja dibuat. Tunggu sebentar lalu coba lagi.', 'duplicate');
   }
-
   const order = (data && data.order) || data || {};
   const status = String(order.status || 'processing');
   const dongtubeOrderId = String(order._id || order.id || order.order_id || '');
@@ -560,12 +444,19 @@ async function fulfillOrder(row) {
   await db.query(`UPDATE web_prem_orders SET ${keys.map((k) => `${k}=?`).join(',')},updated_at=(extract(epoch from now()))::bigint WHERE id=?`,
     [...keys.map((k) => updates[k]), row.id]);
   Object.assign(row, updates);
-  return row;
+  if (status === 'failed') {
+    await creditBalance(userId, charged);
+    await db.query(`UPDATE web_prem_orders SET refunded=1 WHERE id=?`, [row.id]);
+    row.refunded = 1;
+    return { success: true, order: premOrderShape(row), payment_method: 'saldo', refunded: true };
+  }
+  return { success: true, order: premOrderShape(row), payment_method: 'saldo' };
+
 }
 
 /* Sinkronkan satu pesanan yang masih diproses ke status provider:
-   sukses -> simpan akun; gagal -> tandai gagal (pembeli hubungi admin,
-   tidak ada refund otomatis karena tidak ada saldo di sistem ini). */
+   sukses -> simpan akun; gagal -> tandai gagal (saldo sudah dikembalikan
+   penuh saat placeOrder mendeteksi kegagalan provider). */
 async function refreshPremOrder(row) {
   if (!PREM_PROCESSING.includes(row.status) || !row.dongtube_order_id) return row;
   let data;
@@ -589,27 +480,11 @@ async function refreshPremOrder(row) {
   return row;
 }
 
-/* Satu endpoint status untuk halaman QR dan halaman Pesanan: majukan
-   pesanan sejauh mungkin (cek invoice -> kirim order premium -> cek
-   status provider), lalu kembalikan bentuk pesanan terbaru. */
+/* Satu endpoint status untuk halaman pesanan: pesanan yang masih
+   'processing' disinkronkan ke status provider (sukses -> simpan akun),
+   lalu kembalikan bentuk pesanan terbaru. Tidak ada lagi invoice QRIS
+   per order — semua pesanan sudah lunas via saldo saat dibuat. */
 async function advanceOrder(row) {
-  if (row.status === 'awaiting_payment' && row.invoice_id) {
-    let invStatus = 'pending';
-    try {
-      const data = await pay2.invoiceStatus(row.invoice_id);
-      invStatus = String(data.status || 'pending');
-    } catch (e) {
-      return row; // provider tidak terjangkau: biarkan menunggu
-    }
-    if (invStatus === 'paid' || invStatus === 'success') {
-      return fulfillOrder(row);
-    }
-    if (['expired', 'cancelled', 'failed'].includes(invStatus)) {
-      await db.query(`UPDATE web_prem_orders SET status='expired',updated_at=(extract(epoch from now()))::bigint WHERE id=? AND status='awaiting_payment'`, [row.id]);
-      row.status = 'expired';
-    }
-    return row;
-  }
   if (row.status === 'processing') return refreshPremOrder(row);
   return row;
 }
@@ -841,7 +716,7 @@ app.post('/order', requireAuthJson, async (req, res) => {
 app.get('/order/:id', requireAuth, async (req, res) => {
   const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=? AND user_id=?', [Number(req.params.id) || 0, res.locals.user.id]);
   if (!row) return res.status(404).type('html').send(notFoundPage());
-  if (row.status === 'awaiting_payment' || row.status === 'processing') await advanceOrder(row);
+  if (row.status === 'processing') await advanceOrder(row);
   res.render('pages/order', {
     title: 'Pembayaran',
     hideBottomNav: true,

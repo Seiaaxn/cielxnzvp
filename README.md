@@ -1,6 +1,6 @@
 # Vayrei Store
 
-Toko aplikasi premium dengan akun pembeli: daftar/masuk dulu, lalu pilih produk, isi nomor WhatsApp, bayar QRIS atau pakai saldo, dan akun terkirim otomatis begitu lunas. Tidak ada OTP — pesanan terikat akun yang masuk, dan riwayat pesanan tersimpan di akun.
+Toko aplikasi premium dengan akun pembeli: daftar/masuk dulu, isi saldo, lalu pilih produk dan tekan Order — akun terkirim otomatis. Pembayaran hanya memakai saldo (seperti alur OTP dulu). Tidak ada OTP — pesanan terikat akun yang masuk, dan riwayat pesanan tersimpan di akun.
 
 Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server, tanpa build step. Semua data — akun, pesanan, dan pengaturan — disimpan di database Postgres di [Supabase](https://supabase.com) lewat driver `pg` (lihat `lib/db.js`), tanpa file database lokal. Invoice QRIS dan katalog aplikasi premium (`/api/prem/*`) diambil dari API [Dongtube](https://dongtube.us.ci). Basis kode yang dipakai di VPS dan Vercel sama persis, tanpa layanan tambahan di VPS.
 
@@ -8,8 +8,8 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 
 - Toko aplikasi premium: 51 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, dan filter instan. Tampilan kartu produk ala referensi: panggung kaca, lencana Instan, harga "mulai", tombol Order.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
-- Dua cara bayar: QRIS langsung per order, atau potong saldo. Saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas. Order pakai saldo langsung dikirim ke provider; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
-- Checkout: pilih paket, isi nomor WhatsApp, pilih cara bayar, tekan Order — invoice QRIS Dongtube dibuat (atau saldo terpotong), akun tampil otomatis di halaman pembayaran begitu lunas.
+- Pembayaran hanya memakai saldo: saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas. Order langsung dikirim ke provider begitu dibuat; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
+- Checkout: pilih paket, tekan Order — saldo terpotong dan akun tampil otomatis di halaman pembayaran begitu penyedia mengirimnya. Tidak ada nomor WhatsApp pembeli — pesanan terikat akun yang masuk.
 - Harga jual live dari modal Dongtube + markup (default 30%, diatur dari panel admin), dibulatkan ke atas ke Rp500.
 - Produk non-instan dipesan manual lewat WhatsApp admin.
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.

@@ -13,27 +13,10 @@
       <span style="color:var(--text-3)">Total bayar</span>
       <span class="font-extrabold ink">Rp <%= Number(order.charged).toLocaleString('id-ID') %></span>
     </div>
-    <div class="flex justify-between gap-3 mt-1 text-[12px]">
-      <span style="color:var(--text-3)">WhatsApp</span>
-      <span class="font-bold ink"><%= order.buyer_wa %></span>
-    </div>
 
-    <div id="qrBox" class="mt-5 text-center">
-      <% if (order.invoice_id) { %>
-        <% if (order.qris_image) { %>
-          <img src="<%= order.qris_image %>" alt="Kode QRIS" class="mx-auto w-56 h-56 object-contain rounded-[16px] bg-white p-2">
-        <% } else { %>
-          <p class="text-[12px] font-semibold text-amber-700">Kode QR tidak tersedia — hubungi admin lewat WhatsApp.</p>
-        <% } %>
-        <p class="text-[12px] font-bold ink mt-3">Scan QRIS untuk membayar</p>
-        <% if (order.invoice_expired_at) { %>
-          <p class="text-[11px] mt-1" style="color:var(--text-3)">Berlaku sampai <%= new Date(order.invoice_expired_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %> WIB</p>
-        <% } %>
-        <p id="waitNote" class="text-[11px] mt-2" style="color:var(--text-3)">Halaman ini memeriksa pembayaran otomatis — jangan tutup dulu.</p>
-      <% } else { %>
-        <p class="text-[12px] font-bold ink">Dibayar pakai saldo</p>
-        <p class="text-[11px] mt-2 leading-relaxed" style="color:var(--text-3)">Saldo sudah terpotong. Akun sedang diproses — halaman ini memeriksa otomatis, jangan tutup dulu.</p>
-      <% } %>
+    <div id="payNote" class="mt-5 text-center">
+      <p class="text-[12px] font-bold ink">Dibayar pakai saldo</p>
+      <p class="text-[11px] mt-2 leading-relaxed" style="color:var(--text-3)">Saldo sudah terpotong. Akun sedang diproses — halaman ini memeriksa otomatis, jangan tutup dulu.</p>
     </div>
 
     <div id="accountBox" class="hidden mt-5"></div>
@@ -52,15 +35,13 @@
   var order = <%- JSON.stringify(order) %>;
   var waNumber = <%- JSON.stringify(settings.wa) %>;
   var badge = document.getElementById('statusBadge');
-  var qrBox = document.getElementById('qrBox');
+  var payNote = document.getElementById('payNote');
   var accountBox = document.getElementById('accountBox');
   var failBox = document.getElementById('failBox');
   var labels = {
-    awaiting_payment: ['Menunggu pembayaran', 'bg-amber-50 text-amber-700'],
     processing: ['Diproses', 'bg-blue-50 text-blue-700'],
     success: ['Akun terkirim', 'bg-emerald-50 text-emerald-600'],
-    failed: ['Gagal', 'bg-red-50 text-red-600'],
-    expired: ['Kadaluarsa', 'bg-slate-100 text-slate-600']
+    failed: ['Gagal', 'bg-red-50 text-red-600']
   };
   function esc(s) { return String(s == null ? '' : s).replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function accountHtml(acc) {
@@ -80,7 +61,7 @@
     badge.textContent = l[0];
     badge.className = 'px-2 py-1 rounded-full text-[10px] font-bold ' + l[1];
     if (o.status === 'success') {
-      qrBox.classList.add('hidden');
+      payNote.classList.add('hidden');
       failBox.classList.add('hidden');
       accountBox.classList.remove('hidden');
       accountBox.innerHTML = '<p class="text-[12px] font-bold ink mb-2">Akun kamu:</p>'
@@ -93,23 +74,18 @@
       });
       showToast('Akun berhasil terkirim.', 'success');
     } else if (o.status === 'failed') {
-      qrBox.classList.add('hidden');
+      payNote.classList.add('hidden');
       accountBox.classList.add('hidden');
       failBox.classList.remove('hidden');
-      failBox.textContent = 'Pesanan gagal di sisi penyedia setelah pembayaran lunas. Hubungi admin lewat WhatsApp dengan nomor pesanan #' + o.id + ' untuk pengiriman manual atau pengembalian dana.';
-    } else if (o.status === 'expired') {
-      qrBox.classList.add('hidden');
-      accountBox.classList.add('hidden');
-      failBox.classList.remove('hidden');
-      failBox.textContent = 'Kode QRIS sudah kedaluwarsa sebelum dibayar. Silakan buat pesanan baru dari halaman produk.';
+      failBox.textContent = 'Pesanan gagal di sisi penyedia. Saldo kamu sudah dikembalikan penuh. Hubungi admin lewat WhatsApp dengan nomor pesanan #' + o.id + ' untuk pengiriman manual.';
     } else {
       accountBox.classList.add('hidden');
       failBox.classList.add('hidden');
-      qrBox.classList.remove('hidden');
+      payNote.classList.remove('hidden');
     }
   }
   render(order);
-  if (order.status === 'awaiting_payment' || order.status === 'processing') {
+  if (order.status === 'processing') {
     var tries = 0;
     var timer = setInterval(async function () {
       tries += 1;
@@ -120,7 +96,7 @@
         var p = await apiJson(r);
         if (r.ok && p && p.success) {
           render(p.order);
-          if (p.order.status === 'success' || p.order.status === 'failed' || p.order.status === 'expired') clearInterval(timer);
+          if (p.order.status === 'success' || p.order.status === 'failed') clearInterval(timer);
         }
       } catch (e) { /* coba lagi di tick berikutnya */ }
     }, 3000);

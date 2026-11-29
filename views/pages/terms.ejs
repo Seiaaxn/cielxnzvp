@@ -7,14 +7,14 @@
 
     <% [
       ['1. Akun', 'Kamu wajib daftar dan masuk sebelum order. Satu akun untuk satu pembeli: jaga username, email, dan passwordmu, jangan dibagikan ke orang lain. Kamu bertanggung jawab atas semua pesanan yang dibuat dari akunmu.'],
-      ['2. Pembayaran', 'Pembayaran memakai QRIS atau saldo. QRIS: scan kode yang muncul setelah kamu menekan Order, lalu bayar sesuai total yang tertera sebelum kodenya kedaluwarsa. Saldo: isi saldo lewat QRIS di menu Isi Saldo (minimal Rp10.000), lalu pilih cara bayar Saldo saat order — pesanan langsung diproses. Kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis. Pesanan yang belum dibayar tidak diproses dan tidak dikenakan biaya apa pun.'],
+      ['2. Pembayaran', 'Pembayaran hanya memakai saldo. Isi saldo lewat QRIS di menu Isi Saldo (minimal Rp10.000), lalu tekan Order — saldo terpotong saat pesanan dibuat dan pesanan langsung diproses. Kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.'],
       ['3. Pengiriman', 'Produk bertanda Instan dikirim otomatis: begitu pembayaran terkonfirmasi, akun langsung tampil di halaman pembayaran dan di menu Pesanan — tanpa menunggu admin online. Produk tanpa tanda Instan diproses manual — hubungi admin lewat WhatsApp untuk penyelesaiannya.'],
       ['4. Garansi & refund', 'Garansi mengikuti ketentuan tiap paket. Akun bergaransi diganti atau diperbaiki selama masa garansi bila ada kendala login; varian bertanda "No Garansi" tidak bisa diklaim, sesuai keterangan di detail produk. Kalau pesanan gagal di sisi penyedia setelah kamu lunas, hubungi admin dengan nomor pesanan untuk pengiriman manual atau pengembalian dana.'],
-      ['5. Pesanan', 'Semua pesananmu tersimpan di akun dan hanya bisa dilihat setelah kamu masuk. Nomor WhatsApp yang kamu isi saat order dipakai sebagai kontak pengiriman akun. Jangan bagikan tangkapan layar halaman akun ke orang lain.'],
+      ['5. Pesanan', 'Semua pesananmu tersimpan di akun dan hanya bisa dilihat setelah kamu masuk. Akun yang kamu beli tampil di halaman pembayaran dan di menu Pesanan. Jangan bagikan tangkapan layar halaman akun ke orang lain.'],
       ['6. Penggunaan yang dilarang', 'Akun yang kamu beli hanya untuk pemakaian pribadi sesuai ketentuan tiap layanan. Penggunaan akun untuk penipuan, penyalahgunaan, atau aktivitas ilegal lain dilarang dan berakibat penghentian garansi.'],
       ['7. Perubahan harga & ketersediaan', 'Harga dan ketersediaan mengikuti penyedia dan dapat berubah sewaktu-waktu. Harga yang berlaku adalah yang tampil saat kamu mengonfirmasi pesanan; harga jual aplikasi premium dihitung dari modal penyedia ditambah markup 30%.'],
       ['8. Bantuan', 'Hubungi admin lewat WhatsApp ' + settings.wa + ' dan sebutkan nomor pesanan kamu. Klaim garansi sertakan screenshot kendalanya.'],
-      ['9. Data kamu', 'Nama, email, nomor WhatsApp, dan pesananmu tersimpan di sistem hanya untuk keperluan layanan dan tidak dibagikan ke pihak lain. Ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan; versi terbaru selalu ada di halaman ini.'],
+      ['9. Data kamu', 'Nama, email, dan pesananmu tersimpan di sistem hanya untuk keperluan layanan dan tidak dibagikan ke pihak lain. Ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan; versi terbaru selalu ada di halaman ini.'],
     ].forEach(([judul, isi]) => { %>
       <div class="mb-5">
         <h2 class="text-[15px] font-extrabold ink mb-1.5"><%= judul %></h2>
