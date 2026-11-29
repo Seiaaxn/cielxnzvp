@@ -194,7 +194,8 @@ function makeClient(port) {
     assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di hero');
     assert.ok(r.text.includes('Proses Otomatis 24 Jam'), 'pil hero tidak tampil');
     assert.ok(r.text.includes('Bayar Pakai Saldo'), 'centang hero tidak tampil');
-    assert.ok(r.text.includes('class="hero-search'), 'kotak pencarian hero tidak selalu putih');
+    assert.ok(r.text.includes('class="hero-search'), 'kotak pencarian hero tidak hitam');
+    assert.ok(r.text.includes('background: #101013'), 'kotak pencarian hero bukan hitam');
     assert.ok(r.text.includes('#tokoSearch:focus-visible'), 'outline biru input belum dimatikan');
     assert.ok(r.text.includes('title="Terverifikasi"'), 'centang verified tidak ada di samping nama toko');
     assert.ok(r.text.includes('fa-layer-group'), 'ikon chip Semua tidak tampil');
@@ -309,6 +310,7 @@ function makeClient(port) {
     assert.ok(!r.text.includes('rounded-full bg-amber-100 text-amber-700'), 'badge Instan masih kuning');
     assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
+    assert.ok(!r.text.includes('Pembayaran hanya memakai saldo'), 'catatan pembayaran saldo masih ada di detail produk');
   });
 
   await check('GET /produk/youtube (manual saja) -> hanya Order WA, tanpa Order saldo / ajakan masuk / saldo', async () => {

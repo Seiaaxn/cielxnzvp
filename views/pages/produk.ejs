@@ -127,9 +127,6 @@
   </div>
   <% } %>
 
-  <% if (product.variants.some((v) => v.instant)) { %>
-  <p id="noteSaldo" class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Pembayaran hanya memakai saldo — isi saldo dulu, lalu tekan Order dan akun langsung diproses. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
-  <% } %>
   <% if (product.variants.some((v) => !v.instant)) { %>
   <p id="noteManual" class="hidden text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Produk ini diproses manual — tekan Order WA dan lanjutkan pembayaran lewat WhatsApp dengan admin. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
   <% } %>
