@@ -5,24 +5,27 @@
   @media (min-width: 641px) { .app-topbar { height: calc(70px + env(safe-area-inset-top)); } }
   @media (min-width: 1024px) { .app-topbar { display: none; } }
   .side-burger { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 44px; height: 44px; border-radius: 10px; background: transparent; }
-  .side-burger span { display: block; width: 22px; height: 2px; background: #fff; border-radius: 2px; }
+  .side-burger span { display: block; width: 22px; height: 2px; background: var(--nav-text); border-radius: 2px; }
   .side-burger span:nth-child(2) { width: 16px; }
-  .app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: 264px; background: var(--nav-grad); color: #fff; display: flex; flex-direction: column; transform: translateX(-102%); transition: transform .3s cubic-bezier(.32,.72,0,1); overflow-y: auto; overscroll-behavior: contain; }
+  .app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: 264px; background: var(--nav-grad); color: var(--nav-text); border-right: 1px solid var(--nav-border); display: flex; flex-direction: column; transform: translateX(-102%); transition: transform .3s cubic-bezier(.32,.72,0,1); overflow-y: auto; overscroll-behavior: contain; }
   .app-sidebar.open { transform: translateX(0); }
   @media (min-width: 1024px) {
     .app-sidebar { transform: none; }
     .app-main { margin-left: 264px; }
     body { padding-top: 0 !important; }
   }
-  .side-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 14px; border-radius: 14px; color: rgba(255,255,255,.82); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease; }
-  .side-link:hover { background: rgba(255,255,255,.10); color: #fff; }
+  .side-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 14px; border-radius: 14px; color: var(--nav-text-dim); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease; }
+  .side-link:hover { background: var(--nav-hover); color: var(--nav-text); }
   .side-link.is-active { background: var(--brand); color: #fff; font-weight: 800; }
   .side-link i { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .side-card { background: var(--nav-card); border: 1px solid var(--nav-border); }
+  .side-brand { color: var(--nav-text); }
+  .side-faint { color: var(--nav-text-faint); }
   .side-overlay { position: fixed; inset: 0; z-index: 49; background: rgba(15,23,42,.45); backdrop-filter: blur(2px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
   .side-overlay.show { opacity: 1; visibility: visible; }
   @media (min-width: 1024px) { .side-overlay { display: none; } }
-  .theme-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 0; color: #fff; font-size: 17px; cursor: pointer; flex-shrink: 0; }
-  .theme-btn:hover { background: rgba(255,255,255,.10); }
+  .theme-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 0; color: var(--nav-text); font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  .theme-btn:hover { background: var(--nav-hover); }
   button.side-link { width: 100%; background: transparent; border: 0; font: inherit; cursor: pointer; text-align: left; }
 </style>
 
@@ -31,8 +34,8 @@
     <% if (settings.logoUrl) { %>
       <img src="<%= settings.logoUrl %>" alt="<%= settings.name %>" decoding="async" class="h-9 w-auto max-w-[150px] object-contain">
     <% } else { %>
-      <img src="/img/logo.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl object-cover ring-2 ring-white/40 shrink-0">
-      <span class="text-white font-bold text-[15px] truncate"><%= settings.name %></span><%- include('verified-badge') %>
+      <img src="/img/logo.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-900/10 dark:ring-white/40 shrink-0">
+      <span class="side-brand font-bold text-[15px] truncate"><%= settings.name %></span><%- include('verified-badge') %>
     <% } %>
   </a>
   <div class="flex items-center gap-1 shrink-0">
@@ -48,25 +51,25 @@
     <% if (settings.logoUrl) { %>
       <img src="<%= settings.logoUrl %>" alt="<%= settings.name %>" decoding="async" class="h-10 w-auto max-w-[160px] object-contain">
     <% } else { %>
-      <img src="/img/logo.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl object-cover ring-2 ring-white/40 shrink-0">
+      <img src="/img/logo.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-900/10 dark:ring-white/40 shrink-0">
       <span class="min-w-0">
-        <span class="flex items-center gap-1.5"><span class="block text-white font-extrabold text-[16px] leading-tight truncate min-w-0"><%= settings.name %></span><%- include('verified-badge') %></span>
-        <span class="block text-[11px] text-white/60 font-semibold">Aplikasi premium instan</span>
+        <span class="flex items-center gap-1.5"><span class="block side-brand font-extrabold text-[16px] leading-tight truncate min-w-0"><%= settings.name %></span><%- include('verified-badge') %></span>
+        <span class="block text-[11px] side-faint font-semibold">Aplikasi premium instan</span>
       </span>
     <% } %>
   </a>
 
   <% if (user) { %>
-  <div class="mx-4 mb-4 rounded-[16px] bg-white/10 border border-white/10 p-3.5 shrink-0">
-    <p class="text-[12px] font-bold text-white truncate"><%= user.name || user.email %></p>
-    <p class="text-[11px] text-white/60 mt-0.5">Saldo kamu</p>
-    <p class="text-[17px] font-extrabold text-white leading-tight">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></p>
+  <div class="mx-4 mb-4 rounded-[16px] side-card p-3.5 shrink-0">
+    <p class="text-[12px] font-bold side-brand truncate"><%= user.name || user.email %></p>
+    <p class="text-[11px] side-faint mt-0.5">Saldo kamu</p>
+    <p class="text-[17px] font-extrabold side-brand leading-tight">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></p>
     <a href="/deposit" class="mt-2.5 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-finance-blue text-white text-[12px] font-extrabold"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
   </div>
   <% } %>
 
   <nav class="flex-1 px-3 space-y-1">
-    <p class="px-3 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/40">Menu</p>
+    <p class="px-3 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] side-faint">Menu</p>
     <a href="/" data-nav="beranda" class="side-link"><i class="fa-solid fa-house"></i> Beranda</a>
     <a href="/toko" data-nav="toko" class="side-link"><i class="fa-solid fa-bag-shopping"></i> Toko</a>
     <a href="/pesanan" data-nav="pesanan" class="side-link"><i class="fa-solid fa-box-open"></i> Pesanan</a>
@@ -78,7 +81,7 @@
         <a href="/admin" data-nav="admin" class="side-link"><i class="fa-solid fa-gauge-high"></i> Admin</a>
       <% } %>
     <% } %>
-    <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/40">Bantuan</p>
+    <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] side-faint">Bantuan</p>
     <a href="/terms" data-nav="terms" class="side-link"><i class="fa-solid fa-file-lines"></i> Syarat &amp; Ketentuan</a>
     <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="side-link"><i class="fa-brands fa-whatsapp"></i> Hubungi Admin</a>
   </nav>
@@ -89,9 +92,9 @@
       <a href="/logout" class="side-link"><i class="fa-solid fa-right-from-bracket"></i> Keluar</a>
     <% } else { %>
       <a href="/login" class="side-link"><i class="fa-solid fa-right-to-bracket"></i> Masuk</a>
-      <a href="/register" class="mt-1 flex items-center justify-center gap-2 min-h-[46px] rounded-[14px] bg-white text-[#0b0b0d] text-[13px] font-extrabold"><i class="fa-solid fa-user-plus"></i> Daftar Gratis</a>
+      <a href="/register" class="mt-1 flex items-center justify-center gap-2 min-h-[46px] rounded-[14px] text-[13px] font-extrabold" style="background:var(--nav-cta-bg);color:var(--nav-cta-text)"><i class="fa-solid fa-user-plus"></i> Daftar Gratis</a>
     <% } %>
-    <p class="text-center text-[10px] text-white/35 font-semibold mt-3">&copy; <%= new Date().getFullYear() %> <%= settings.name %></p>
+    <p class="text-center text-[10px] side-faint font-semibold mt-3">&copy; <%= new Date().getFullYear() %> <%= settings.name %></p>
   </div>
 </aside>
 <div id="sidebarOverlay" class="side-overlay"></div>

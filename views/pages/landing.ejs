@@ -7,16 +7,16 @@
 
 <div class="page-wrap w-full max-w-6xl mx-auto">
 
-  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-white mt-2" style="background:var(--nav-grad);">
+  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white mt-2" style="background:var(--hero-grad);">
     <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image:radial-gradient(circle at 100% 0%,#fff 0%,transparent 45%);"></div>
     <div class="relative z-10 px-6 sm:px-10 py-9 sm:py-14">
-      <span class="inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em]">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em]">
         Aplikasi premium &amp; pengiriman instan
       </span>
       <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] max-w-2xl">
         <span id="heroRotator" class="hero-rotator">Nyari aplikasi premium? Murah, aman, dan terpercaya?</span>
       </h1>
-      <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-white/80 max-w-xl leading-relaxed">
+      <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">
         Beli Netflix, Spotify, CapCut, Canva, dan <%= totalProducts %> aplikasi premium lainnya pakai saldo.
         Akun terkirim otomatis begitu dibeli, tanpa menunggu admin online.
       </p>
@@ -25,31 +25,31 @@
           <a href="/toko" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
             <i class="fa-solid fa-bag-shopping text-xs"></i> Buka Toko
           </a>
-          <a href="/deposit" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white/15 ring-1 ring-white/30 text-white text-[13px] font-bold hover:bg-white/25 transition-all">
+          <a href="/deposit" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
             <i class="fa-solid fa-wallet text-xs"></i> Isi Saldo
           </a>
         <% } else { %>
           <a href="/register" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
             <i class="fa-solid fa-user-plus text-xs"></i> Daftar Gratis
           </a>
-          <a href="/login" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white/15 ring-1 ring-white/30 text-white text-[13px] font-bold hover:bg-white/25 transition-all">
+          <a href="/login" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
             <i class="fa-solid fa-right-to-bracket text-xs"></i> Masuk
           </a>
         <% } %>
       </div>
 
       <div class="mt-9 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
-        <div class="rounded-[18px] bg-white/12 ring-1 ring-white/20 px-4 py-3.5">
+        <div class="rounded-[18px] bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/12 dark:ring-white/20 px-4 py-3.5">
           <p class="text-xl sm:text-2xl font-extrabold"><%= totalProducts %>+</p>
-          <p class="text-[11px] font-semibold text-white/75 mt-0.5">Aplikasi premium</p>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-white/75 mt-0.5">Aplikasi premium</p>
         </div>
-        <div class="rounded-[18px] bg-white/12 ring-1 ring-white/20 px-4 py-3.5">
+        <div class="rounded-[18px] bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/12 dark:ring-white/20 px-4 py-3.5">
           <p class="text-xl sm:text-2xl font-extrabold">24/7</p>
-          <p class="text-[11px] font-semibold text-white/75 mt-0.5">Pemesanan otomatis</p>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-white/75 mt-0.5">Pemesanan otomatis</p>
         </div>
-        <div class="rounded-[18px] bg-white/12 ring-1 ring-white/20 px-4 py-3.5">
+        <div class="rounded-[18px] bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/12 dark:ring-white/20 px-4 py-3.5">
           <p class="text-xl sm:text-2xl font-extrabold">Rp<%= minAll.toLocaleString('id-ID') %></p>
-          <p class="text-[11px] font-semibold text-white/75 mt-0.5">Harga mulai dari</p>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-white/75 mt-0.5">Harga mulai dari</p>
         </div>
       </div>
     </div>
@@ -130,12 +130,12 @@
     </div>
   </section>
 
-  <section class="reveal mt-10 mb-4 relative overflow-hidden rounded-[26px] shadow-soft-lg text-white" style="background:var(--nav-grad);">
+  <section class="reveal mt-10 mb-4 relative overflow-hidden rounded-[26px] shadow-soft-lg text-slate-900 dark:text-white" style="background:var(--hero-grad);">
     <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image:radial-gradient(circle at 0% 100%,#fff 0%,transparent 45%);"></div>
     <div class="relative z-10 px-6 sm:px-9 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
       <div>
         <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Siap beli aplikasi premium?</h2>
-        <p class="text-[12px] sm:text-[13px] font-medium text-white/80 mt-1.5">Buat akun, isi saldo QRIS, dan akun pertamamu terkirim otomatis hari ini.</p>
+        <p class="text-[12px] sm:text-[13px] font-medium text-slate-600 dark:text-white/80 mt-1.5">Buat akun, isi saldo QRIS, dan akun pertamamu terkirim otomatis hari ini.</p>
       </div>
       <% if (user) { %>
         <a href="/toko" class="shrink-0 min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">Buka Toko <i class="fas fa-arrow-right text-xs"></i></a>

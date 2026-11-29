@@ -167,6 +167,10 @@ function makeClient(port) {
     assert.ok(r.text.includes('Mode Terang'), 'label tombol tema tidak ada');
     assert.ok(!r.text.includes('theme-transition'), 'transisi tema masih ada');
     assert.ok(!r.text.includes('theme-pop'), 'animasi ikon tema masih ada');
+    assert.ok(r.text.includes('--hero-grad'), 'variabel hero tema tidak ada');
+    assert.ok(r.text.includes('background:var(--hero-grad)'), 'hero landing masih pakai gradien hitam');
+    assert.ok(r.text.includes('--nav-text'), 'variabel teks navigasi tema tidak ada');
+    assert.ok(r.text.includes('side-brand'), 'navigasi belum pakai warna tema');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
@@ -202,6 +206,9 @@ function makeClient(port) {
     const r = await client.req('GET', '/toko');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Toko Aplikasi Premium'), 'hero tidak tampil');
+    assert.ok(r.text.includes('var(--toko-hero-grad)'), 'hero toko masih pakai gradien navy');
+    assert.ok(!r.text.includes('background:linear-gradient(120deg,#0b2a4a'), 'gradien navy lama masih ada di hero toko');
+    assert.ok(r.text.includes('var(--hero-dots)'), 'pola titik hero belum ikut tema');
     assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di hero');
     assert.ok(r.text.includes('Proses Otomatis 24 Jam'), 'pil hero tidak tampil');
     assert.ok(r.text.includes('Bayar Pakai Saldo'), 'centang hero tidak tampil');

@@ -97,8 +97,8 @@
   <% const firstManual = !product.variants[0].instant || (liveAvailable && !product.variants[0].match); %>
   <div class="total-bar">
     <div>
-      <p class="text-[11px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
-      <p id="totalPrice" class="text-[19px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
+      <p class="text-[11px] font-semibold" style="color:var(--nav-text-faint)">Total</p>
+      <p id="totalPrice" class="text-[19px] font-extrabold leading-tight" style="color:var(--nav-text)">Rp 0</p>
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <% if (user && product.variants.some((v) => v.instant)) { %>
