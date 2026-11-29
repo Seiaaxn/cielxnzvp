@@ -11,7 +11,9 @@
   .app-sidebar.open { transform: translateX(0); }
   @media (min-width: 1024px) {
     .app-sidebar { transform: none; }
-    .app-main { margin-left: 264px; }
+    /* main punya class w-full (width:100%) + margin-left 264px = 264px lebih lebar dari layar,
+       sehingga kartu melewati tepi kanan sedangkan footer (width:auto) berhenti lebih awal. */
+    .app-main { margin-left: 264px; width: calc(100% - 264px) !important; max-width: calc(100% - 264px); }
     body { padding-top: 0 !important; }
   }
   .side-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 14px; border-radius: 14px; color: var(--nav-text-dim); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease; }
