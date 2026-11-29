@@ -79,6 +79,8 @@ Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan le
 ## Alur beli aplikasi premium
 
 1. Pembeli memilih aplikasi dan varian di Toko. Varian bertanda Instan dicocokkan ke katalog live Dongtube (`lib/premium.js`, berdasarkan nama produk dan durasi varian); harga yang ditagih adalah harga jual live saat itu.
+
+Harga & stok instan real-time: harga live berasal dari `GET /api/prem/products` (modal Dongtube + markup, dibulatkan ke atas ke Rp500; CapCut memakai harga tetap Padlet lewat `fixedPrice`), di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik (`views/pages/produk.ejs`). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran.
 2. Pembeli mengisi nomor WhatsApp lalu menekan Order. Server membuat invoice QRIS lewat `GET /api/v1/invoice?amount=` dan menyimpan pesanan sebagai `awaiting_payment` — belum ada order ke provider di langkah ini.
 3. Pembeli scan QRIS dan membayar. Halaman pembayaran memeriksa status invoice (`GET /api/v1/invoice/status?invoice_id=`); begitu lunas, server mengirim order ke `POST /api/prem/order` (klaim atomik supaya satu pembayaran tidak mengirim order ganda).
 4. Begitu penyedia mengonfirmasi sukses, akun tampil di halaman pembayaran dan di menu Pesanan. Bila penyedia mengembalikan status gagal, pesanan ditandai gagal dan pembeli diarahkan hubungi admin lewat WhatsApp.

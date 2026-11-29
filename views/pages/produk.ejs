@@ -62,11 +62,15 @@
       <button type="button" class="variant-btn" data-index="<%= i %>" data-manual="<%= manual ? '1' : '0' %>" data-price="<%= price %>" data-label="<%= v.label %>" data-note="<%= v.note || '' %>">
         <span class="v-radio"></span>
         <span class="block pr-7 text-[13px] font-bold ink leading-snug"><%= v.label %></span>
-        <span class="block text-[16px] font-extrabold ink mt-1">Rp<%= price.toLocaleString('id-ID') %></span>
+        <span class="v-price block text-[16px] font-extrabold ink mt-1">Rp<%= price.toLocaleString('id-ID') %></span>
         <span class="v-sub block text-[11px] font-semibold mt-0.5" style="color:var(--text-3)"><%= v.instant ? ('Instan' + (stock !== null ? ' · Stok ' + stock : '')) : 'Diproses admin' %></span>
       </button>
     <% }) %>
   </div>
+
+  <% if (product.variants.some((v) => v.instant)) { %>
+  <p id="liveNote" class="text-[11px] font-semibold mt-3" style="color:var(--text-3)"><i class="fas fa-bolt text-finance-blue mr-1"></i> Harga &amp; stok live diperbarui otomatis. <span id="liveTime"></span></p>
+  <% } %>
 
   <details class="desc-card">
     <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[12px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
@@ -132,7 +136,8 @@
 
 <script>
 (function () {
-  var variants = <%- JSON.stringify(product.variants.map(function (v) { return { label: v.label, price: v.match ? v.match.livePrice : v.price, instant: !!v.instant, manual: !v.instant || (liveAvailable && !v.match) }; })) %>;
+  var variants = <%- JSON.stringify(product.variants.map(function (v) { return { label: v.label, price: v.match ? v.match.livePrice : v.price, instant: !!v.instant, manual: !v.instant || (liveAvailable && !v.match), stock: v.instant ? (v.match ? v.match.liveStock : v.stock) : null, available: v.instant ? Boolean(v.match && v.match.available) : true }; })) %>;
+  var liveAvailable = <%- JSON.stringify(!!liveAvailable) %>;
   var productId = <%- JSON.stringify(product.id) %>;
   var productName = <%- JSON.stringify(product.name) %>;
   var waNumber = <%- JSON.stringify(settings.wa) %>;
@@ -175,9 +180,51 @@
     if (loginNotice) loginNotice.classList.toggle('hidden', v.manual);
     if (trustInstant) trustInstant.classList.toggle('hidden', v.manual);
     if (trustManual) trustManual.classList.toggle('hidden', !v.manual);
+    // Varian instan yang stoknya baru habis: tombol Order dimatikan supaya
+    // pembeli tidak menekan Order lalu baru tahu stok habis.
+    if (buyBtn) buyBtn.disabled = Boolean(v.instant && !v.manual && v.available === false);
   }
   btns.forEach(function (b, i) { b.addEventListener('click', function () { select(i); }); });
   select(0);
+
+  /* Harga & stok live: polling GET /api/live/produk/:id tiap 20 detik
+     selagi halaman terbuka (dan tab terlihat). Harga diambil dari katalog
+     segar Dongtube, stok dari /stock/{id} per varian, jadi angka di
+     halaman mengikuti Dongtube tanpa perlu refresh manual. Gagal sekali
+     tidak merusak halaman: angka terakhir tetap tampil. */
+  var liveTimeEl = document.getElementById('liveTime');
+  function fmtTime(iso) {
+    try { return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+  if (liveTimeEl && liveAvailable) liveTimeEl.textContent = 'Diperbarui saat halaman dibuka.';
+  async function refreshLive() {
+    if (document.hidden) return;
+    try {
+      var r = await fetch('/api/live/produk/' + encodeURIComponent(productId), { headers: { 'Accept': 'application/json' } });
+      var p = await apiJson(r);
+      if (!r.ok || !p || !p.success || !Array.isArray(p.variants)) return;
+      p.variants.forEach(function (nv) {
+        var v = variants[nv.index];
+        if (!v) return;
+        v.price = nv.price;
+        v.stock = nv.stock;
+        v.available = nv.available;
+        v.manual = nv.manual;
+        var b = btns[nv.index];
+        if (b) {
+          b.dataset.price = String(nv.price);
+          var priceEl = b.querySelector('.v-price');
+          if (priceEl) priceEl.textContent = rp(nv.price);
+          var subEl = b.querySelector('.v-sub');
+          if (subEl && v.instant) subEl.textContent = 'Instan' + (nv.stock !== null && nv.stock !== undefined ? ' · Stok ' + nv.stock : '');
+        }
+      });
+      if (liveTimeEl) liveTimeEl.textContent = 'Diperbarui ' + fmtTime(p.fetchedAt) + '.';
+      select(selected);
+    } catch (e) { /* biarkan angka terakhir tampil */ }
+  }
+  if (variants.some(function (v) { return v.instant; })) setInterval(refreshLive, 20000);
 
   function showError(msg) {
     errBox.textContent = msg;

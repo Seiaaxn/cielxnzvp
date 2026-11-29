@@ -46,6 +46,35 @@
     </form>
   </div>
 
+  <div id="harga-manual" class="rounded-[22px] p-5 mb-5" style="background:var(--surface);border:1px solid var(--border-1)">
+    <h2 class="text-[14px] font-extrabold ink mb-1">Harga aplikasi manual</h2>
+    <p class="text-[11px] mb-3" style="color:var(--text-3)">Ubah harga varian manual (order via WhatsApp). Kosongkan lalu simpan untuk kembali ke harga katalog. Varian instan tidak ada di sini, harganya selalu modal Dongtube + markup, jadi manual dan instan tidak tercampur.</p>
+    <% if (typeof priceErr !== 'undefined' && priceErr) { %>
+      <p class="text-[11px] font-bold text-red-600 mb-3">Gagal menyimpan harga, periksa kembali nominalnya.</p>
+    <% } %>
+    <% PRODUCTS.forEach((p) => { const manual = p.variants.map((v, i) => ({ v, i })).filter((x) => !x.v.instant); if (!manual.length) return; %>
+      <details class="mb-2">
+        <summary class="cursor-pointer text-[12px] font-extrabold ink"><%= p.name %> <span class="font-bold" style="color:var(--text-3)">· <%= manual.length %> varian manual</span></summary>
+        <div class="mt-2 space-y-1.5">
+          <% manual.forEach(({ v, i }) => {
+            const ov = priceOverrides && priceOverrides[p.id] ? Number(priceOverrides[p.id][i]) : null;
+            const eff = ov && ov > 0 ? ov : Number(v.price);
+          %>
+            <form method="POST" action="/admin/price" class="flex items-center gap-2">
+              <input type="hidden" name="product_id" value="<%= p.id %>">
+              <input type="hidden" name="variant_index" value="<%= i %>">
+              <span class="flex-1 min-w-0 text-[11px] font-bold truncate" style="color:var(--text-2)"><%= v.label %><% if (ov && ov > 0 && ov !== Number(v.price)) { %> <span style="color:var(--text-3)">(katalog: Rp <%= Number(v.price).toLocaleString('id-ID') %>)</span><% } %></span>
+              <span class="text-[11px] font-bold" style="color:var(--text-3)">Rp</span>
+              <input name="price" type="number" min="0" step="1000" value="<%= eff %>" aria-label="Harga <%= v.label %>"
+                     class="w-28 rounded-[10px] px-2 min-h-[36px] text-[12px] font-bold outline-none text-right" style="background:var(--surface-2);color:var(--text-1);border:1px solid var(--border-1)">
+              <button type="submit" class="min-h-[36px] px-3 rounded-[10px] bg-finance-blue text-white text-[11px] font-extrabold">Simpan</button>
+            </form>
+          <% }) %>
+        </div>
+      </details>
+    <% }) %>
+  </div>
+
   <div class="rounded-[22px] p-5 mb-5" style="background:var(--surface);border:1px solid var(--border-1)">
     <h2 class="text-[14px] font-extrabold ink mb-3">Pesanan per status</h2>
     <div class="flex flex-wrap gap-2">

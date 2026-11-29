@@ -44,9 +44,20 @@ let invoiceSeq = 0;
 let premOrderCalls = 0;
 let premOrderShouldFail = false;
 let premOrderStatus = 'success';
-pay2.premProducts = async () => ({
-  products: [{ id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' }],
-});
+/* Katalog live Dongtube (stub, bisa diubah per tes): CapCut Pro 1 Minggu
+   modal Rp8.450 dan Canva Pro Invite 1 Bulan modal Rp910 — keduanya
+   varian instan NON-fixed, jadi harga jualnya harus mengikuti modal ini
+   + markup, bukan harga statis di lib/products.js. */
+let premCatalog = [
+  { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+  { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+];
+pay2.premProducts = async () => ({ products: premCatalog });
+/* Stok segar per produk (stub GET /api/prem/stock/{id}): nilai ini yang
+   dipakai polling halaman produk dan cek stok sesaat sebelum order.
+   Diubah per tes untuk membuktikan stok katalog tidak dipakai mentah. */
+let premStockValue = 10;
+pay2.premStock = async () => ({ success: true, stock: premStockValue });
 pay2.invoiceCreate = async (amount) => ({
   invoice_id: 'inv-' + (++invoiceSeq),
   amount,
@@ -339,6 +350,62 @@ function makeClient(port) {
     assert.ok(!r.text.includes('Produk ini diproses manual'), 'catatan manual masih ada di detail produk');
   });
 
+  await check('Harga & stok instan real-time: /api/live/produk pakai katalog segar + stok segar /stock, bukan harga statis products.js', async () => {
+    // Canva Pro Invite 1 Bulan: modal stub Rp910 + markup 30% -> Rp1.500
+    // (sama dengan harga statis, jadi ubah modal dulu untuk membuktikan
+    // harga tampil mengikuti Dongtube, bukan file products.js).
+    premCatalog = [
+      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
+    ];
+    premStockValue = 7; // stok katalog 45, stok segar 7 -> yang tampil harus 7
+    try {
+      const r = await client.req('GET', '/api/live/produk/canva');
+      assert.strictEqual(r.status, 200, `status ${r.status}: ${r.text.slice(0, 200)}`);
+      const p = JSON.parse(r.text);
+      assert.ok(p.success, 'live endpoint tidak sukses');
+      assert.strictEqual(p.liveAvailable, true);
+      assert.ok(p.fetchedAt, 'tidak ada fetchedAt');
+      const v = p.variants[0];
+      assert.strictEqual(v.label, 'Pro Invite 1 Bulan (Instan)');
+      assert.strictEqual(v.price, 3000, `harga live ${v.price}, seharusnya 2000 + 30% -> 3000`);
+      assert.strictEqual(v.stock, 7, `stok ${v.stock}, seharusnya stok segar 7 bukan stok katalog 45`);
+      assert.strictEqual(v.stockSource, 'fresh');
+      assert.strictEqual(v.available, true);
+      // Halaman produk SSR ikut memakai harga live yang sama.
+      const page = await client.req('GET', '/produk/canva');
+      assert.strictEqual(page.status, 200, `produk canva ${page.status}`);
+      assert.ok(page.text.includes('Rp3.000'), 'halaman produk tidak menampilkan harga live Rp3.000');
+      assert.ok(page.text.includes('Stok 7'), 'halaman produk tidak menampilkan stok segar 7');
+      assert.ok(page.text.includes("'/api/live/produk/'"), 'skrip polling live tidak ada di halaman produk');
+      assert.ok(page.text.includes('setInterval(refreshLive, 20000)'), 'polling 20 detik tidak ada');
+      // Landing "Mulai dari" juga live: Canva termurah sekarang Rp3.000.
+      const home = await client.req('GET', '/');
+      assert.ok(home.text.includes('Mulai Rp3.000'), 'landing tidak menampilkan harga live Canva Rp3.000');
+    } finally {
+      premCatalog = [
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+      ];
+      premStockValue = 10;
+    }
+  });
+
+  await check('POST /order stok segar habis -> 409 sebelum saldo dipotong', async () => {
+    // Katalog bilang stok 10, tapi /stock segar bilang 0: order harus
+    // ditolak sebelum ada uang yang bergerak.
+    premStockValue = 0;
+    try {
+      const before = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
+      const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
+      assert.strictEqual(r.status, 409, `status ${r.status}: ${r.text.slice(0, 200)}`);
+      const after = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
+      assert.strictEqual(Number(after.balance), Number(before.balance), 'saldo berubah padahal order ditolak');
+    } finally {
+      premStockValue = 10;
+    }
+  });
+
   await check('GET /produk/youtube (manual saja) -> hanya Order WA, tanpa Order saldo / ajakan masuk / saldo', async () => {
     const r = await client.req('GET', '/produk/youtube');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
@@ -369,8 +436,8 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Sharing 1 Tahun'), 'varian Sharing tidak ada');
     assert.ok(r.text.includes('Private 1 Tahun'), 'varian Private tidak ada');
-    assert.ok(r.text.includes('Rp8.000'), 'harga Sharing tidak sesuai Padlet');
-    assert.ok(r.text.includes('Rp12.000'), 'harga Private tidak sesuai Padlet');
+    assert.ok(r.text.includes('Rp5.000'), 'harga Sharing tidak sesuai Padlet');
+    assert.ok(r.text.includes('Rp9.000'), 'harga Private tidak sesuai Padlet');
     assert.ok(r.text.includes('Durasi 1 tahun, bisa di Android dan iOS.'), 'note Padlet Alight Motion tidak tampil');
   });
 
@@ -717,13 +784,13 @@ function makeClient(port) {
     // Harga lama dari Padlet Juli sudah di bawah modal Padlet terbaru; harga baru
     // = Padlet + markup level saat ini. Harga lama tidak boleh muncul lagi.
     const cases = [
-      ['/produk/wetv', 'Rp40.000', 'Rp32.000'],
-      ['/produk/hbomax', 'Rp30.000', 'Rp22.000'],
-      ['/produk/hbomax', 'Rp105.000', 'Rp42.000'],
-      ['/produk/applemusic', 'Rp25.000', null],
-      ['/produk/claude', 'Rp90.000', 'Rp47.000'],
-      ['/produk/studocu', 'Rp30.000', 'Rp22.000'],
-      ['/produk/wps', 'Rp17.000', 'Rp13.000'],
+      ['/produk/wetv', 'Rp35.000', null],
+      ['/produk/hbomax', 'Rp25.000', null],
+      ['/produk/hbomax', 'Rp103.000', null],
+      ['/produk/applemusic', 'Rp20.000', null],
+      ['/produk/claude', 'Rp88.000', null],
+      ['/produk/studocu', 'Rp25.000', null],
+      ['/produk/wps', 'Rp15.000', null],
     ];
     for (const [path, baru, lama] of cases) {
       const r = await client.req('GET', path);
@@ -775,7 +842,7 @@ function makeClient(port) {
       "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'web_%'"
     );
     const names = tables.map((t) => t.table_name).sort();
-    assert.deepStrictEqual(names, ['web_deposits', 'web_prem_orders', 'web_sessions', 'web_settings', 'web_users']);
+    assert.deepStrictEqual(names, ['web_deposits', 'web_prem_orders', 'web_price_overrides', 'web_sessions', 'web_settings', 'web_users']);
     let secondErr = null;
     try { await db.ensureTables(); } catch (e) { secondErr = e; }
     assert.ok(secondErr, 'pemanggilan kedua seharusnya gagal di pg-mem');

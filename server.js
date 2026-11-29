@@ -7,7 +7,7 @@ const db = require('./lib/db');
 const DbSessionStore = require('./lib/session-store');
 const pay2 = require('./lib/pay2');
 const { PRODUCTS, CATEGORIES, minPrice, hasInstant, instantStock, byId: productById } = require('./lib/products');
-const { loadPremiumCatalog, matchVariant, fetchLiveCatalog } = require('./lib/premium');
+const { loadPremiumCatalog, matchVariant, fetchLiveCatalog, fetchFreshStock, refreshLiveStock, effectivePrice, effectiveStock } = require('./lib/premium');
 
 /* Ciel Store — toko aplikasi premium dengan akun pembeli.
    Modelnya login wajib sebelum order, mirip toko di screenshot referensi:
@@ -391,7 +391,10 @@ async function placeOrder(rawInput, userId) {
   const markup = await getMarkup();
   let live;
   try {
-    live = await fetchLiveCatalog();
+    /* Order WAJIB pakai katalog segar (fresh: true, lewati cache 15 detik):
+       harga yang ditagih dan stok yang dicek harus harga/stok saat tombol
+       Order ditekan, bukan snapshot saat halaman produk dibuka. */
+    live = await fetchLiveCatalog({ fresh: true });
   } catch (e) {
     throw fail(503, 'Katalog premium sedang tidak tersedia. Coba lagi sebentar lagi.', 'provider_down');
   }
@@ -401,6 +404,20 @@ async function placeOrder(rawInput, userId) {
     return { manual: true, error: 'Produk ini tidak tersedia untuk pengiriman instan. Order manual via WhatsApp.', whatsapp: storeWa, wa_url: waUrl(storeWa, manualText) };
   }
   if (!match.available) throw fail(409, 'Stok produk ini sedang habis.', 'out_of_stock');
+  /* Cek stok segar SEKALI LAGI sesaat sebelum saldo dipotong (docs:
+     GET /api/prem/stock/{id} segar tiap permintaan, tanpa cache katalog).
+     Stok katalog bisa kedaluwarsa dalam hitungan detik bila orang lain
+     baru saja membeli varian yang sama. Bila stok segar 0 -> tolak
+     sebelum ada uang yang bergerak. Bila endpoint stoknya sendiri tidak
+     terjangkau (null), lanjut dengan stok katalog: order ke provider
+     tetap jadi penentu akhir, dan bila gagal saldo kembali penuh. */
+  const freshStock = await fetchFreshStock(match.dongtubeId);
+  if (freshStock !== null) {
+    if (freshStock <= 0) throw fail(409, 'Stok produk ini baru saja habis.', 'out_of_stock');
+    match.liveStock = freshStock;
+    match.available = true;
+    match.stockSource = 'fresh';
+  }
 
   const charged = match.livePrice;
   const cost = match.cost;
@@ -500,7 +517,7 @@ async function advanceOrder(row) {
 /* ================= halaman ================= */
 app.get('/', async (req, res) => {
   const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup);
+  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
   const POPULAR_IDS = ['netflix', 'spotify', 'capcut', 'canva'];
   const popular = POPULAR_IDS.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   for (const p of products) {
@@ -521,7 +538,7 @@ app.get('/', async (req, res) => {
 });
 app.get('/toko', async (req, res) => {
   const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup);
+  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
   res.render('pages/toko', {
     title: 'Toko',
     products,
@@ -540,12 +557,55 @@ app.get('/produk/:id', async (req, res) => {
   const product = productById(req.params.id);
   if (!product) return res.redirect('/toko');
   const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup);
+  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
   const live = products.find((p) => p.id === product.id) || product;
+  /* Halaman detail produk: timpa stok katalog dengan stok segar per varian
+     (GET /api/prem/stock/{id}) supaya angka "Stok" yang pertama kali
+     tampil sudah segar, bukan stok katalog 15 detik lalu. / dan /toko
+     sengaja tidak memakai ini (49 produk = terlalu banyak panggilan). */
+  await refreshLiveStock([live]);
   res.render('pages/produk', {
     title: product.name,
     product: live,
     liveAvailable,
+  });
+});
+
+/* Harga & stok live satu produk untuk polling halaman produk (produk.ejs
+   memanggil ini tiap 20 detik saat halaman terbuka). Publik dan tanpa
+   API key: yang dikembalikan hanya harga jual + stok, bukan modal atau
+   kunci. Harga diambil dari katalog segar (fresh: true, lewati cache
+   15 detik), stok ditimpa angka segar dari GET /api/prem/stock/{id}
+   per varian instan. Bila Dongtube tidak terjangkau -> 503 dengan
+   liveAvailable false, halaman tetap memakai angka terakhir yang tampil. */
+app.get('/api/live/produk/:id', async (req, res) => {
+  const product = productById(req.params.id);
+  if (!product) return res.status(404).json({ success: false, error: 'Produk tidak ditemukan.' });
+  const markup = await getMarkup();
+  let catalog;
+  try {
+    catalog = await loadPremiumCatalog(markup, await getPriceOverrides(), { fresh: true });
+  } catch (e) {
+    return res.status(503).json({ success: false, error: 'Katalog premium sedang tidak tersedia.', liveAvailable: false });
+  }
+  const live = catalog.products.find((p) => p.id === product.id) || product;
+  await refreshLiveStock([live]);
+  res.json({
+    success: true,
+    product_id: live.id,
+    liveAvailable: catalog.liveAvailable,
+    fetchedAt: catalog.fetchedAt,
+    variants: live.variants.map((v, i) => ({
+      index: i,
+      label: v.label,
+      price: effectivePrice(v),
+      stock: v.instant ? effectiveStock(v) : null,
+      instant: Boolean(v.instant),
+      available: v.instant ? Boolean(v.match && v.match.available) : true,
+      manual: !v.instant || (catalog.liveAvailable && !v.match),
+      priceSource: v.match ? v.match.priceSource : 'catalog',
+      stockSource: v.match ? v.match.stockSource : null,
+    })),
   });
 });
 
@@ -772,6 +832,20 @@ app.get('/pesanan', requireAuth, async (req, res) => {
   });
 });
 
+
+/* Override harga varian manual dari panel admin. Bentuk:
+   { product_id: { [variantIndex]: price } }. Varian instan tidak pernah
+   punya override — harga jualnya selalu dari modal Dongtube + markup. */
+async function getPriceOverrides() {
+  const rows = await db.getAll('SELECT product_id, variant_index, price FROM web_price_overrides');
+  const map = {};
+  for (const r of rows) {
+    if (!map[r.product_id]) map[r.product_id] = {};
+    map[r.product_id][r.variant_index] = Number(r.price);
+  }
+  return map;
+}
+
 /* ================= admin ================= */
 app.get('/admin', requireAdmin, async (req, res) => {
   const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
@@ -807,8 +881,38 @@ app.get('/admin', requireAdmin, async (req, res) => {
     premOrders: premOrders.map(premOrderShape),
     markup: setting ? setting.value : '30',
     dongtubeBalance,
+    PRODUCTS,
+    priceOverrides: await getPriceOverrides(),
+    priceErr: req.query.priceerr === '1',
   });
 });
+
+app.post('/admin/price', requireAdmin, async (req, res) => {
+  try {
+    const pid = String(req.body.product_id || '').trim();
+    const idx = Math.floor(Number(req.body.variant_index));
+    const product = productById(pid);
+    const variant = product && product.variants[idx];
+    // Hanya varian manual yang boleh diubah — harga instan tetap dari
+    // modal Dongtube + markup agar manual dan instan tidak tercampur.
+    if (!product || !variant || variant.instant) throw fail(400, 'Varian tidak valid atau bukan varian manual.');
+    const price = Math.floor(Number(req.body.price));
+    if (!Number.isFinite(price) || price < 0 || price > 100000000) throw fail(400, 'Harga tidak valid.');
+    if (price === 0 || String(req.body.price).trim() === '') {
+      // Kosongkan = hapus override, kembali ke harga katalog di lib/products.js.
+      await db.query('DELETE FROM web_price_overrides WHERE product_id=? AND variant_index=?', [pid, idx]);
+    } else {
+      await db.query(`INSERT INTO web_price_overrides (product_id,variant_index,price,updated_at)
+        VALUES (?,?,?,(extract(epoch from now()))::bigint)
+        ON CONFLICT (product_id,variant_index) DO UPDATE SET price=excluded.price, updated_at=excluded.updated_at`, [pid, idx, price]);
+    }
+    res.redirect('/admin#harga-manual');
+  } catch (e) {
+    console.error(`[admin] ubah harga manual gagal: ${e && e.message}`);
+    res.redirect('/admin?priceerr=1#harga-manual');
+  }
+});
+
 app.post('/admin/markup', requireAdmin, async (req, res) => {
   // Angka saja dan dijepit 0-1000: nilai liar dari form tidak boleh masuk ke DB.
   const v = String(Math.min(1000, Math.max(0, Number(req.body.markup) || 0)));
