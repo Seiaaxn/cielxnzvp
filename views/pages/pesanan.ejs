@@ -16,16 +16,16 @@
   <% } else { %>
     <div class="grid gap-3">
       <% orders.forEach((order, index) => {
-        const statuses = { awaiting_payment:['Menunggu pembayaran','bg-amber-50 text-amber-700'], processing:['Diproses','bg-blue-50 text-blue-700'], submitting:['Diproses','bg-blue-50 text-blue-700'], submission_unknown:['Diproses','bg-blue-50 text-blue-700'], pending:['Diproses','bg-blue-50 text-blue-700'], success:['Akun terkirim','bg-emerald-50 text-emerald-600'], failed:['Gagal','bg-red-50 text-red-600'], expired:['Kadaluarsa','bg-slate-100 text-slate-600'] };
-        const [label, style] = statuses[order.status] || [order.status, 'bg-slate-100 text-slate-600'];
+        const statuses = { awaiting_payment:['Menunggu pembayaran','bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'], processing:['Diproses','bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'], submitting:['Diproses','bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'], submission_unknown:['Diproses','bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'], pending:['Diproses','bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300'], success:['Akun terkirim','bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'], failed:['Gagal','bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'], expired:['Kadaluarsa','bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white/70'] };
+        const [label, style] = statuses[order.status] || [order.status, 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-white/70'];
       %>
         <article class="bg-white rounded-[20px] p-4 shadow-soft border border-white" data-order-id="<%= order.id %>" data-status="<%= order.status %>" data-auto-poll="<%= (order.status === 'awaiting_payment' || order.status === 'processing' || order.status === 'submitting' || order.status === 'submission_unknown' || order.status === 'pending') && index < 5 ? 'true' : 'false' %>">
-          <div class="flex justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="text-[13px] font-bold text-slate-800"><%= order.product_name %></h2>
-              <p class="text-[10px] text-slate-400 mt-1"><%= order.variant_label %> · Pesanan #<%= order.id %></p>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-[13px] font-bold text-slate-800 truncate"><%= order.product_name %></h2>
+              <p class="text-[10px] text-slate-400 mt-1 truncate"><%= order.variant_label %> · Pesanan #<%= order.id %></p>
             </div>
-            <span class="h-fit px-2 py-1 rounded-full text-[9px] font-bold <%= style %> order-status"><%= label %></span>
+            <span class="h-fit shrink-0 whitespace-nowrap px-2 py-1 rounded-full text-[9px] font-bold <%= style %> order-status"><%= label %></span>
           </div>
           <div class="bg-slate-50 rounded-[14px] p-3 mt-3 space-y-2">
             <div class="flex justify-between text-[10px]"><span class="text-slate-400">Total</span><span class="font-bold text-slate-700">Rp <%= Number(order.charged).toLocaleString('id-ID') %></span></div>
@@ -38,9 +38,9 @@
               <% order.accounts.forEach((acc) => { %>
                 <div class="border-t border-slate-200/70 pt-2 space-y-1.5">
                   <% Object.keys(acc).forEach((k) => { if (k === 'cara_login' || acc[k] == null || acc[k] === '') return; %>
-                    <div class="flex justify-between gap-3 text-[10px]"><span class="text-slate-400 capitalize"><%= k.replace(/_/g, ' ') %></span><span class="font-mono font-bold text-slate-700 break-all text-right"><%= acc[k] %></span></div>
+                    <div class="flex items-center gap-2 text-[10px]"><span class="shrink-0 text-slate-400 capitalize"><%= k.replace(/_/g, ' ') %></span><span class="font-mono font-bold text-slate-700 truncate flex-1 min-w-0 text-right" title="<%= acc[k] %>"><%= acc[k] %></span></div>
                   <% }) %>
-                  <% if (acc.cara_login) { %><p class="text-[10px] leading-relaxed text-amber-700">Cara login: <%= acc.cara_login %></p><% } %>
+                  <% if (acc.cara_login) { %><p class="text-[10px] leading-relaxed text-amber-700 line-clamp-2">Cara login: <%= acc.cara_login %></p><% } %>
                   <button type="button" class="copy-acc bg-white border border-slate-200 rounded-[10px] px-3 py-1.5 text-[10px] font-bold text-slate-600" data-copy="<%= Object.keys(acc).filter((k) => k !== 'cara_login' && acc[k] != null && acc[k] !== '').map((k) => k + ': ' + acc[k]).join('\n').replace(/"/g, '&quot;') %>">Salin Akun</button>
                 </div>
               <% }) %>
