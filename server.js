@@ -788,6 +788,16 @@ app.get('/admin', requireBasicAdmin, async (req, res) => {
       COALESCE(SUM(CASE WHEN refunded=0 THEN profit ELSE 0 END),0) AS profit
     FROM web_prem_orders GROUP BY status ORDER BY n DESC`);
   const premOrders = await db.getAll('SELECT * FROM web_prem_orders ORDER BY id DESC LIMIT 50');
+  // Saldo Dongtube asli dari API Key (bukan angka demo): kunci tidak ada atau
+  // provider gagal -> null, halaman tetap tampil dengan "Tidak tersedia".
+  let dongtubeBalance = null;
+  try {
+    const b = await pay2.balance();
+    const v = Number(b && b.balance);
+    if (Number.isFinite(v)) dongtubeBalance = v;
+  } catch (e) {
+    dongtubeBalance = null;
+  }
   res.render('pages/admin', {
     title: 'Admin',
     stat,
@@ -795,6 +805,7 @@ app.get('/admin', requireBasicAdmin, async (req, res) => {
     statusStat,
     premOrders: premOrders.map(premOrderShape),
     markup: setting ? setting.value : '30',
+    dongtubeBalance,
   });
 });
 app.post('/admin/markup', requireBasicAdmin, async (req, res) => {

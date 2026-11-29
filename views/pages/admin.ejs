@@ -6,6 +6,21 @@
     <p class="text-[12px] mt-1 leading-relaxed" style="color:var(--text-3)">Ringkasan penjualan aplikasi premium dan daftar pesanan pelanggan.</p>
   </div>
 
+  <div class="rounded-[22px] p-5 mb-5 flex flex-col sm:flex-row sm:items-center gap-3" style="background:var(--surface);border:1px solid var(--border-1)">
+    <div class="w-12 h-12 rounded-[16px] bg-finance-blue text-white flex items-center justify-center shadow-soft shrink-0">
+      <i class="fa-solid fa-wallet"></i>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-[14px] font-extrabold ink">Saldo Dongtube</h2>
+      <% if (typeof dongtubeBalance === 'undefined' || dongtubeBalance === null) { %>
+        <p class="text-[12px] mt-0.5" style="color:var(--text-3)">Tidak tersedia, periksa API Key Dongtube (PAY2_API_KEY) di Vercel.</p>
+      <% } else { %>
+        <p class="text-[20px] font-extrabold ink leading-tight">Rp <%= Number(dongtubeBalance).toLocaleString('id-ID') %></p>
+        <p class="text-[11px] mt-0.5" style="color:var(--text-3)">Saldo akun Dongtube dari API Key. Dipakai otomatis untuk order premium.</p>
+      <% } %>
+    </div>
+  </div>
+
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
     <% [
       ['Pesanan', Number(stat.orders || 0).toLocaleString('id-ID'), 'fa-box-open'],

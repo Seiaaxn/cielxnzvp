@@ -73,6 +73,8 @@ pay2.premStatus = async () => ({
     accounts: [{ email: 'capcut@ciel.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
   },
 });
+// Saldo Dongtube dari API Key (docs: GET /api/v1/balance -> { balance }).
+pay2.balance = async () => ({ balance: 150000 });
 
 const db = require('../lib/db');
 const app = require('../server');
@@ -571,6 +573,9 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `admin ${r.status}`);
     assert.ok(String(r.robots || '').includes('noindex'), 'admin (200) tanpa noindex');
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
+    assert.ok(r.text.includes('Saldo Dongtube'), 'kartu saldo Dongtube tidak tampil di admin');
+    assert.ok(r.text.includes('Rp 150.000'), 'saldo Dongtube tidak sesuai API Key (stub)');
+    assert.ok(!r.text.includes('Rp 100.000'), 'saldo demo lama masih tampil di admin');
     assert.ok(!r.text.includes('—'), 'masih ada em dash di /admin');
     assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
     assert.ok(r.text.includes('capcut@ciel.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
