@@ -385,6 +385,24 @@ function makeClient(port) {
     assert.ok(v.text.includes('Sharing dijual ke 2 orang'), 'note sharing Vidio tidak tampil');
   });
 
+  await check('GET /produk/grok dan /produk/picsart -> produk kosong dihapus, dialihkan ke /toko + varian baru Padlet tampil', async () => {
+    const g = await client.req('GET', '/produk/grok');
+    assert.strictEqual(g.status, 302, `status grok ${g.status}`);
+    assert.strictEqual(g.location, '/toko', 'grok tidak dialihkan ke /toko');
+    const pc = await client.req('GET', '/produk/picsart');
+    assert.strictEqual(pc.status, 302, `status picsart ${pc.status}`);
+    assert.strictEqual(pc.location, '/toko', 'picsart tidak dialihkan ke /toko');
+    const a = await client.req('GET', '/produk/allinone');
+    assert.strictEqual(a.status, 200, `status allinone ${a.status}`);
+    assert.ok(a.text.includes('Private 3 Hari'), 'varian 3 Hari All In One tidak ada');
+    assert.ok(a.text.includes('Private 30 Hari'), 'varian 30 Hari All In One tidak ada');
+    const n = await client.req('GET', '/produk/netflix');
+    assert.ok(n.text.includes('1 Profil 1 User 2 Bulan'), 'varian Netflix 2 Bulan tidak ada');
+    const y = await client.req('GET', '/produk/youtube');
+    assert.strictEqual(y.status, 200, `status youtube ${y.status}`);
+    assert.ok(y.text.includes('Invite Family Akun Seller'), 'varian Invite Family YouTube tidak ada');
+  });
+
   await check('GET /produk/wink tanpa login -> varian pertama tanpa live match: WA tampil, ajakan masuk tersembunyi + perbaikan hidden', async () => {
     const r = await client.req('GET', '/produk/wink');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
