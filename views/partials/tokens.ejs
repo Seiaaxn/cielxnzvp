@@ -29,7 +29,7 @@
       --brand-border: rgba(79, 141, 232, .24);
       --accent: #e2600a;
       --accent-ink: #9a3412;
-      --nav-grad: linear-gradient(100deg, #5f9bf2 0%, #4f8de8 45%, #3a76cf 100%);
+      --nav-grad: linear-gradient(100deg, #0a0a0a 0%, #000000 45%, #0a0a0a 100%);
       --shadow-card: 0 1px 2px rgba(16,24,40,.04), 0 10px 26px -10px rgba(16,24,40,.10);
     }
     .dark {
@@ -48,7 +48,7 @@
       --brand-border: rgba(122, 167, 240, .28);
       --accent: #f5813a;
       --accent-ink: #ffc08a;
-      --nav-grad: linear-gradient(100deg, #12306b 0%, #0b1a3d 45%, #05070f 100%);
+      --nav-grad: linear-gradient(100deg, #0a0a0a 0%, #000000 45%, #0a0a0a 100%);
       --shadow-card: 0 0 0 1px rgba(255,255,255,.03);
     }
     .dark .fixed-navbar { box-shadow: 0 1px 0 rgba(255,255,255,.08); }
@@ -286,10 +286,18 @@
     /* Padding horizontal wrapper halaman. Dipakai lewat kelas .page-wrap
        supaya 36 halaman tidak menulis px-6 pt-8 sendiri-sendiri. */
     .page-wrap {
-      padding-left: var(--sp-6);
-      padding-right: var(--sp-6);
-      padding-top: var(--sp-8);
+      width: 100%;
+      padding-left: clamp(12px, 3.5vw, 24px);
+      padding-right: clamp(12px, 3.5vw, 24px);
+      padding-top: clamp(16px, 4vw, 32px);
       padding-bottom: var(--sp-page-bottom);
+    }
+    /* Lebar penuh di HP: jangan ada lagi wadah yang mengunci konten ke
+       480px di tengah layar (tablet / layar lebar jadi ada bar hitam
+       besar di kiri-kanan). Batas lebar hanya di desktop. */
+    main { width: 100%; }
+    @media (max-width: 767px) {
+      .page-wrap { max-width: none; }
     }
     /* Padding kartu konten, menggantikan p-5 yang tersebar di tiap file. */
     .card-pad { padding: var(--sp-5); }
@@ -513,18 +521,13 @@
 <script>
 // Pembaca JSON yang aman untuk semua fetch di halaman.
 //
-// Awalnya setiap form memakai response.json() langsung. Kalau sesi sudah
-// habis, middleware isAuth membalas 302 ke /login dan fetch otomatis
-// mengikuti redirect itu, sehingga yang diterima adalah halaman HTML.
-// Akibatnya pengguna hanya melihat "Unexpected token '<'" yang tidak
-// berguna dan tidak tahu harus masuk ulang.
+// Kalau sesi berakhir (401 — mis. order dipanggil padahal belum masuk),
+// arahkan ke halaman masuk; kalau server membalas HTML padahal yang
+// diminta JSON, itu berarti ada yang salah di server — laporkan apa adanya.
 window.apiJson = async function (response) {
-  if (response && response.redirected) {
-    let path = '';
-    try { path = new URL(response.url).pathname; } catch (e) { /* abaikan */ }
-    if (path === '/login' || path === '/logout') {
-      throw new Error('Sesi Anda sudah berakhir. Silakan masuk ulang lalu coba lagi.');
-    }
+  if (response.status === 401) {
+    window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+    throw new Error('Sesi berakhir. Silakan masuk kembali.');
   }
   const type = (response.headers && response.headers.get('content-type')) || '';
   const text = await response.text();
@@ -533,9 +536,24 @@ window.apiJson = async function (response) {
     return JSON.parse(text);
   } catch (e) {
     if (type.indexOf('text/html') !== -1 || /^\s*<(!doctype|html)/i.test(text)) {
-      throw new Error('Server membalas halaman web, bukan data. Sesi Anda mungkin sudah berakhir. Silakan masuk ulang.');
+      throw new Error('Server membalas halaman web, bukan data. Muat ulang halaman lalu coba lagi.');
     }
     throw new Error('Respons server tidak dapat dibaca. Silakan coba lagi.');
   }
+};
+// Toast kecil di bawah layar (dipakai halaman order & deposit).
+window.showToast = function (msg, type) {
+  var el = document.getElementById('appToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'appToast';
+    el.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:200;max-width:92vw;padding:12px 18px;border-radius:14px;font-size:12px;font-weight:700;color:#fff;background:#0f172a;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.background = type === 'success' ? '#15803d' : (type === 'error' ? '#b91c1c' : '#0f172a');
+  el.style.display = 'block';
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(function () { el.style.display = 'none'; }, 3500);
 };
 </script>

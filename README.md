@@ -1,57 +1,27 @@
-# Dongtube OTP
+# Vayrei Store
 
-Website sewa nomor virtual untuk verifikasi SMS. Pembeli memilih layanan dan negara, kode OTP masuk ke dashboard dalam hitungan detik, dan saldo refund otomatis kalau kode tidak pernah sampai.
+Toko aplikasi premium dengan akun pembeli: daftar/masuk dulu, lalu pilih produk, isi nomor WhatsApp, bayar QRIS atau pakai saldo, dan akun terkirim otomatis begitu lunas. Tidak ada OTP — pesanan terikat akun yang masuk, dan riwayat pesanan tersimpan di akun.
 
-Instance yang berjalan sekarang: [https://dongtube-web1.vercel.app](https://dongtube-web1.vercel.app)
-
-Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server, tanpa build step. Semua data, termasuk user, pesanan, deposit, dan sesi, dibaca dan ditulis lewat API DongtubeDB dari [Dongtube Payment](https://payment.dongtube.cyou), tanpa file database lokal dan tanpa penyimpanan cadangan. Katalog layanan dan invoice QRIS diambil dari API Dongtube Payment yang sama. Basis kode yang dipakai di VPS dan Vercel sama persis, tanpa layanan tambahan di VPS.
-
-## Tampilan
-
-Semua cuplikan diambil dari instance yang berjalan. Layar HP kecuali panel admin.
-
-### Beranda
-
-![Beranda](docs/preview/landing.png)
-
-### Masuk dan daftar
-
-![Halaman masuk](docs/preview/login.png)
-
-![Halaman daftar](docs/preview/register.png)
-
-### Dashboard beli OTP
-
-![Dashboard beli OTP](docs/preview/otp.png)
-
-### Riwayat, isi saldo, profil
-
-![Riwayat pesanan](docs/preview/orders.png)
-
-![Isi saldo](docs/preview/deposit.png)
-
-![Profil akun](docs/preview/profile.png)
-
-### Panel admin
-
-![Panel admin](docs/preview/admin.png)
+Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server, tanpa build step. Semua data — akun, pesanan, dan pengaturan — disimpan di database Postgres di [Supabase](https://supabase.com) lewat driver `pg` (lihat `lib/db.js`), tanpa file database lokal. Invoice QRIS dan katalog aplikasi premium (`/api/prem/*`) diambil dari API [Dongtube](https://dongtube.us.ci). Basis kode yang dipakai di VPS dan Vercel sama persis, tanpa layanan tambahan di VPS.
 
 ## Fitur
 
-- Katalog ratusan layanan dengan pencarian layanan, negara, dan produk.
-- Pesanan aktif sendiri; status nomor dan kode OTP diperbarui tanpa muat ulang halaman.
-- Refund otomatis untuk nomor yang tidak menerima SMS sampai masa sewa habis.
-- Riwayat pesanan dengan filter status.
-- Isi saldo QRIS lewat Dongtube Payment: nominal cepat dan riwayat transaksi.
-- Profil: ubah email dan ganti password.
-- Panel admin: markup global, saldo user, edit dan hapus akun, ringkasan keuntungan, pesanan terbaru.
-- Responsif dengan navigasi bawah untuk layar HP.
+- Toko aplikasi premium: 51 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, dan filter instan. Tampilan kartu produk ala referensi: panggung kaca, lencana Instan, harga "mulai", tombol Order.
+- Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
+- Dua cara bayar: QRIS langsung per order, atau potong saldo. Saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas. Order pakai saldo langsung dikirim ke provider; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
+- Checkout: pilih paket, isi nomor WhatsApp, pilih cara bayar, tekan Order — invoice QRIS Dongtube dibuat (atau saldo terpotong), akun tampil otomatis di halaman pembayaran begitu lunas.
+- Harga jual live dari modal Dongtube + markup (default 30%, diatur dari panel admin), dibulatkan ke atas ke Rp500.
+- Produk non-instan dipesan manual lewat WhatsApp admin.
+- Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
+- Panel admin (HTTP Basic Auth): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim.
+- Responsif dengan navigasi bawah 3 tab untuk layar HP: Toko, Pesanan, Cara order. Konten memakai lebar penuh di HP/tablet (padding 12px, tanpa kunci 480px di tengah layar) dan baru dibatasi max 1152px di desktop; navbar hitam seperti referensi.
 
 ## Kebutuhan
 
 - Node.js 18 atau lebih baru, dijalankan dan diuji di Node 24.
-- Layanan [Dongtube Payment](https://payment.dongtube.cyou) yang berjalan, untuk katalog layanan, pembayaran QRIS, dan database DongtubeDB.
-- API key Dongtube Payment yang berlaku, dipakai untuk katalog dan untuk akses database.
+- Layanan [Dongtube](https://dongtube.us.ci) yang berjalan, untuk pembayaran QRIS dan produk premium.
+- API key Dongtube yang berlaku (`PAY2_API_KEY`), dipakai untuk invoice dan order premium.
+- Proyek [Supabase](https://supabase.com) gratis untuk database Postgres (lihat "Database (Supabase)" di bawah).
 - nginx di depan proses untuk produksi.
 - Akun Vercel kalau dijalankan sebagai fungsi serverless.
 
@@ -71,11 +41,7 @@ Semua cuplikan diambil dari instance yang berjalan. Layar HP kecuali panel admin
    cp .env.example .env
    ```
 
-3. Isi `.env`. Isi minimal `SESSION_SECRET` dengan nilai acak dan `PAY2_API_KEY`. Satu API key itu dipakai untuk katalog, invoice, dan database, sedangkan base URL Dongtube Payment sudah dikodekan di `lib/pay2.js`. Untuk membuat SESSION_SECRET:
-
-   ```bash
-   openssl rand -hex 32
-   ```
+3. Isi `.env`. Isi minimal `PAY2_API_KEY`, `DATABASE_URL` (lihat "Database (Supabase)" di bawah), `SESSION_SECRET`, dan `ADMIN_PASSWORD` untuk membuka panel admin. Base URL Dongtube sudah dikodekan di `lib/pay2.js`.
 
 4. Jalankan:
 
@@ -83,27 +49,38 @@ Semua cuplikan diambil dari instance yang berjalan. Layar HP kecuali panel admin
    npm start
    ```
 
-   Lalu buka [http://localhost:3002](http://localhost:3002). Tabel `web_*` dibuat sendiri lewat API saat boot pertama, jadi tidak ada langkah menyiapkan file database.
+   Lalu buka [http://localhost:3002](http://localhost:3002). Tabel dibuat sendiri di Supabase saat boot pertama, jadi tidak ada langkah SQL manual.
 
-5. Masuk sebagai admin memakai `ADMIN_USERNAME` dan `ADMIN_PASSWORD` dari `.env`. Boot pertama membuat akun admin otomatis. Kalau `ADMIN_PASSWORD` kosong, password sementara saat boot pertama adalah `admin123`.
+5. Tes otomatis (tanpa Supabase live dan tanpa API Dongtube live — memakai pg-mem dan stub):
+
+   ```bash
+   npm test
+   ```
 
 ## Variabel environment
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | PORT | tidak | Port HTTP internal, default 3002. Tidak dipakai di Vercel. |
-| SESSION_SECRET | ya | Kunci cookie sesi, buat dengan `openssl rand -hex 32`. |
-| SITE_NAME | tidak | Nama situs di judul dan footer, default Dongtube OTP. |
-| PAY2_API_KEY | ya | Satu API key yang dipakai untuk katalog, invoice, dan database DongtubeDB. |
-| PAY2_API_KEY | ya | API key Dongtube Payment untuk katalog layanan, invoice QRIS, dan seluruh akses database lewat API DongtubeDB. |
-| DEFAULT_MARKUP_PERCENT | tidak | Markup global awal dalam persen, default 30. |
-| MIN_DEPOSIT | tidak | Nominal minimum invoice isi saldo, default 10000. |
-| DEFAULT_COUNTRY | tidak | Kode negara default di katalog, default 7. |
-| ADMIN_USERNAME | tidak | Nama akun admin, default admin. |
-| ADMIN_EMAIL | tidak | Email admin. Kalau kosong, menjadi `ADMIN_USERNAME@dongtube.local`. |
-| ADMIN_PASSWORD | ya | Password admin. Kosong berarti `admin123` saat boot pertama. Mengubah nilai ini di `.env` menekan ulang password ke database saat restart. |
+| SITE_NAME | tidak | Nama situs di judul dan footer, default Vayrei Store. |
+| STORE_WA | tidak | Nomor WhatsApp admin/CS, default 6285863756942. |
+| DATABASE_URL | ya | Connection string Postgres Supabase (lihat "Database (Supabase)"). Tanpa ini server masuk mode perawatan 503. |
+| PAY2_API_KEY | ya | API key Dongtube (`https://dongtube.us.ci`) untuk invoice QRIS dan produk premium. Tidak menyentuh database. |
+| SESSION_SECRET | ya | Kunci rahasia sesi login (express-session). Isi nilai acak yang panjang — kalau bocor, sesi siapa pun bisa dipalsukan. |
+| MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 10000. |
+| DEFAULT_MARKUP_PERCENT | tidak | Markup awal dalam persen, default 30. |
+| ADMIN_USERNAME | tidak | Nama admin Basic Auth, default admin. |
+| ADMIN_PASSWORD | ya | Password admin Basic Auth. Kosong berarti panel admin tidak bisa dibuka. |
 
-Tidak ada variabel untuk file database maupun driver database. Seluruh akses database berjalan lewat satu endpoint API dengan dua variabel Dongtube Payment di atas.
+Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan lewat `DATABASE_URL` ke Supabase di atas.
+
+## Alur beli aplikasi premium
+
+1. Pembeli memilih aplikasi dan varian di Toko. Varian bertanda Instan dicocokkan ke katalog live Dongtube (`lib/premium.js`, berdasarkan nama produk dan durasi varian); harga yang ditagih adalah harga jual live saat itu.
+2. Pembeli mengisi nomor WhatsApp lalu menekan Order. Server membuat invoice QRIS lewat `GET /api/v1/invoice?amount=` dan menyimpan pesanan sebagai `awaiting_payment` — belum ada order ke provider di langkah ini.
+3. Pembeli scan QRIS dan membayar. Halaman pembayaran memeriksa status invoice (`GET /api/v1/invoice/status?invoice_id=`); begitu lunas, server mengirim order ke `POST /api/prem/order` (klaim atomik supaya satu pembayaran tidak mengirim order ganda).
+4. Begitu penyedia mengonfirmasi sukses, akun tampil di halaman pembayaran dan di menu Pesanan. Bila penyedia mengembalikan status gagal, pesanan ditandai gagal dan pembeli diarahkan hubungi admin lewat WhatsApp.
+5. Varian tanpa pasangan di katalog live hanya bisa dipesan manual lewat WhatsApp.
 
 ## Deploy ke VPS
 
@@ -111,7 +88,7 @@ Tidak ada variabel untuk file database maupun driver database. Seluruh akses dat
 
 ```bash
 npm ci
-pm2 start server.js --name dongtube-web
+pm2 start server.js --name vayrei-store
 pm2 save
 pm2 startup
 ```
@@ -120,17 +97,17 @@ Ikuti perintah yang dicetak `pm2 startup` supaya service ikut hidup lagi setelah
 
 ### systemd
 
-Berkas `/etc/systemd/system/dongtube-web.service`:
+Berkas `/etc/systemd/system/vayrei-store.service`:
 
 ```ini
 [Unit]
-Description=Dongtube OTP website
+Description=Vayrei Store website
 After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/dongtube-web
-EnvironmentFile=/opt/dongtube-web/.env
+WorkingDirectory=/opt/vayrei-store
+EnvironmentFile=/opt/vayrei-store/.env
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 User=www-data
@@ -143,7 +120,7 @@ User di `User=` cukup punya akses baca tulis ke folder proyek. Tidak ada file da
 
 ```bash
 systemctl daemon-reload
-systemctl enable --now dongtube-web
+systemctl enable --now vayrei-store
 ```
 
 ### nginx
@@ -151,7 +128,7 @@ systemctl enable --now dongtube-web
 ```nginx
 server {
     listen 80;
-    server_name otp.example.com;
+    server_name toko.example.com;
 
     location / {
         proxy_pass http://127.0.0.1:3002;
@@ -167,59 +144,65 @@ server {
 Aplikasi sudah menyetel trust proxy, jadi cookie Secure terpasang sendiri begitu ada HTTPS di depan. Sertifikatnya diterbitkan dengan:
 
 ```bash
-certbot --nginx -d otp.example.com
+certbot --nginx -d toko.example.com
 ```
+
+## Database (Supabase)
+
+1. Buat proyek gratis di [Supabase](https://supabase.com) (tier gratis, tanpa kartu kredit).
+2. Di dashboard proyek, buka **Settings -> Database -> Connection string**, pilih **Session pooler** (port 5432), salin URL-nya.
+3. Isi `DATABASE_URL` di `.env` (lokal) dan di Environment Variables Vercel (Production) dengan URL itu.
+4. Restart server / redeploy. Tabel `web_prem_orders` dan `web_settings` dibuat otomatis saat boot pertama — tidak ada SQL manual. (Tabel lama era OTP/saldo, kalau masih ada di database, sudah tidak dipakai.)
+
+Pakai URL **Session pooler**, bukan Direct connection: pooler menjaga jumlah koneksi tetap kecil, dan kode ini juga membatasi pool ke 2 koneksi, supaya fungsi serverless Vercel tidak menghabiskan batas koneksi Postgres.
 
 ## Deploy ke Vercel
 
-Di Vercel tidak ada layanan tambahan: yang dibundel hanya kode, view, dan berkas statis lewat `includeFiles` di `vercel.json`, sedangkan database diakses lewat API DongtubeDB dari origin Dongtube Payment, sama seperti VPS. Karena itu tidak ada driver database, file lokal, atau layanan antre yang perlu dipasang di VPS.
+Di Vercel tidak ada layanan tambahan: yang dibundel hanya kode, view, dan berkas statis lewat `includeFiles` di `vercel.json`, sedangkan database tinggal di Supabase, sama seperti VPS. Karena itu tidak ada driver database lokal, file lokal, atau layanan antre yang perlu dipasang di VPS.
 
 Push repo ini ke GitHub, lalu import di dashboard Vercel dengan framework Other. Environment variables yang diisi:
 
-- `SESSION_SECRET`, `PAY2_API_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`: sama seperti VPS.
-- `SITE_NAME`, `DEFAULT_MARKUP_PERCENT`, `MIN_DEPOSIT`, `DEFAULT_COUNTRY`: opsional, sama seperti VPS.
+- `DATABASE_URL`, `PAY2_API_KEY`, `SESSION_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`: sama seperti VPS.
+- `SITE_NAME`, `STORE_WA`, `DEFAULT_MARKUP_PERCENT`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
 
-`PORT` tidak dipakai di Vercel. Sesi berjalan lewat API sejak boot pertama, jadi tidak ada pengaturan tambahan dan tiap instance memakai tabel `web_sessions` yang sama.
+`PORT` tidak dipakai di Vercel.
 
-`server.js` diekspor berbentuk function agar sah sebagai entry backend loader Vercel, lalu melayani semua path tanpa konfigurasi routing tambahan. Internal rewrite sengaja tidak dipakai karena mengubah respons redirect 302 menjadi 307, dan 307 membuat browser mengulang POST yang sama sehingga formulir gagal login bisa berputar tanpa henti. Views dan gambar ikut masuk bundel fungsi lewat `includeFiles`.
+`server.js` diekspor berbentuk function agar sah sebagai entry backend loader Vercel, lalu melayani semua path tanpa konfigurasi routing tambahan. Internal rewrite sengaja tidak dipakai karena mengubah respons redirect 302 menjadi 307, dan 307 membuat browser mengulang POST yang sama sehingga formulir bisa berputar tanpa henti. Views dan gambar ikut masuk bundel fungsi lewat `includeFiles`.
 
 Terakhir, deploy lewat tombol di dashboard atau `vercel --prod`. Dua hal yang beda dari VPS: rate limit memakai memori per instance sehingga batasnya berlaku per proses, bukan global, dan boot gagal non-koneksi dibalas 503 oleh fungsi alih-alih menghentikan proses.
 
-## Database
+## Database — cara kerja
 
-- Seluruh akses database lewat satu endpoint API DongtubeDB, `https://payment.dongtube.cyou/db/api/query`, dengan host yang dikodekan di `lib/pay2.js` dan memakai `PAY2_API_KEY`. Tidak ada driver lokal, tidak ada file database, dan tidak ada cadangan lain. Kalau API-nya tidak terjangkau, memang tidak ada tempat lain untuk datang.
-- Tabel `web_users`, `web_orders`, `web_deposits`, `web_sessions`, dan `web_settings` dibuat otomatis lewat API saat boot pertama.
-- Sesi disimpan di tabel `web_sessions` lewat API, jadi setiap sesi tercatat di database, bukan di memori proses.
-- Penanda bahwa database pernah terisi juga disimpan di tabel `web_settings`. Mengganti instance database cukup dengan mengganti environment lalu restart, tanpa menghapus berkas penanda.
-- Kalau koneksi ke API gagal, entah jaringan mati, timeout, respons bukan JSON, atau server membalas status selain 200 sukses dan 400, semua permintaan ditolak dengan halaman perawatan 503, termasuk berkas statis. Proses tetap berjalan dan mengulang percobaan saat permintaan masuk, paling cepat tiap 3 detik, sampai ada percobaan koneksi yang berhasil. Setelah itu permintaan berikutnya jalan normal kembali.
-- Query yang salah dibalas 400 dan dilempar apa adanya sebagai kesalahan pemakaian, tanpa menandai koneksi sebagai putus.
-- Setiap panggilan API berbatas waktu, 5 detik untuk database dan 8 detik untuk katalog serta pesanan, dengan satu kali ulang tanpa jeda khusus gangguan jaringan. Menggantung tidak pernah dibiarkan berjalan: berujung halaman perawatan yang jujur, bukan fungsi Vercel yang dibunuh sebelum sempat membalas.
+- Seluruh akses database lewat driver `pg` ke Postgres Supabase (`lib/db.js`, connection string di `DATABASE_URL`). Tidak ada file database lokal.
+- Tabel `web_users` (akun, termasuk `balance`), `web_sessions` (sesi login), `web_deposits` (invoice isi saldo), `web_prem_orders` (pesanan, terikat akun lewat `user_id` plus nomor WhatsApp pembeli) dan `web_settings` (markup, penanda instance) dibuat otomatis saat boot pertama. Migrasi dari skema lama juga jalan otomatis dan idempoten.
+- Kalau koneksi ke database gagal (jaringan mati, timeout, password salah, database tidak ada), semua permintaan ditolak dengan halaman perawatan 503, termasuk berkas statis. Proses tetap berjalan dan mengulang percobaan saat permintaan masuk, paling cepat tiap 3 detik, sampai ada percobaan koneksi yang berhasil. Setelah itu permintaan berikutnya jalan normal kembali.
+- Query yang salah (SQL salah, unique violation) dilempar apa adanya sebagai kesalahan pemakaian, tanpa menandai koneksi sebagai putus.
+- Setiap panggilan database berbatas waktu (5 detik koneksi, 8 detik statement). Menggantung tidak pernah dibiarkan berjalan: berujung halaman perawatan yang jujur, bukan fungsi Vercel yang dibunuh sebelum sempat membalas.
 - Boot gagal karena SQL salah atau konfigurasi bukan karena koneksi dianggap fatal: di VPS proses langsung berhenti dan disalakan lagi oleh systemd, di Vercel fungsi membalas 503.
 
 ## Keamanan produksi
 
-- Ganti `SESSION_SECRET` dan `ADMIN_PASSWORD` sebelum situs dibuka ke publik.
-- Form login dan pendaftaran dibatasi rate limit per IP,20 dan 10 percobaan tiap 5 menit.
-- Password disimpan sebagai hash scrypt dengan salt acak.
-- Cookie sesi memakai httpOnly dan sameSite lax, dengan Secure otomatis di belakang HTTPS.
+- Isi `ADMIN_PASSWORD` yang kuat sebelum situs dibuka ke publik; tanpa itu panel admin tidak bisa dibuka.
+- Pembuatan order dibatasi rate limit per IP, 10 percobaan tiap 5 menit.
+- API key Dongtube tidak pernah disimpan di frontend atau file publik — hanya di environment server.
 
 ## Struktur berkas
 
 ```text
-dongtube-web/
-├── server.js            rute, sesi, order, deposit, admin, gerbang perawatan, entry VPS dan Vercel
+vayrei-store/
+├── server.js            rute, akun (login wajib), checkout, QRIS, admin Basic Auth, gerbang perawatan, entry VPS dan Vercel
 ├── lib/
-│   ├── db.js            klien API DongtubeDB, seluruh akses database lewat HTTP
-│   ├── pay2.js          klien API Dongtube Payment dengan cache
-│   ├── session-store.js sesi di tabel web_sessions lewat API
-│   ├── otp-icons.js     ikon layanan
-│   └── otp-icons-map.js pemetaan ikon layanan
+│   ├── db.js            klien Postgres (Supabase), seluruh akses database lewat driver pg
+│   ├── pay2.js          klien API Dongtube: invoice QRIS + endpoint premium /api/prem/*
+│   ├── premium.js       harga jual (modal + markup), pencocokan varian instan ke katalog live
+│   └── products.js      katalog 51 aplikasi premium
 ├── views/
-│   ├── layouts/         kerangka halaman
-│   ├── partials/        bagian yang dipakai lintas halaman
-│   └── pages/           landing, login, register, otp, orders, deposit, profile, admin
-├── public/img/          logo dan ikon layanan
-├── docs/preview/        cuplikan halaman untuk README
+│   ├── partials/        header, footer, bottom_nav (3 tab), tokens (tema), motion (animasi)
+│   └── pages/           toko, produk, order (QRIS), pesanan, cara-order, terms, admin, login, register, profile, deposit
+├── public/img/          logo toko
+├── public/assets/icon/  ikon aplikasi premium
+├── scripts/
+│   └── verify-supabase.js  tes end-to-end (pg-mem + stub Dongtube), jalankan: npm test
 ├── .env.example         template environment
 ├── vercel.json          routing dan konfigurasi fungsi Vercel
 └── package.json

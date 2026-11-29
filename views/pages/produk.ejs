@@ -27,8 +27,8 @@
   .prod-icon img { width: 74%; height: 74%; object-fit: contain; }
 </style>
 
-<div class="page-wrap max-w-[480px] md:max-w-3xl mx-auto">
-  <a href="/toko" class="inline-flex items-center gap-2 text-[13px] font-bold ink mb-4"><i class="fas fa-chevron-left text-[11px]"></i> Produk</a>
+<div class="page-wrap w-full max-w-3xl mx-auto">
+  <a href="/" class="inline-flex items-center gap-2 text-[13px] font-bold ink mb-4"><i class="fas fa-chevron-left text-[11px]"></i> Produk</a>
 
   <div class="flex items-center gap-4">
     <div class="prod-icon">
@@ -70,28 +70,53 @@
     </ul>
   </details>
 
+  <% if (user) { %>
+  <div class="step"><span class="step-n">2</span><h2 class="ink">Nomor WhatsApp</h2></div>
+  <div class="relative">
+    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-600 text-base"><i class="fa-brands fa-whatsapp"></i></span>
+    <input id="waInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0812xxxxxxxx" aria-label="Nomor WhatsApp"
+           class="w-full rounded-[16px] pl-11 pr-4 min-h-[46px] text-[14px] font-semibold outline-none focus:ring-1" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
+  </div>
+  <p class="text-[11px] mt-2 leading-relaxed" style="color:var(--text-3)">Akun pesananmu dikirim ke halaman ini dan bisa dilihat lagi di menu Pesanan.</p>
+
+  <div id="payMethodBox">
+    <div class="step"><span class="step-n">3</span><h2 class="ink">Cara bayar</h2></div>
+    <div class="grid grid-cols-2 gap-3" id="payMethodList">
+      <button type="button" class="variant-btn pay-method is-selected" data-method="qris">
+        <span class="v-radio"></span>
+        <span class="block pr-7 text-[13px] font-bold ink leading-snug">QRIS</span>
+        <span class="v-sub block text-[11px] font-semibold mt-0.5" style="color:var(--text-3)">Bayar per order</span>
+      </button>
+      <button type="button" class="variant-btn pay-method" data-method="saldo">
+        <span class="v-radio"></span>
+        <span class="block pr-7 text-[13px] font-bold ink leading-snug">Saldo</span>
+        <span class="v-sub block text-[11px] font-semibold mt-0.5" style="color:var(--text-3)">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></span>
+      </button>
+    </div>
+  </div>
+  <% } else { %>
+  <div class="step"><span class="step-n">2</span><h2 class="ink">Masuk dulu</h2></div>
+  <div class="rounded-[16px] px-4 py-4 text-[13px] font-semibold leading-relaxed" style="background:var(--surface);color:var(--text-2);border:1px solid var(--border-1)">
+    Order aplikasi premium wajib masuk dulu. Belum punya akun? Daftar gratis, cuma butuh username, email, dan password.
+  </div>
+  <% } %>
+
   <div class="total-bar">
     <div>
       <p class="text-[11px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
       <p id="totalPrice" class="text-[19px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
     </div>
-    <% if (!user) { %>
-      <a href="/login?next=/produk/<%= product.id %>" class="btn-pill">Masuk</a>
+    <% if (user) { %>
+    <button id="buyBtn" type="button" class="btn-pill">Order</button>
+    <a id="waBtn" href="#" target="_blank" rel="noopener" class="hidden btn-pill"><i class="fa-brands fa-whatsapp"></i> Order WA</a>
     <% } else { %>
-      <button id="buyBtn" type="button" class="btn-pill">Order</button>
-      <a id="waBtn" href="#" target="_blank" rel="noopener" class="hidden btn-pill"><i class="fa-brands fa-whatsapp"></i> Order WA</a>
+    <a href="/login?next=/produk/<%= product.id %>" class="btn-pill">Masuk untuk Order</a>
     <% } %>
   </div>
 
   <div id="orderError" class="hidden bg-rose-50 border border-rose-100 text-finance-red px-4 py-3 rounded-[16px] mt-4 text-xs font-semibold"></div>
 
-  <% if (!user) { %>
-    <p class="text-[12px] text-center mt-4" style="color:var(--text-3)">Masuk dulu untuk membeli. Belum punya akun? <a href="/register" class="font-bold text-finance-blue underline">Daftar gratis</a></p>
-  <% } else { %>
-    <p class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Saldo kamu: <b class="ink">Rp <%= (balance || 0).toLocaleString('id-ID') %></b> · <a href="/deposit" class="font-bold text-finance-blue underline">Isi saldo</a><br>Saldo terpotong saat order dibuat. Bila provider gagal, saldo dikembalikan penuh.</p>
-  <% } %>
-
-  <div id="orderResult" class="hidden mt-5"></div>
+  <p class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Tanpa isi saldo. Pembayaran via QRIS — akun terkirim otomatis setelah pembayaran terkonfirmasi. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
 </div>
 
 <script>
@@ -101,11 +126,13 @@
   var productName = <%- JSON.stringify(product.name) %>;
   var waNumber = <%- JSON.stringify(settings.wa) %>;
   var selected = 0;
+  var payMethod = 'qris';
+  var userBalance = <%- JSON.stringify(user ? Number(user.balance) || 0 : 0) %>;
   var totalEl = document.getElementById('totalPrice');
   var buyBtn = document.getElementById('buyBtn');
   var waBtn = document.getElementById('waBtn');
+  var waInput = document.getElementById('waInput');
   var errBox = document.getElementById('orderError');
-  var resultBox = document.getElementById('orderResult');
   var btns = Array.prototype.slice.call(document.querySelectorAll('.variant-btn'));
 
   function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
@@ -131,79 +158,56 @@
         buyBtn.classList.remove('hidden');
       }
     }
+    var pmBox = document.getElementById('payMethodBox');
+    if (pmBox) pmBox.style.display = v.manual ? 'none' : '';
   }
   btns.forEach(function (b, i) { b.addEventListener('click', function () { select(i); }); });
+  document.querySelectorAll('.pay-method').forEach(function (b) {
+    b.addEventListener('click', function () {
+      payMethod = b.dataset.method;
+      document.querySelectorAll('.pay-method').forEach(function (x) { x.classList.toggle('is-selected', x === b); });
+    });
+  });
   select(0);
 
-  if (!buyBtn) return;
-  var polling = null;
   function showError(msg) {
     errBox.textContent = msg;
     errBox.classList.remove('hidden');
   }
-  function accountHtml(acc) {
-    var rows = [];
-    Object.keys(acc).forEach(function (k) {
-      if (k === 'cara_login' || acc[k] == null || acc[k] === '') return;
-      rows.push('<div class="flex justify-between gap-3 text-[11px]"><span class="text-slate-400 capitalize">' + k.replace(/_/g, ' ') + '</span><span class="font-mono font-bold text-slate-700 break-all text-right">' + String(acc[k]).replace(/</g, '&lt;') + '</span></div>');
-    });
-    var login = acc.cara_login ? '<p class="text-[11px] leading-relaxed mt-2 text-amber-700">Cara login: ' + String(acc.cara_login).replace(/</g, '&lt;') + '</p>' : '';
-    var copyText = rows.map(function (r) { return r.replace(/<[^>]+>/g, '').trim(); }).join('\n');
-    if (acc.raw) copyText = String(acc.raw);
-    return '<div class="bg-slate-50 rounded-[14px] p-3 space-y-1.5">' + rows.join('') + login
-      + '<button type="button" class="copy-acc mt-2 bg-white border border-slate-200 rounded-[10px] px-3 py-1.5 text-[10px] font-bold text-slate-600" data-copy="' + copyText.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '">Salin Akun</button></div>';
+  /* Nomor WhatsApp = identitas pesanan: dinormalisasi seperti di server
+     (0812... -> 62812...) dan minimal 10 digit. */
+  function validWa(raw) {
+    var d = String(raw || '').replace(/[^0-9]/g, '');
+    if (d.charAt(0) === '0') d = '62' + d.slice(1);
+    else if (d.charAt(0) === '8') d = '62' + d;
+    return /^62[0-9]{8,13}$/.test(d) ? d : '';
   }
-  function renderOrder(o) {
-    var statusLabel = { submitting: 'Mengirim ke penyedia', pending: 'Menunggu penyedia', success: 'Akun terkirim', failed: 'Gagal' };
-    var badge = o.status === 'success' ? 'bg-emerald-50 text-emerald-600' : o.status === 'failed' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-700';
-    var html = '<div class="bg-white border border-slate-100 rounded-[18px] p-4 shadow-soft">'
-      + '<div class="flex items-center justify-between gap-3"><h3 class="text-[13px] font-bold ink">Pesanan #' + o.id + '</h3>'
-      + '<span class="px-2 py-1 rounded-full text-[10px] font-bold ' + badge + '">' + (statusLabel[o.status] || o.status) + '</span></div>'
-      + '<p class="text-[11px] mt-1" style="color:var(--text-3)">' + o.product_name + ' — ' + o.variant_label + '</p>'
-      + '<p class="text-[12px] font-bold text-slate-800 mt-1">Total: ' + rp(o.charged) + '</p>';
-    if (o.status === 'success' && o.accounts && o.accounts.length) {
-      html += '<div class="mt-3 space-y-2">' + o.accounts.map(accountHtml).join('') + '</div>'
-        + '<a href="/pesanan" class="inline-block mt-3 text-[11px] font-bold text-finance-blue hover:underline">Lihat semua pesanan saya</a>';
-    }
-    if (o.status === 'failed') html += '<p class="text-[11px] text-red-600 mt-2">Pesanan gagal, saldo sudah dikembalikan penuh.</p>';
-    if (o.status === 'submitting' || o.status === 'pending') html += '<p class="text-[11px] mt-2" style="color:var(--text-3)">Menunggu penyedia mengirim akun... halaman ini memeriksa otomatis.</p>';
-    html += '</div>';
-    resultBox.innerHTML = html;
-    resultBox.classList.remove('hidden');
-    resultBox.querySelectorAll('.copy-acc').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var t = btn.dataset.copy;
-        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { btn.textContent = 'Disalin'; });
-      });
-    });
-  }
-  async function pollStatus(id) {
-    if (polling) clearInterval(polling);
-    var tries = 0;
-    polling = setInterval(async function () {
-      tries += 1;
-      if (tries > 40) { clearInterval(polling); return; }
-      try {
-        var r = await fetch('/toko/order/' + encodeURIComponent(id) + '/status');
-        var p = await apiJson(r);
-        if (r.ok && p && p.success) {
-          renderOrder(p.order);
-          if (p.order.status === 'success' || p.order.status === 'failed') clearInterval(polling);
-        }
-      } catch (e) { /* coba lagi di tick berikutnya */ }
-    }, 3000);
-  }
-  buyBtn.addEventListener('click', async function () {
+  if (buyBtn) buyBtn.addEventListener('click', async function () {
     errBox.classList.add('hidden');
+    var wa = validWa(waInput.value);
+    if (!wa) {
+      showError('Isi nomor WhatsApp aktif dulu, contoh 0812xxxxxxxx.');
+      waInput.focus();
+      return;
+    }
+    if (payMethod === 'saldo' && userBalance < variants[selected].price) {
+      errBox.innerHTML = 'Saldo tidak cukup (Rp ' + Number(userBalance).toLocaleString('id-ID') + '). <a href="/deposit" class="underline font-bold">Isi saldo dulu</a>.';
+      errBox.classList.remove('hidden');
+      return;
+    }
     buyBtn.disabled = true;
     buyBtn.textContent = 'Memproses...';
     try {
-      var r = await fetch('/toko/order', {
+      var r = await fetch('/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ product_id: productId, variant_index: selected }),
+        body: JSON.stringify({ product_id: productId, variant_index: selected, wa: wa, payment_method: payMethod }),
       });
       var p = await apiJson(r);
+      if (r.status === 401) {
+        window.location.href = '/login?next=' + encodeURIComponent('/produk/' + productId);
+        return;
+      }
       if (!r.ok || !p || !p.success) {
         if (r.status === 404 && p && p.wa_url) {
           window.open(p.wa_url, '_blank');
@@ -213,11 +217,11 @@
         }
         return;
       }
-      renderOrder(p.order);
-      if (p.order.status === 'submitting' || p.order.status === 'pending') pollStatus(p.order.id);
-      if (p.order.status === 'success') showToast('Akun berhasil terkirim.', 'success');
+      // QRIS dibuat: pindah ke halaman pembayaran, akun tampil di sana
+      // begitu pembayaran terkonfirmasi.
+      window.location.href = '/order/' + encodeURIComponent(p.order.id);
     } catch (e) {
-      showError('Pesanan tidak dapat dibuat. Coba lagi.');
+      showError(e && e.message ? e.message : 'Pesanan tidak dapat dibuat. Coba lagi.');
     } finally {
       buyBtn.disabled = false;
       buyBtn.textContent = 'Order';

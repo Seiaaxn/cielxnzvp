@@ -1,19 +1,20 @@
 <%- include('../partials/header', { title: 'Syarat & Ketentuan' })%>
 
-<div class="min-h-[78vh] px-6 py-10">
+<div class="min-h-[78vh] w-full px-3 sm:px-6 py-6 sm:py-10">
   <div class="max-w-3xl mx-auto bg-white rounded-[2rem] shadow-soft-lg p-7 md:p-10 reveal">
     <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1.5">Syarat &amp; Ketentuan</h1>
-    <p class="text-[12px] text-slate-400 mb-7">Terakhir diperbarui: November 2026. Dengan mendaftar dan memakai layanan ini, kamu dianggap menyetujui ketentuan berikut.</p>
+    <p class="text-[12px] text-slate-400 mb-7">Terakhir diperbarui: November 2026. Dengan memakai layanan ini, kamu dianggap menyetujui ketentuan berikut. Order hanya bisa dibuat setelah masuk ke akun.</p>
 
     <% [
-      ['1. Pembayaran', 'Saldo diisi lewat QRIS dengan nominal persis yang tertera di invoice. Saldo masuk otomatis begitu pembayaran terkonfirmasi, dan hanya dapat dipakai untuk transaksi di layanan ini; saldo tidak dapat ditarik kembali menjadi uang. Kamu bertanggung jawab menjaga keamanan akunmu sendiri.'],
-      ['2. Pengiriman', 'Produk aplikasi premium tampil di halaman Pesanan. Produk bertanda Instan dikirim otomatis: setelah saldo terpotong dan penyedia mengonfirmasi, akun langsung tampil tanpa menunggu admin online. Produk tanpa tanda Instan diproses manual — hubungi admin lewat WhatsApp untuk penyelesaiannya.'],
-      ['3. Garansi & refund', 'Garansi mengikuti ketentuan tiap paket. Akun bergaransi diganti atau diperbaiki selama masa garansi bila ada kendala login; varian bertanda "No Garansi" tidak bisa diklaim, sesuai keterangan di detail produk. Kalau produk tidak bisa dikirim, uang dikembalikan penuh ke saldo. Pesanan premium yang gagal di sisi penyedia otomatis di-refund penuh oleh sistem.'],
-      ['4. Sewa nomor OTP', 'Layanan ini menyediakan sewa nomor virtual untuk menerima kode verifikasi (OTP) dari berbagai platform. Nomor disewa untuk jangka waktu tertentu dan tidak menjadi milik permanen pengguna. Jika nomor tidak menerima SMS apa pun sampai masa sewa habis, saldo otomatis dikembalikan oleh sistem. SMS yang sudah masuk dianggap pesanan selesai.'],
-      ['5. Penggunaan yang dilarang', 'SMS yang diterima hanya untuk verifikasi akun yang kamu daftarkan sendiri. Penggunaan nomor atau akun untuk penipuan, penyalahgunaan, atau aktivitas ilegal lain dilarang dan berakibat penghentian akun.'],
-      ['6. Perubahan harga & ketersediaan', 'Harga dan ketersediaan mengikuti penyedia dan dapat berubah sewaktu-waktu. Harga yang berlaku adalah yang tampil saat kamu mengonfirmasi pesanan; harga jual aplikasi premium dihitung dari modal penyedia ditambah markup 30%.'],
-      ['7. Bantuan', 'Hubungi admin lewat WhatsApp <%= settings.wa %> dan sebutkan nomor pesanan kamu. Klaim garansi sertakan screenshot kendalanya.'],
-      ['8. Data kamu', 'Akun dan pesanan kamu tersimpan di sistem untuk keperluan layanan. Nomor WhatsApp hanya dipakai untuk urusan pesanan. Ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan; versi terbaru selalu ada di halaman ini.'],
+      ['1. Akun', 'Kamu wajib daftar dan masuk sebelum order. Satu akun untuk satu pembeli: jaga username, email, dan passwordmu, jangan dibagikan ke orang lain. Kamu bertanggung jawab atas semua pesanan yang dibuat dari akunmu.'],
+      ['2. Pembayaran', 'Pembayaran memakai QRIS atau saldo. QRIS: scan kode yang muncul setelah kamu menekan Order, lalu bayar sesuai total yang tertera sebelum kodenya kedaluwarsa. Saldo: isi saldo lewat QRIS di menu Isi Saldo (minimal Rp10.000), lalu pilih cara bayar Saldo saat order — pesanan langsung diproses. Kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis. Pesanan yang belum dibayar tidak diproses dan tidak dikenakan biaya apa pun.'],
+      ['3. Pengiriman', 'Produk bertanda Instan dikirim otomatis: begitu pembayaran terkonfirmasi, akun langsung tampil di halaman pembayaran dan di menu Pesanan — tanpa menunggu admin online. Produk tanpa tanda Instan diproses manual — hubungi admin lewat WhatsApp untuk penyelesaiannya.'],
+      ['4. Garansi & refund', 'Garansi mengikuti ketentuan tiap paket. Akun bergaransi diganti atau diperbaiki selama masa garansi bila ada kendala login; varian bertanda "No Garansi" tidak bisa diklaim, sesuai keterangan di detail produk. Kalau pesanan gagal di sisi penyedia setelah kamu lunas, hubungi admin dengan nomor pesanan untuk pengiriman manual atau pengembalian dana.'],
+      ['5. Pesanan', 'Semua pesananmu tersimpan di akun dan hanya bisa dilihat setelah kamu masuk. Nomor WhatsApp yang kamu isi saat order dipakai sebagai kontak pengiriman akun. Jangan bagikan tangkapan layar halaman akun ke orang lain.'],
+      ['6. Penggunaan yang dilarang', 'Akun yang kamu beli hanya untuk pemakaian pribadi sesuai ketentuan tiap layanan. Penggunaan akun untuk penipuan, penyalahgunaan, atau aktivitas ilegal lain dilarang dan berakibat penghentian garansi.'],
+      ['7. Perubahan harga & ketersediaan', 'Harga dan ketersediaan mengikuti penyedia dan dapat berubah sewaktu-waktu. Harga yang berlaku adalah yang tampil saat kamu mengonfirmasi pesanan; harga jual aplikasi premium dihitung dari modal penyedia ditambah markup 30%.'],
+      ['8. Bantuan', 'Hubungi admin lewat WhatsApp ' + settings.wa + ' dan sebutkan nomor pesanan kamu. Klaim garansi sertakan screenshot kendalanya.'],
+      ['9. Data kamu', 'Nama, email, nomor WhatsApp, dan pesananmu tersimpan di sistem hanya untuk keperluan layanan dan tidak dibagikan ke pihak lain. Ketentuan dapat berubah sewaktu-waktu tanpa pemberitahuan; versi terbaru selalu ada di halaman ini.'],
     ].forEach(([judul, isi]) => { %>
       <div class="mb-5">
         <h2 class="text-[15px] font-extrabold ink mb-1.5"><%= judul %></h2>

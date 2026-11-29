@@ -29,31 +29,27 @@
       <% } %>
     </a>
 
-    <% if (user) { %>
     <div id="navigation-links" class="desktop-menu items-center gap-1.5 text-[13px] font-semibold">
-      <a href="/toko" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-bag-shopping"></i> Toko</a>
-      <a href="/otp" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-mobile-screen-button"></i> Beli OTP</a>
+      <a href="/" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-bag-shopping"></i> Toko</a>
       <a href="/pesanan" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-box-open"></i> Pesanan</a>
-      <a href="/otp/orders" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-receipt"></i> Riwayat</a>
-      <a href="/deposit" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
-      <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-user"></i> Profil</a>
-      <% if (user.role === 'admin') { %>
-        <a href="/admin" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-gauge-high"></i> Admin</a>
+      <a href="/cara-order" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-circle-question"></i> Cara order</a>
+      <% if (user) { %>
+        <a href="/deposit" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
+        <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-user"></i> Profil</a>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-gauge-high"></i> Admin</a>
+        <% } %>
+        <div class="h-6 w-px bg-white/30 mx-2" aria-hidden="true"></div>
+        <a href="/logout" class="flex items-center gap-2 px-4 py-2 min-h-[44px] text-[13px] font-bold text-finance-blue bg-white hover:bg-slate-50 rounded-[12px] transition-all">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar
+        </a>
+      <% } else { %>
+        <a href="/login" class="flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-white/95 hover:text-white hover:bg-white/15 rounded-[12px] transition-all">Masuk</a>
+        <a href="/register" class="flex items-center gap-2 px-4 py-2 min-h-[44px] text-[13px] font-bold text-finance-blue bg-white hover:bg-slate-50 rounded-[12px] transition-all">
+          <i class="fa-solid fa-user-plus"></i> Daftar
+        </a>
       <% } %>
-      <div class="h-6 w-px bg-white/30 mx-2" aria-hidden="true"></div>
-      <a href="/logout" class="flex items-center gap-2 px-4 py-2 min-h-[44px] text-[13px] font-bold text-finance-blue bg-white hover:bg-slate-50 rounded-[12px] transition-all">
-        <i class="fa-solid fa-right-from-bracket"></i> Keluar
-      </a>
     </div>
-    <% } else { %>
-    <div id="navigation-links" class="desktop-menu items-center gap-1.5 text-[13px] font-semibold">
-      <a href="/toko" class="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/15 rounded-[12px] transition-all"><i class="fa-solid fa-bag-shopping"></i> Toko</a>
-      <a href="/login" class="flex items-center gap-2 px-3.5 py-2 min-h-[44px] text-white/95 hover:text-white hover:bg-white/15 rounded-[12px] transition-all">Masuk</a>
-      <a href="/register" class="flex items-center gap-2 px-4 py-2 min-h-[44px] text-[13px] font-bold text-finance-blue bg-white hover:bg-slate-50 rounded-[12px] transition-all">
-        <i class="fa-solid fa-user-plus"></i> Daftar
-      </a>
-    </div>
-    <% } %>
 
     <div class="flex gap-2 items-center lg:hidden">
       <div class="hamburger-menu-wrapper">
@@ -73,20 +69,22 @@
           <div class="mobile-menu-items text-[13px] font-semibold flex flex-col gap-1.5 pt-2">
             <% if (user) { %>
               <p class="px-4 pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400"><%= user.name || user.email %></p>
-              <a href="/toko" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-bag-shopping w-5 text-center"></i> Toko</a>
-              <a href="/otp" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-mobile-screen-button w-5 text-center"></i> Beli OTP</a>
+              <a href="/" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-house w-5 text-center"></i> Beranda</a>
               <a href="/pesanan" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-box-open w-5 text-center"></i> Pesanan</a>
-              <a href="/otp/orders" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-receipt w-5 text-center"></i> Riwayat Pesanan</a>
+              <a href="/cara-order" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-circle-question w-5 text-center"></i> Cara order</a>
               <a href="/deposit" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-wallet w-5 text-center"></i> Isi Saldo</a>
               <a href="/profile" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-user w-5 text-center"></i> Profil</a>
               <% if (user.role === 'admin') { %>
                 <a href="/admin" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-gauge-high w-5 text-center"></i> Admin</a>
               <% } %>
+              <a href="/terms" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-file-lines w-5 text-center"></i> Syarat &amp; Ketentuan</a>
               <div class="mobile-menu-divider"></div>
               <a href="/logout" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-red hover:bg-rose-50 rounded-[14px] transition-colors"><i class="fa-solid fa-right-from-bracket w-5 text-center"></i> Keluar</a>
             <% } else { %>
               <a href="/" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-house w-5 text-center"></i> Beranda</a>
-              <a href="/toko" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-bag-shopping w-5 text-center"></i> Toko</a>
+              <a href="/pesanan" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-box-open w-5 text-center"></i> Pesanan</a>
+              <a href="/cara-order" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-circle-question w-5 text-center"></i> Cara order</a>
+              <a href="/terms" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-file-lines w-5 text-center"></i> Syarat &amp; Ketentuan</a>
               <a href="/login" class="flex items-center gap-3 px-4 py-3.5 text-slate-700 hover:text-finance-blue hover:bg-pastel-blue rounded-[14px] transition-colors"><i class="fa-solid fa-right-to-bracket w-5 text-center"></i> Masuk</a>
               <a href="/register" class="flex items-center gap-3 px-4 py-3.5 text-[13px] font-bold text-white bg-finance-blue hover:bg-finance-blue-deep rounded-[14px] transition-colors">
                 <i class="fa-solid fa-user-plus w-5 text-center"></i> Daftar Gratis
@@ -106,8 +104,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const path = location.pathname;
   document.querySelectorAll('#navigation-links a, #mobile-navigation-links a').forEach(link => {
     const href = link.getAttribute('href');
-    if (!href || href === '/' || href === '/logout' || href[0] !== '/') return;
-    if (path === href || (href !== '/otp' && path.startsWith(href)) || (href === '/otp' && path === '/otp')) {
+    if (!href || href[0] !== '/') return;
+    const active = href === '/'
+      ? (path === '/' || path.startsWith('/produk'))
+      : (path === href || path.startsWith(href + '/'));
+    if (active) {
       if (link.closest('#mobile-navigation-links')) {
         // Drawer menu berlatar putih: gaya putih-hanya untuk navbar biru.
         // Di sini dipakai biru merek + latar pastel supaya halaman aktif terlihat.
@@ -120,4 +121,4 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
-<main class="max-w-[480px] md:max-w-6xl mx-auto py-0">
+<main class="w-full py-0">

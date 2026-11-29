@@ -1,0 +1,41 @@
+<%- include('../partials/header', { title: 'Cara Order' })%>
+
+<div class="page-wrap w-full max-w-3xl mx-auto">
+  <h1 class="text-[21px] font-extrabold tracking-tight ink mb-1">Cara Order</h1>
+  <p class="text-[12px] leading-relaxed mb-5" style="color:var(--text-3)">Daftar sekali, lalu pilih cara bayar — QRIS per order atau potong saldo — dan akun langsung terkirim.</p>
+
+  <div class="grid gap-3">
+    <% [
+      ['1', 'Daftar / Masuk', 'Buat akun gratis dengan username, email, dan password — atau masuk kalau sudah punya akun. Order hanya bisa dibuat setelah masuk.'],
+      ['2', 'Pilih produk & isi nomor WhatsApp', 'Buka Toko, pilih aplikasinya, lalu pilih paket yang kamu mau. Paket bertanda Instan dikirim otomatis; paket tanpa tanda Instan diproses manual lewat WhatsApp. Isi nomor WhatsApp aktif kamu, contoh 0812xxxxxxxx — nomor ini dipakai sebagai kontak pengiriman akun.'],
+      ['3', 'Bayar lewat QRIS atau saldo', 'Tekan Order, lalu pilih cara bayar: scan kode QRIS yang muncul dengan aplikasi pembayaran apa pun (DANA, GoPay, OVO, m-banking) dan bayar sesuai total sebelum kodenya kedaluwarsa. Atau pilih Saldo kalau kamu sudah isi saldo — pesanan langsung diproses tanpa menunggu pembayaran. Isi saldo di menu Isi Saldo, minimal Rp10.000.'],
+      ['4', 'Akun tampil otomatis', 'Begitu pembayaran terkonfirmasi, akun langsung tampil di halaman yang sama — tidak perlu menunggu admin online. Simpan akunnya baik-baik, dan kamu bisa melihatnya lagi di menu Pesanan.'],
+    ].forEach(([n, judul, isi]) => { %>
+      <div class="rounded-[22px] p-5 flex gap-4" style="background:var(--surface);border:1px solid var(--border-1)">
+        <span class="w-10 h-10 rounded-full bg-[#16a34a] text-white flex items-center justify-center font-extrabold text-[15px] shrink-0"><%= n %></span>
+        <div class="min-w-0">
+          <h2 class="text-[15px] font-extrabold ink"><%= judul %></h2>
+          <p class="text-[12.5px] leading-relaxed mt-1" style="color:var(--text-2)"><%= isi %></p>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="rounded-[22px] p-5 mt-4" style="background:var(--surface);border:1px solid var(--border-1)">
+    <h2 class="text-[15px] font-extrabold ink mb-2">Kalau ada kendala</h2>
+    <ul class="text-[12.5px] leading-relaxed list-disc pl-5 space-y-1.5" style="color:var(--text-2)">
+      <li>QRIS kedaluwarsa sebelum dibayar? Buat pesanan baru dari halaman produk — tidak ada biaya apa pun untuk pesanan yang belum dibayar.</li>
+      <li>Sudah bayar tapi akun tidak muncul? Tunggu sebentar lalu muat ulang halaman pembayaran, atau cek menu Pesanan. Kalau masih kosong, hubungi admin dengan nomor pesananmu.</li>
+      <li>Pesanan gagal setelah lunas? Hubungi admin lewat WhatsApp untuk pengiriman manual atau pengembalian dana. Kalau bayar pakai saldo, saldonya kembali otomatis — cek menu Profil.</li>
+    </ul>
+    <a class="inline-flex items-center gap-2 min-h-[46px] px-5 rounded-[16px] bg-[#16a34a] text-white text-xs font-extrabold mt-4" target="_blank" rel="noopener" href="https://wa.me/<%= settings.wa %>?text=<%= encodeURIComponent('Halo Vayrei Store, saya mau tanya soal cara order.') %>">
+      <i class="fa-brands fa-whatsapp"></i> Hubungi admin
+    </a>
+  </div>
+
+  <div class="text-center mt-6">
+    <a href="/" class="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[16px] bg-finance-blue text-white text-[13px] font-extrabold">Mulai belanja</a>
+  </div>
+</div>
+
+<%- include('../partials/footer')%>

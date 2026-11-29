@@ -45,7 +45,7 @@
   .p-card:hover .btn-order { background: #15b34f; }
 </style>
 
-<div class="page-wrap max-w-[480px] md:max-w-6xl mx-auto">
+<div class="page-wrap w-full max-w-6xl mx-auto">
 
   <% if (!liveAvailable) { %>
     <div class="bg-amber-50 border border-amber-100 text-amber-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
@@ -67,24 +67,24 @@
       </div>
       <span class="promo-go" style="background:rgba(255,255,255,.25);color:#fff"><i class="fas fa-chevron-right"></i></span>
     </a>
-    <a href="/otp" class="promo promo-dark">
+    <a href="/cara-order" class="promo promo-dark">
       <div class="min-w-0">
-        <h2>Beli Nomor OTP</h2>
-        <p>Kode verifikasi masuk otomatis</p>
+        <h2>Cara Order</h2>
+        <p>Pilih produk, bayar QRIS, akun terkirim</p>
       </div>
       <div class="promo-tiles">
-        <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-mobile-screen-button"></i></span>
+        <span class="promo-tile" style="background:#0f5132"><i class="fa-solid fa-circle-question"></i></span>
         <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
       </div>
       <span class="promo-go" style="border:2px solid #facc15;color:#facc15"><i class="fas fa-chevron-right"></i></span>
     </a>
-    <a href="/deposit" class="promo promo-yellow">
+    <a href="/pesanan" class="promo promo-yellow">
       <div class="min-w-0">
-        <h2>Isi Saldo <%= settings.name %></h2>
-        <p>Top up lewat QRIS, saldo masuk otomatis</p>
+        <h2>Lacak Pesanan</h2>
+        <p>Cek akun dengan nomor WhatsApp kamu</p>
       </div>
       <div class="promo-tiles">
-        <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-wallet"></i></span>
+        <span class="promo-tile" style="background:#16a34a"><i class="fa-solid fa-box-open"></i></span>
         <span class="promo-tile"><img src="/img/logo.png" alt=""></span>
       </div>
       <span class="promo-go" style="background:#1a1400;color:#facc15"><i class="fas fa-chevron-right"></i></span>

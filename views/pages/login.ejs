@@ -15,8 +15,8 @@
         <% } else {%>
           <img src="/img/logo.png" alt="Logo" width="64" height="64" class="w-16 h-16 rounded-[20px] object-cover mx-auto mb-5 shadow-soft-lg">
         <% }%>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Dashboard</h1>
-        <p class="text-[13px] font-medium text-slate-600 mt-1.5">Masuk menggunakan email atau username Anda</p>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Vayrei Store</h1>
+        <p class="text-[13px] font-medium text-slate-600 mt-1.5">Masuk menggunakan email atau username Anda untuk order</p>
       </div>
 
       <% if (typeof error !== 'undefined' && error) {%>
@@ -38,6 +38,9 @@
       <% }%>
 
       <form method="POST" action="/login" class="w-full flex flex-col gap-4">
+        <% if (typeof next !== 'undefined' && next && next !== '/') { %>
+          <input type="hidden" name="next" value="<%= next %>">
+        <% } %>
 
         <div>
           <label for="loginInput" class="block text-xs font-bold text-slate-700 mb-2 px-1">Email atau Username</label>

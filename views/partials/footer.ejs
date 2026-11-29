@@ -1,7 +1,7 @@
 <% if (typeof hideFooter === 'undefined' || !hideFooter) { %>
 </main>
 <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-white/10">
-  <div class="max-w-6xl mx-auto px-6 py-12">
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-12">
     <div class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div class="sm:col-span-2 lg:col-span-1 lg:pr-8 mb-4 lg:mb-0">
         <a href="/" class="flex items-center gap-2.5 min-h-[44px] font-bold ink">
@@ -17,18 +17,17 @@
       <nav aria-label="Layanan">
         <h3 class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Layanan</h3>
         <ul class="text-[13px] font-medium text-slate-600 dark:text-slate-400">
-          <li><a href="/toko" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Toko Aplikasi Premium</a></li>
-          <li><a href="/otp" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Beli Nomor OTP</a></li>
-          <li><a href="/pesanan" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Pesanan Saya</a></li>
-          <li><a href="/deposit" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Isi Saldo</a></li>
+          <li><a href="/" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Toko Aplikasi Premium</a></li>
+          <li><a href="/pesanan" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Lacak Pesanan</a></li>
+          <li><a href="/cara-order" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Cara Order</a></li>
         </ul>
       </nav>
-      <nav aria-label="Akun">
-        <h3 class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Akun</h3>
+      <nav aria-label="Bantuan">
+        <h3 class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">Bantuan</h3>
         <ul class="text-[13px] font-medium text-slate-600 dark:text-slate-400">
-          <li><a href="/login" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Masuk</a></li>
-          <li><a href="/register" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Daftar</a></li>
-          <li><a href="/otp" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Dashboard</a></li>
+          <li><a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors"><i class="fa-brands fa-whatsapp mr-2"></i> Hubungi Admin (<%= settings.wa %>)</a></li>
+          <li><a href="/terms" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Syarat &amp; Ketentuan</a></li>
+          <li><a href="/admin" class="inline-flex items-center min-h-[44px] hover:text-finance-blue transition-colors">Admin</a></li>
         </ul>
       </nav>
       <nav aria-label="Perusahaan">
