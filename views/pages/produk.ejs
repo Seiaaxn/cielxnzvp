@@ -166,7 +166,7 @@
       waBtn.classList.toggle('hidden', !v.manual);
       waBtn.classList.toggle('inline-flex', v.manual);
       if (v.manual) {
-        var text = 'mau order aplikasi ' + productName + ' ' + v.label;
+        var text = 'mau order aplikasi ' + productName.toLowerCase() + ' ' + v.label.toLowerCase() + ' ciel';
         waBtn.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(text);
       }
     }
