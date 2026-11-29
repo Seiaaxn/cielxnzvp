@@ -21,7 +21,7 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 ## Fitur
 
 - Toko aplikasi premium: 49 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, filter instan, dan urutan harga termurah/termahal/nama. Kartu produk menampilkan logo aplikasi, lencana Instan, harga "mulai", dan pil stok live.
-- Harga & stok instan real-time: harga live berasal dari modal Dongtube + markup (default 30%, diatur dari panel admin), tanpa pembulatan; CapCut memakai harga tetap Padlet lewat `fixedPrice`. Katalog di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman detail produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik; halaman Toko mem-polling `GET /api/live/toko` tiap 30 detik (satu panggilan untuk semua 49 produk, hasil di-cache server 20 detik). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran. Dua varian yang memakai satu pool stok Dongtube yang sama dihitung sekali, bukan dijumlah ganda.
+- Harga & stok instan real-time: harga live berasal dari modal Dongtube + markup tetap (default Rp5.000, diatur dari panel admin sebagai angka ribuan: 5 berarti +Rp5.000, 10 berarti +Rp10.000), tanpa pembulatan; CapCut memakai harga tetap Padlet lewat `fixedPrice`. Katalog di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman detail produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik; halaman Toko mem-polling `GET /api/live/toko` tiap 30 detik (satu panggilan untuk semua 49 produk, hasil di-cache server 20 detik). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran. Dua varian yang memakai satu pool stok Dongtube yang sama dihitung sekali, bukan dijumlah ganda.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
 - Pembayaran hanya memakai saldo: saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas (kredit sekali, polling ganda tidak menggandakan). Order langsung dikirim ke provider begitu dibuat; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
 - Checkout: pilih paket, tekan Order — saldo terpotong dan akun tampil otomatis di halaman pembayaran begitu penyedia mengirimnya. Pesanan berstatus `pending`/`submitting` terus dipolling sampai ada hasil akhir, jadi akun tidak hilang. Tidak ada nomor WhatsApp pembeli — pesanan terikat akun yang masuk.
@@ -89,7 +89,7 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 | ADMIN_USERNAME | tidak | Username admin env. Dipakai untuk masuk lewat form `/login` biasa dan untuk Basic Auth di `/admin`. Bila kosong, kedua cara ini tidak aktif. `ADMIN_EMAIL` tidak dipakai. |
 | ADMIN_PASSWORD | tidak | Password admin env, pasangan `ADMIN_USERNAME`. |
 | MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 10000. |
-| DEFAULT_MARKUP_PERCENT | tidak | Markup awal dalam persen, default 30. |
+| DEFAULT_MARKUP_K | tidak | Markup awal dalam ribuan rupiah, default 5 (+Rp5.000). |
 
 Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan lewat `DATABASE_URL` ke Supabase di atas.
 
@@ -202,7 +202,7 @@ Push repo ini ke GitHub, lalu import di dashboard Vercel dengan framework Other.
 
 - `DATABASE_URL`, `PAY2_API_KEY`, `SESSION_SECRET`: sama seperti VPS.
 - `ADMIN_USERNAME`, `ADMIN_PASSWORD`: untuk masuk admin (lewat `/login` atau Basic Auth `/admin`).
-- `SITE_NAME`, `STORE_WA`, `DEFAULT_MARKUP_PERCENT`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
+- `SITE_NAME`, `STORE_WA`, `DEFAULT_MARKUP_K`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
 
 `PORT` tidak dipakai di Vercel.
 

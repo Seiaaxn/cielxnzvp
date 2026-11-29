@@ -37,11 +37,11 @@
 
   <div class="rounded-[22px] p-5 mb-5" style="background:var(--surface);border:1px solid var(--border-1)">
     <h2 class="text-[14px] font-extrabold ink mb-1">Markup harga jual</h2>
-    <p class="text-[11px] mb-3" style="color:var(--text-3)">Harga jual instan = modal Dongtube + markup ini, tanpa pembulatan (markup 5% menaikkan harga 5%). Berlaku untuk semua produk.</p>
+    <p class="text-[11px] mb-3" style="color:var(--text-3)">Harga jual instan = modal Dongtube + markup ini. Markup 5 berarti tambah Rp5.000, markup 10 berarti tambah Rp10.000. Berlaku untuk semua produk.</p>
     <form method="POST" action="/admin/markup" class="flex gap-2 max-w-sm">
-      <input name="markup" type="number" min="0" max="1000" step="1" value="<%= markup %>" aria-label="Markup persen"
+      <input name="markup" type="number" min="0" max="100" step="1" value="<%= markup %>" aria-label="Markup ribuan rupiah"
              class="w-28 rounded-[12px] px-3 min-h-[42px] text-[14px] font-bold outline-none" style="background:var(--surface-2);color:var(--text-1);border:1px solid var(--border-1)">
-      <span class="self-center text-[13px] font-bold" style="color:var(--text-2)">%</span>
+      <span class="self-center text-[13px] font-bold" style="color:var(--text-2)">× Rp1.000</span>
       <button type="submit" class="min-h-[42px] px-5 rounded-[12px] bg-finance-blue text-white text-[12px] font-extrabold">Simpan</button>
     </form>
   </div>

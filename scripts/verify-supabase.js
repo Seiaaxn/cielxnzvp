@@ -386,9 +386,9 @@ function makeClient(port) {
   });
 
   await check('Harga & stok instan real-time: /api/live/produk pakai katalog segar + stok segar /stock, bukan harga statis products.js', async () => {
-    // Canva Pro Invite 1 Bulan: modal stub Rp910 + markup 30% -> Rp1.500
-    // (sama dengan harga statis, jadi ubah modal dulu untuk membuktikan
-    // harga tampil mengikuti Dongtube, bukan file products.js).
+    // Canva Pro Invite 1 Bulan: modal stub diubah ke Rp2.000 supaya harga
+    // live (Rp7.000) berbeda dari harga statis (Rp1.500) — membuktikan
+    // harga tampil mengikuti Dongtube, bukan file products.js.
     premCatalog = [
       { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
       { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
@@ -403,20 +403,23 @@ function makeClient(port) {
       assert.ok(p.fetchedAt, 'tidak ada fetchedAt');
       const v = p.variants[0];
       assert.strictEqual(v.label, 'Pro Invite 1 Bulan (Instan)');
-      assert.strictEqual(v.price, 2600, `harga live ${v.price}, seharusnya 2000 + 30% -> 2600`);
+      assert.strictEqual(v.price, 7000, `harga live ${v.price}, seharusnya 2000 + markup 5rb -> 7000`);
       assert.strictEqual(v.stock, 7, `stok ${v.stock}, seharusnya stok segar 7 bukan stok katalog 45`);
       assert.strictEqual(v.stockSource, 'fresh');
       assert.strictEqual(v.available, true);
       // Halaman produk SSR ikut memakai harga live yang sama.
       const page = await client.req('GET', '/produk/canva');
       assert.strictEqual(page.status, 200, `produk canva ${page.status}`);
-      assert.ok(page.text.includes('Rp2.600'), 'halaman produk tidak menampilkan harga live Rp2.600');
+      assert.ok(page.text.includes('Rp7.000'), 'halaman produk tidak menampilkan harga live Rp7.000');
       assert.ok(page.text.includes('Stok 7'), 'halaman produk tidak menampilkan stok segar 7');
       assert.ok(page.text.includes("'/api/live/produk/'"), 'skrip polling live tidak ada di halaman produk');
       assert.ok(page.text.includes('setInterval(refreshLive, 20000)'), 'polling 20 detik tidak ada');
-      // Landing "Mulai dari" juga live: Canva termurah sekarang Rp2.600.
+      // Landing "Mulai dari": Canva termurah tetap Rp3.000 (varian manual
+      // Member 1 Bulan), karena harga live Invite (Rp7.000) kini lebih mahal
+      // dari varian manual termurah. Kelive-an terbukti lewat endpoint dan
+      // halaman produk di atas.
       const home = await client.req('GET', '/');
-      assert.ok(home.text.includes('Mulai Rp2.600'), 'landing tidak menampilkan harga live Canva Rp2.600');
+      assert.ok(home.text.includes('Mulai Rp3.000'), 'landing tidak menampilkan harga Canva Rp3.000');
     } finally {
       premCatalog = [
         { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
@@ -432,6 +435,7 @@ function makeClient(port) {
     premCatalog = [
       { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
       { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
+      { id: 'dt-401', name: 'Viu Premium Lifetime', price: 520, stock: 30, status: 'active' },
     ];
     premStockValue = 7; // stok katalog 45, stok segar 7 -> yang tampil harus 7
     try {
@@ -444,9 +448,16 @@ function makeClient(port) {
       assert.ok(Array.isArray(p.products) && p.products.length >= 49, `produk bulk ${p.products && p.products.length}`);
       const canva = p.products.find((x) => x.id === 'canva');
       assert.ok(canva, 'canva tidak ada di bulk live');
-      assert.strictEqual(canva.minPrice, 2600, `harga mulai live ${canva.minPrice}, seharusnya 2000 + 30% -> 2600`);
       assert.strictEqual(canva.instantStock, 7, `stok ${canva.instantStock}, seharusnya stok segar 7 bukan stok katalog 45`);
       assert.strictEqual(canva.hasInstant, true);
+      // Harga mulai live dibuktikan lewat Viu: varian instan Lifetime
+      // (modal 520 + markup 5rb = 5520) lebih murah dari varian manual
+      // termurah Viu (Rp9.000), jadi minPrice ikut harga live. Canva tidak
+      // bisa dipakai: harga live Invite (7000) lebih mahal dari manual
+      // termurahnya (3000), jadi minPrice Canva tetap 3000.
+      const viu = p.products.find((x) => x.id === 'viu');
+      assert.ok(viu, 'viu tidak ada di bulk live');
+      assert.strictEqual(viu.minPrice, 5520, `harga mulai live ${viu.minPrice}, seharusnya 520 + markup 5rb -> 5520`);
       const manual = p.products.find((x) => x.id === 'youtube');
       assert.ok(manual && manual.hasInstant === false, 'youtube seharusnya tanpa instan');
       // Cache 20 detik: panggilan kedua mengembalikan fetchedAt yang sama
@@ -454,17 +465,23 @@ function makeClient(port) {
       premCatalog = [
         { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
         { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-401', name: 'Viu Premium Lifetime', price: 520, stock: 30, status: 'active' },
       ];
       premStockValue = 10;
       const r2 = await client.req('GET', '/api/live/toko');
       const p2 = JSON.parse(r2.text);
       assert.strictEqual(p2.fetchedAt, p.fetchedAt, 'bulk live tidak di-cache 20 detik');
-      assert.strictEqual(p2.products.find((x) => x.id === 'canva').minPrice, 2600, 'cache bulk live tidak dipakai');
-      // Setelah reset cache, angka baru ikut stub.
+      assert.strictEqual(p2.products.find((x) => x.id === 'viu').minPrice, 5520, 'cache bulk live tidak dipakai');
+      // Setelah reset cache, angka baru ikut stub (Viu modal 1000 -> 6000).
       resetBulkLiveCache();
+      premCatalog = [
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-401', name: 'Viu Premium Lifetime', price: 1000, stock: 30, status: 'active' },
+      ];
       const r3 = await client.req('GET', '/api/live/toko');
       const p3 = JSON.parse(r3.text);
-      assert.strictEqual(p3.products.find((x) => x.id === 'canva').minPrice, 1183, 'harga bulk setelah reset cache tidak ikut stub');
+      assert.strictEqual(p3.products.find((x) => x.id === 'viu').minPrice, 6000, 'harga bulk setelah reset cache tidak ikut stub');
       assert.strictEqual(p3.products.find((x) => x.id === 'canva').instantStock, 10, 'stok bulk setelah reset cache tidak ikut stub');
       // Halaman toko memuat skrip polling bulk.
       const page = await client.req('GET', '/toko');
@@ -831,10 +848,10 @@ function makeClient(port) {
     assert.strictEqual(basicOnly.status, 200, `Basic Auth saja ${basicOnly.status}`);
     assert.ok(basicOnly.text.includes('Panel Admin'), 'Basic Auth tidak membuka panel admin');
     // Basic Auth juga boleh ubah markup.
-    const basicPost = await client.req('POST', '/admin/markup', { form: { markup: '40' }, headers: { Authorization: basicAuth } });
+    const basicPost = await client.req('POST', '/admin/markup', { form: { markup: '5' }, headers: { Authorization: basicAuth } });
     assert.ok([301, 302, 303].includes(basicPost.status), `Basic Auth ubah markup ${basicPost.status}`);
-    const saved = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
-    assert.strictEqual(saved.value, '40', `markup via Basic Auth tersimpan ${saved.value}`);
+    const saved = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
+    assert.strictEqual(saved.value, '5', `markup via Basic Auth tersimpan ${saved.value}`);
     // Akun biasa/member yang sudah masuk ditolak 403.
     const biasa = await client.req('GET', '/admin', { jar: jarBudi });
     assert.strictEqual(biasa.status, 403, `akun biasa masuk admin: ${biasa.status}`);
@@ -892,22 +909,22 @@ function makeClient(port) {
 
   await check('POST /admin/markup -> markup tersimpan; harga CapCut tetap (fixedPrice Padlet)', async () => {
     await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
-    const m = await client.req('POST', '/admin/markup', { form: { markup: '35' }, jar: jarBudi });
+    const m = await client.req('POST', '/admin/markup', { form: { markup: '5' }, jar: jarBudi });
     assert.ok([301, 302, 303].includes(m.status), `markup ${m.status}`);
-    const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
-    assert.strictEqual(row.value, '35', `markup tersimpan ${row.value}`);
-    // Rumus markup live tanpa pembulatan 500: 8450 + 35% = 11407.5 -> 11408.
-    // Markup 5% menaikkan harga 5% (3900 -> 4095), 10% -> 4290, 30% -> 5070.
+    const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
+    assert.strictEqual(row.value, '5', `markup tersimpan ${row.value}`);
+    // Rumus markup tetap (ribuan rupiah, bukan persen): modal + markup x Rp1.000.
+    // Markup 1 -> harga naik Rp1.000 (3900 -> 4900), 5 -> 8900, 10 -> 13900.
     const { sellPrice } = require('../lib/premium');
-    assert.strictEqual(sellPrice(8450, 35), 11408, 'rumus markup live berubah');
-    assert.strictEqual(sellPrice(3900, 5), 4095, 'markup 5% harus menaikkan harga 5%');
-    assert.strictEqual(sellPrice(3900, 10), 4290, 'markup 10% harus menaikkan harga 10%');
-    assert.strictEqual(sellPrice(3900, 30), 5070, 'markup 30% tanpa pembulatan');
+    assert.strictEqual(sellPrice(8450, 5), 13450, 'rumus markup tetap berubah');
+    assert.strictEqual(sellPrice(3900, 1), 4900, 'markup 1 harus menaikkan harga Rp1.000');
+    assert.strictEqual(sellPrice(3900, 5), 8900, 'markup 5 harus menaikkan harga Rp5.000');
+    assert.strictEqual(sellPrice(3900, 10), 13900, 'markup 10 harus menaikkan harga Rp10.000');
     // Tapi harga CapCut TIDAK mengikuti markup: varian instan CapCut memakai
     // harga tetap dari Padlet (fixedPrice), bukan harga live Dongtube.
     const p = await client.req('GET', '/produk/capcut');
     assert.ok(p.text.includes('Rp17.000'), 'harga CapCut bukan Rp17.000 (fixed Padlet)');
-    assert.ok(!p.text.includes('Rp11.408'), 'harga CapCut masih mengikuti markup live');
+    assert.ok(!p.text.includes('Rp13.450'), 'harga CapCut masih mengikuti markup live');
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 

@@ -65,10 +65,10 @@ const downPage = (status) => {
   const body = status === 503
     ? 'Koneksi ke database gagal, sehingga seluruh proses dihentikan agar tidak ada data yang diproses tanpa tercatat.'
     : 'Permintaan tidak dapat diproses. Muat ulang halaman beberapa saat lagi.';
-  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layanan tidak tersedia - Ciel Store</title><meta name="description" content="Layanan Ciel Store sedang tidak tersedia. Coba lagi beberapa saat."><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="Layanan tidak tersedia - Ciel Store"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}.card{background:#fff;border-radius:24px;padding:40px 32px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.08)}h1{font-size:20px;margin:0 0 10px}p{font-size:14px;line-height:1.6;color:#475569;margin:0 0 8px}.code{font-size:12px;color:#94a3b8;margin-top:14px}</style></head><body><div class="card"><h1>${title}</h1><p>${body}</p><p class="code">HTTP ${status}</p></div></body></html>`;
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Layanan tidak tersedia</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a}.card{background:#fff;border-radius:24px;padding:40px 32px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.08)}h1{font-size:20px;margin:0 0 10px}p{font-size:14px;line-height:1.6;color:#475569;margin:0 0 8px}.code{font-size:12px;color:#94a3b8;margin-top:14px}</style></head><body><div class="card"><h1>${title}</h1><p>${body}</p><p class="code">HTTP ${status}</p></div></body></html>`;
 };
 
-const notFoundPage = () => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidak ditemukan - Ciel Store</title><meta name="description" content="Halaman yang kamu cari tidak ditemukan di Ciel Store."><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="Tidak ditemukan - Ciel Store"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;font-family:system-ui,-apple-system,sans-serif;color:#f4f6fa}.card{text-align:center;padding:32px}h1{font-size:20px;margin:0 0 10px}a{color:#2563eb;font-weight:700}</style></head><body><div class="card"><h1>Halaman tidak ditemukan</h1><p><a href="/">Kembali ke Toko</a></p></div></body></html>`;
+const notFoundPage = () => `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidak ditemukan</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#000;font-family:system-ui,-apple-system,sans-serif;color:#f4f6fa}.card{text-align:center;padding:32px}h1{font-size:20px;margin:0 0 10px}a{color:#2563eb;font-weight:700}</style></head><body><div class="card"><h1>Halaman tidak ditemukan</h1><p><a href="/">Kembali ke Toko</a></p></div></body></html>`;
 
 /* Seluruh proses boot lewat Supabase (Postgres) dan idempoten, sehingga aman
    dijalankan ulang setiap kali koneksi berhasil kembali. */
@@ -85,8 +85,8 @@ async function bootSteps() {
   if (!instanceMarker) {
     await db.query(`INSERT INTO web_settings (key,value) VALUES ('db_instance_id',?) ON CONFLICT(key) DO NOTHING`, [crypto.randomUUID()]);
   }
-  const markupSetting = process.env.DEFAULT_MARKUP_PERCENT || '30';
-  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_percent',?) ON CONFLICT(key) DO NOTHING`, [String(markupSetting)]);
+  const markupSetting = process.env.DEFAULT_MARKUP_K || '5';
+  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_k',?) ON CONFLICT(key) DO NOTHING`, [String(markupSetting)]);
   booted = true;
   bootRetryAt = 0;
 }
@@ -382,9 +382,9 @@ function requireAdmin(req, res, next) {
 }
 
 async function getMarkup() {
-  const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
-  const v = row ? Number(row.value) : 30;
-  return Number.isFinite(v) && v >= 0 ? v : 30;
+  const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
+  const v = row ? Number(row.value) : 5;
+  return Number.isFinite(v) && v >= 0 ? v : 5;
 }
 
 /* Tambah saldo ke akun (dipakai dua arah yang sama: kredit deposit yang
@@ -963,7 +963,7 @@ async function getPriceOverrides() {
 
 /* ================= admin ================= */
 app.get('/admin', requireAdmin, async (req, res) => {
-  const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
+  const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
   // Ringkasan keuntungan: profit = harga jual - harga modal provider.
   const stat = await db.getOne(`SELECT COUNT(*) AS orders,
       COALESCE(SUM(charged_price),0) AS revenue,
@@ -994,7 +994,7 @@ app.get('/admin', requireAdmin, async (req, res) => {
     statMonth,
     statusStat,
     premOrders: premOrders.map(premOrderShape),
-    markup: setting ? setting.value : '30',
+    markup: setting ? setting.value : '5',
     dongtubeBalance,
     PRODUCTS,
     priceOverrides: await getPriceOverrides(),
@@ -1029,9 +1029,10 @@ app.post('/admin/price', requireAdmin, async (req, res) => {
 });
 
 app.post('/admin/markup', requireAdmin, async (req, res) => {
-  // Angka saja dan dijepit 0-1000: nilai liar dari form tidak boleh masuk ke DB.
-  const v = String(Math.min(1000, Math.max(0, Number(req.body.markup) || 0)));
-  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_percent',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [v]);
+  // Angka ribuan rupiah saja, dijepit 0-100 (0 = tanpa markup, 100 = +Rp100.000):
+  // nilai liar dari form tidak boleh masuk ke DB.
+  const v = String(Math.min(100, Math.max(0, Math.floor(Number(req.body.markup) || 0))));
+  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_k',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [v]);
   res.redirect('/admin');
 });
 
