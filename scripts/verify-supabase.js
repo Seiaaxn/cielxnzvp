@@ -420,6 +420,63 @@ function makeClient(port) {
     }
   });
 
+  await check('Stok & harga real-time di /toko: /api/live/toko bulk + polling 30 detik', async () => {
+    const { resetBulkLiveCache } = require('../lib/premium');
+    resetBulkLiveCache();
+    premCatalog = [
+      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
+    ];
+    premStockValue = 7; // stok katalog 45, stok segar 7 -> yang tampil harus 7
+    try {
+      const r = await client.req('GET', '/api/live/toko');
+      assert.strictEqual(r.status, 200, `status ${r.status}: ${r.text.slice(0, 200)}`);
+      const p = JSON.parse(r.text);
+      assert.ok(p.success, 'endpoint bulk live tidak sukses');
+      assert.strictEqual(p.liveAvailable, true);
+      assert.ok(p.fetchedAt, 'tidak ada fetchedAt');
+      assert.ok(Array.isArray(p.products) && p.products.length >= 49, `produk bulk ${p.products && p.products.length}`);
+      const canva = p.products.find((x) => x.id === 'canva');
+      assert.ok(canva, 'canva tidak ada di bulk live');
+      assert.strictEqual(canva.minPrice, 3000, `harga mulai live ${canva.minPrice}, seharusnya 2000 + 30% -> 3000`);
+      assert.strictEqual(canva.instantStock, 7, `stok ${canva.instantStock}, seharusnya stok segar 7 bukan stok katalog 45`);
+      assert.strictEqual(canva.hasInstant, true);
+      const manual = p.products.find((x) => x.id === 'youtube');
+      assert.ok(manual && manual.hasInstant === false, 'youtube seharusnya tanpa instan');
+      // Cache 20 detik: panggilan kedua mengembalikan fetchedAt yang sama
+      // meski stub sudah berubah di antaranya.
+      premCatalog = [
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+      ];
+      premStockValue = 10;
+      const r2 = await client.req('GET', '/api/live/toko');
+      const p2 = JSON.parse(r2.text);
+      assert.strictEqual(p2.fetchedAt, p.fetchedAt, 'bulk live tidak di-cache 20 detik');
+      assert.strictEqual(p2.products.find((x) => x.id === 'canva').minPrice, 3000, 'cache bulk live tidak dipakai');
+      // Setelah reset cache, angka baru ikut stub.
+      resetBulkLiveCache();
+      const r3 = await client.req('GET', '/api/live/toko');
+      const p3 = JSON.parse(r3.text);
+      assert.strictEqual(p3.products.find((x) => x.id === 'canva').minPrice, 1500, 'harga bulk setelah reset cache tidak ikut stub');
+      assert.strictEqual(p3.products.find((x) => x.id === 'canva').instantStock, 10, 'stok bulk setelah reset cache tidak ikut stub');
+      // Halaman toko memuat skrip polling bulk.
+      const page = await client.req('GET', '/toko');
+      assert.strictEqual(page.status, 200, `toko ${page.status}`);
+      assert.ok(page.text.includes("'/api/live/toko'"), 'skrip polling toko tidak ada di halaman toko');
+      assert.ok(page.text.includes('setInterval(refreshTokoLive, 30000)'), 'polling toko 30 detik tidak ada');
+      assert.ok(page.text.includes('data-product-id'), 'kartu toko tanpa data-product-id');
+      assert.ok(page.text.includes('tokoLiveNote'), 'catatan live tidak ada di halaman toko');
+    } finally {
+      premCatalog = [
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+      ];
+      premStockValue = 10;
+      resetBulkLiveCache();
+    }
+  });
+
   await check('POST /order stok segar habis -> 409 sebelum saldo dipotong', async () => {
     // Katalog bilang stok 10, tapi /stock segar bilang 0: order harus
     // ditolak sebelum ada uang yang bergerak.

@@ -94,16 +94,20 @@
     <p id="tokoCount" class="text-[11px] font-semibold shrink-0" style="color:var(--text-3)">Menampilkan <%= products.length %> dari <%= products.length %> produk</p>
   </div>
 
+  <% if (liveAvailable) { %>
+    <p id="tokoLiveNote" class="text-[11px] font-semibold px-1 -mt-1 mb-2" style="color:var(--text-3)"><i class="fas fa-bolt text-finance-blue mr-1"></i> Harga &amp; stok live diperbarui otomatis. <span id="tokoLiveTime"></span></p>
+  <% } %>
+
   <p id="tokoEmpty" class="hidden rounded-[24px] p-10 text-center text-sm font-bold" style="background:var(--surface);color:var(--text-2)">Tidak ada produk yang cocok dengan pencarianmu.</p>
 
   <div id="tokoGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
     <% products.forEach((p) => {
       const mulai = Math.min(...p.variants.map((v) => Number(v.match ? v.match.livePrice : v.price) || 0));
-      const stok = p.variants.reduce((n, v) => n + (v.instant ? (v.match ? Number(v.match.liveStock) || 0 : Number(v.stock) || 0) : 0), 0);
+      const stok = instantStock(p);
       const instan = hasInstant(p);
     %>
       <a href="/produk/<%= p.id %>" class="toko-card p-card"
-         data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>" data-price="<%= mulai %>">
+         data-product-id="<%= p.id %>" data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>" data-price="<%= mulai %>">
         <div class="p-top">
           <% if (p.icon) { %>
             <span class="p-logo"><img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-10 h-10 object-contain"></span>
@@ -120,7 +124,7 @@
           <div class="flex items-center justify-between gap-2 mt-2">
             <p class="p-price">Mulai Rp<%= mulai.toLocaleString('id-ID') %></p>
             <% if (instan) { %>
-              <span class="shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500' %>"><% if (stok > 0) { %><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span></span><% } else { %><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><% } %><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span>
+              <span class="p-stock shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full <%= stok > 0 ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-500' %>"><span class="p-stock-dot"><% if (stok > 0) { %><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span></span><% } else { %><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span><% } %></span><span class="p-stock-text"><%= stok > 0 ? ('Stok ' + stok) : 'Habis' %></span></span>
             <% } %>
           </div>
         </div>
@@ -209,6 +213,49 @@
     apply();
   });
   if (sortSel) sortSel.addEventListener('change', apply);
+
+  /* Harga & stok live semua kartu: polling GET /api/live/toko tiap 30
+     detik selagi halaman terbuka (dan tab terlihat). Satu panggilan
+     mengembalikan harga mulai + total stok instan semua produk; server
+     men-cache hasilnya 20 detik supaya tidak membanjiri Dongtube. Gagal
+     sekali tidak merusak halaman: angka terakhir tetap tampil. */
+  var tokoLiveAvailable = <%= liveAvailable ? 'true' : 'false' %>;
+  var liveTimeEl = document.getElementById('tokoLiveTime');
+  function fmtRp(n) { try { return 'Mulai Rp' + Number(n).toLocaleString('id-ID'); } catch (e) { return 'Mulai Rp' + n; } }
+  function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch (e) { return ''; } }
+  var DOT_ON = '<span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-500"></span></span>';
+  var DOT_OFF = '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>';
+  async function refreshTokoLive() {
+    if (document.hidden || !tokoLiveAvailable) return;
+    try {
+      var r = await fetch('/api/live/toko', { headers: { 'Accept': 'application/json' } });
+      var p = await r.json();
+      if (!r.ok || !p || !p.success || !Array.isArray(p.products)) return;
+      p.products.forEach(function (np) {
+        var card = grid.querySelector('[data-product-id="' + np.id + '"]');
+        if (!card) return;
+        card.dataset.price = String(np.minPrice);
+        var priceEl = card.querySelector('.p-price');
+        if (priceEl) priceEl.textContent = fmtRp(np.minPrice);
+        if (!np.hasInstant) return;
+        var pill = card.querySelector('.p-stock');
+        if (!pill) return;
+        var txt = pill.querySelector('.p-stock-text');
+        var dot = pill.querySelector('.p-stock-dot');
+        if (txt) txt.textContent = np.instantStock > 0 ? 'Stok ' + np.instantStock : 'Habis';
+        if (dot) dot.innerHTML = np.instantStock > 0 ? DOT_ON : DOT_OFF;
+        pill.classList.remove('bg-blue-50', 'text-blue-700', 'bg-slate-100', 'text-slate-500');
+        if (np.instantStock > 0) pill.classList.add('bg-blue-50', 'text-blue-700');
+        else pill.classList.add('bg-slate-100', 'text-slate-500');
+      });
+      if (liveTimeEl) liveTimeEl.textContent = 'Diperbarui ' + fmtTime(p.fetchedAt) + '.';
+      apply();
+    } catch (e) { /* biarkan angka terakhir tampil */ }
+  }
+  if (tokoLiveAvailable) {
+    if (liveTimeEl) liveTimeEl.textContent = 'Diperbarui saat halaman dibuka.';
+    setInterval(refreshTokoLive, 30000);
+  }
 })();
 </script>
 

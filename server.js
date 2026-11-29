@@ -7,7 +7,7 @@ const db = require('./lib/db');
 const DbSessionStore = require('./lib/session-store');
 const pay2 = require('./lib/pay2');
 const { PRODUCTS, CATEGORIES, minPrice, hasInstant, instantStock, byId: productById } = require('./lib/products');
-const { loadPremiumCatalog, matchVariant, fetchLiveCatalog, fetchFreshStock, refreshLiveStock, effectivePrice, effectiveStock } = require('./lib/premium');
+const { loadPremiumCatalog, matchVariant, fetchLiveCatalog, fetchFreshStock, refreshLiveStock, effectivePrice, effectiveStock, loadBulkLive } = require('./lib/premium');
 
 /* Ciel Store — toko aplikasi premium dengan akun pembeli.
    Modelnya login wajib sebelum order, mirip toko di screenshot referensi:
@@ -686,6 +686,33 @@ app.get('/api/live/produk/:id', async (req, res) => {
       manual: !v.instant || (catalog.liveAvailable && !v.match),
       priceSource: v.match ? v.match.priceSource : 'catalog',
       stockSource: v.match ? v.match.stockSource : null,
+    })),
+  });
+});
+
+/* Harga & stok live SEMUA produk untuk polling halaman toko (toko.ejs
+   memanggil ini tiap 30 detik). Satu panggilan menggantikan 49 panggilan
+   /api/live/produk/:id: katalog segar + stok segar /stock per varian
+   instan, diringkas per produk jadi harga mulai + total stok instan.
+   Hasilnya di-cache 20 detik di server (loadBulkLive) supaya semua
+   pengunjung berbagi satu putaran ke Dongtube. Bila Dongtube tidak
+   terjangkau -> 503, halaman tetap memakai angka terakhir yang tampil. */
+app.get('/api/live/toko', async (req, res) => {
+  let bulk;
+  try {
+    bulk = await loadBulkLive(await getMarkup(), await getPriceOverrides());
+  } catch (e) {
+    return res.status(503).json({ success: false, error: 'Katalog premium sedang tidak tersedia.', liveAvailable: false });
+  }
+  res.json({
+    success: true,
+    liveAvailable: bulk.liveAvailable,
+    fetchedAt: bulk.fetchedAt,
+    products: bulk.products.map((p) => ({
+      id: p.id,
+      minPrice: minPrice(p),
+      instantStock: instantStock(p),
+      hasInstant: hasInstant(p),
     })),
   });
 });
