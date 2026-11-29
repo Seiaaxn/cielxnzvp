@@ -169,6 +169,8 @@ function makeClient(port) {
     assert.ok(!r.text.includes('theme-pop'), 'animasi ikon tema masih ada');
     assert.ok(r.text.includes('--hero-grad'), 'variabel hero tema tidak ada');
     assert.ok(r.text.includes('background:var(--hero-grad)'), 'hero landing masih pakai gradien hitam');
+    assert.ok(r.text.includes('dark:bg-white/10'), 'kartu statistik gelap tidak ada');
+    assert.ok(!r.text.includes('bg-white/12'), 'opasitas /12 tidak valid di Tailwind, kartu jadi abu-abu di mode gelap');
     assert.ok(r.text.includes('--nav-text'), 'variabel teks navigasi tema tidak ada');
     assert.ok(r.text.includes('side-brand'), 'navigasi belum pakai warna tema');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
