@@ -128,7 +128,7 @@
   function applyTheme(theme) {
     var dark = theme !== 'light';
     document.documentElement.classList.toggle('dark', dark);
-    try { localStorage.setItem('vayrei-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    try { localStorage.setItem('ciel-theme', dark ? 'dark' : 'light'); } catch (e) {}
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute('content', dark ? '#000000' : '#ffffff');
     document.querySelectorAll('.js-theme-toggle').forEach(function (b) {

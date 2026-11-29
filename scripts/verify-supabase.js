@@ -63,14 +63,14 @@ pay2.premOrder = async () => {
   return {
     order: {
       _id: 'prem-1', status: 'success',
-      accounts: [{ email: 'capcut@vayrei.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
+      accounts: [{ email: 'capcut@ciel.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
     },
   };
 };
 pay2.premStatus = async () => ({
   order: {
     _id: 'prem-1', status: 'success',
-    accounts: [{ email: 'capcut@vayrei.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
+    accounts: [{ email: 'capcut@ciel.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
   },
 });
 
@@ -149,8 +149,8 @@ function makeClient(port) {
   await check('GET / -> 200, landing: hero + Populer di Toko + sidebar, tanpa jejak OTP', async () => {
     const r = await client.req('GET', '/');
     assert.strictEqual(r.status, 200);
-    assert.ok(r.text.includes('Vayrei Store'), 'tidak ada teks Vayrei Store');
-    assert.ok(!r.text.includes('Vayrei Store —'), 'teks Vayrei Store — masih ada di hero');
+    assert.ok(r.text.includes('Ciel Store'), 'tidak ada teks Ciel Store');
+    assert.ok(!r.text.includes('Ciel Store —'), 'teks Ciel Store — masih ada di hero');
     assert.ok(r.text.includes('id="heroRotator"'), 'teks hero tidak berputar');
     assert.ok(r.text.includes('Nyari aplikasi premium? Murah, aman, dan terpercaya?'), 'tagline hero baru tidak tampil');
     assert.ok(r.text.includes('Aplikasi premium &amp; pengiriman instan'), 'pil hero tidak tampil');
@@ -163,7 +163,7 @@ function makeClient(port) {
     assert.ok(r.text.includes('Beranda'), 'menu Beranda tidak ada');
     assert.ok(!r.text.includes('Dashboard'), 'menu masih berbahasa Inggris');
     assert.ok((r.text.match(/js-theme-toggle/g) || []).length >= 2, 'tombol tema kurang dari 2');
-    assert.ok(r.text.includes("localStorage.getItem('vayrei-theme')"), 'skrip tema di head tidak ada');
+    assert.ok(r.text.includes("localStorage.getItem('ciel-theme')"), 'skrip tema di head tidak ada');
     assert.ok(r.text.includes('Mode Terang'), 'label tombol tema tidak ada');
     assert.ok(!r.text.includes('theme-transition'), 'transisi tema masih ada');
     assert.ok(!r.text.includes('theme-pop'), 'animasi ikon tema masih ada');
@@ -193,14 +193,14 @@ function makeClient(port) {
     const img = await client.req('GET', '/img/og.jpg');
     assert.strictEqual(img.status, 200, `og.jpg ${img.status}`);
     const toko = await client.req('GET', '/toko');
-    assert.ok(toko.text.includes('property="og:title" content="Toko - Vayrei Store"'), 'og:title toko salah');
+    assert.ok(toko.text.includes('property="og:title" content="Toko - Ciel Store"'), 'og:title toko salah');
     assert.ok(toko.text.includes('background: var(--brand)'), 'chip aktif tidak biru');
     assert.ok(toko.text.includes('bg-blue-100 text-blue-700'), 'badge Instan tidak biru');
     assert.ok(toko.text.includes('animate-ping'), 'lingkaran stok tidak berkedip');
     assert.ok(!toko.text.includes('rounded-full bg-amber-100 text-amber-700'), 'masih ada badge kuning di toko');
     assert.ok(!toko.text.includes('bg-emerald-50 text-emerald-700'), 'masih ada pil stok hijau di toko');
     const prod = await client.req('GET', '/produk/capcut');
-    assert.ok(prod.text.includes('property="og:title" content="CapCut Pro - Vayrei Store"'), 'og:title produk salah');
+    assert.ok(prod.text.includes('property="og:title" content="CapCut Pro - Ciel Store"'), 'og:title produk salah');
     assert.ok(prod.text.includes('property="og:description"'), 'og:description produk tidak ada');
   });
 
@@ -284,7 +284,7 @@ function makeClient(port) {
 
   await check('POST /register -> 302 + sesi; GET /profile -> 200, nama tampil', async () => {
     const r = await client.req('POST', '/register', {
-      form: { username: 'ciel', email: 'ciel@vayrei.test', password: 'pass1234' },
+      form: { username: 'ciel', email: 'ciel@ciel.test', password: 'pass1234' },
       jar: jarCiel,
     });
     assert.ok([301, 302, 303].includes(r.status), `register ${r.status}: ${r.text.slice(0, 200)}`);
@@ -292,8 +292,8 @@ function makeClient(port) {
     const p = await client.req('GET', '/profile', { jar: jarCiel });
     assert.strictEqual(p.status, 200, `profile ${p.status}`);
     assert.ok(p.text.includes('ciel'), 'nama tidak tampil di profil');
-    assert.ok(p.text.includes('ciel@vayrei.test'), 'email tidak tampil di profil');
-    const row = await db.getOne('SELECT * FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    assert.ok(p.text.includes('ciel@ciel.test'), 'email tidak tampil di profil');
+    const row = await db.getOne('SELECT * FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.ok(row, 'akun tidak tercatat di DB');
     assert.ok(!String(row.password).includes('pass1234'), 'password tersimpan plaintext!');
     assert.ok(String(row.password).includes(':'), 'password bukan format salt:hash');
@@ -301,7 +301,7 @@ function makeClient(port) {
 
   await check('POST /register email sama -> err=email-terpakai', async () => {
     const r = await client.req('POST', '/register', {
-      form: { username: 'ciel2', email: 'ciel@vayrei.test', password: 'pass1234' },
+      form: { username: 'ciel2', email: 'ciel@ciel.test', password: 'pass1234' },
     });
     assert.ok([301, 302, 303].includes(r.status), `status ${r.status}`);
     assert.ok(String(r.location).includes('err=email-terpakai'), `redirect ${r.location}`);
@@ -309,12 +309,12 @@ function makeClient(port) {
 
   await check('POST /login password salah -> err; password benar -> 302 + sesi', async () => {
     const wrong = await client.req('POST', '/login', {
-      form: { login: 'ciel@vayrei.test', password: 'salah123' },
+      form: { login: 'ciel@ciel.test', password: 'salah123' },
     });
     assert.ok(String(wrong.location).includes('err=email-atau-password-salah'), `redirect ${wrong.location}`);
     const jarLogin = makeJar();
     const r = await client.req('POST', '/login', {
-      form: { login: 'ciel@vayrei.test', password: 'pass1234' },
+      form: { login: 'ciel@ciel.test', password: 'pass1234' },
       jar: jarLogin,
     });
     assert.ok([301, 302, 303].includes(r.status), `login ${r.status}`);
@@ -373,7 +373,7 @@ function makeClient(port) {
   await check('POST /check-availability: username terpakai vs email baru', async () => {
     const taken = await client.req('POST', '/check-availability', { json: { type: 'username', value: 'ciel' } });
     assert.strictEqual(JSON.parse(taken.text).available, false, 'username ciel seharusnya terpakai');
-    const free = await client.req('POST', '/check-availability', { json: { type: 'email', value: 'baru@vayrei.test' } });
+    const free = await client.req('POST', '/check-availability', { json: { type: 'email', value: 'baru@ciel.test' } });
     assert.strictEqual(JSON.parse(free.text).available, true, 'email baru seharusnya tersedia');
   });
 
@@ -411,16 +411,16 @@ function makeClient(port) {
     invoicePaid = false;
     const pending = await client.req('GET', `/api/invoice/${depositRef}`, { jar: jarCiel });
     assert.strictEqual(JSON.parse(pending.text).status, 'pending');
-    let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 0, `saldo ${u.balance}`);
     invoicePaid = true;
     const paid = await client.req('GET', `/api/invoice/${depositRef}`, { jar: jarCiel });
     assert.strictEqual(JSON.parse(paid.text).status, 'paid');
-    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 20000, `saldo ${u.balance}`);
     const again = await client.req('GET', `/api/invoice/${depositRef}`, { jar: jarCiel });
     assert.strictEqual(JSON.parse(again.text).status, 'paid');
-    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 20000, `saldo ganda ${u.balance}`);
   });
 
@@ -437,16 +437,16 @@ function makeClient(port) {
     assert.strictEqual(payload.order.invoice_id, null, 'order saldo tidak boleh punya invoice');
     assert.strictEqual(payload.order.charged, 11000, `harga ${payload.order.charged}`);
     assert.ok(payload.order.accounts.length, 'akun tidak ada');
-    assert.strictEqual(payload.order.accounts[0].email, 'capcut@vayrei.test');
+    assert.strictEqual(payload.order.accounts[0].email, 'capcut@ciel.test');
     assert.strictEqual(premOrderCalls, before + 1, 'premOrder tidak dipanggil');
     orderId = payload.order.id;
     const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
     assert.ok(row, 'pesanan tidak tercatat di DB');
     assert.strictEqual(row.buyer_wa, '', `buyer_wa ${row.buyer_wa}`);
     assert.strictEqual(row.dongtube_product_id, 'dt-102');
-    const ciel = await db.getOne('SELECT id FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    const ciel = await db.getOne('SELECT id FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(row.user_id, ciel.id, `user_id ${row.user_id} bukan ${ciel.id}`);
-    const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 9000, `saldo ${u.balance}`);
   });
 
@@ -455,11 +455,11 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(!r.text.includes('—'), 'masih ada em dash di halaman order');
     assert.ok(r.text.includes('Dibayar pakai saldo'), 'tulisan saldo tidak ada');
-    assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil');
+    assert.ok(r.text.includes('capcut@ciel.test'), 'akun tidak tampil');
     assert.ok(!r.text.includes('/qris/test.png'), 'QR tidak boleh tampil');
     // Akun kedua tidak boleh melihat pesanan akun pertama.
     const reg = await client.req('POST', '/register', {
-      form: { username: 'budi', email: 'budi@vayrei.test', password: 'pass1234' },
+      form: { username: 'budi', email: 'budi@ciel.test', password: 'pass1234' },
       jar: jarBudi,
     });
     assert.ok([301, 302, 303].includes(reg.status), `register budi ${reg.status}`);
@@ -478,14 +478,14 @@ function makeClient(port) {
     assert.strictEqual(premOrderCalls, before, `premOrder dipanggil ulang (${premOrderCalls - before}x)`);
     const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
     assert.strictEqual(row.status, 'success');
-    assert.ok(String(row.account_json).includes('capcut@vayrei.test'), 'akun tidak tersimpan');
+    assert.ok(String(row.account_json).includes('capcut@ciel.test'), 'akun tidak tersimpan');
   });
 
   await check('POST /order saldo kurang -> 402, saldo tidak berubah', async () => {
     // Saldo tinggal 9000 < 11000 (harga CapCut varian 1).
     const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
     assert.strictEqual(r.status, 402, `status ${r.status}: ${r.text.slice(0, 200)}`);
-    const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    const u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 9000, `saldo berubah ${u.balance}`);
   });
 
@@ -494,7 +494,7 @@ function makeClient(port) {
     const ref = JSON.parse(dep.text).reference;
     const poll = await client.req('GET', `/api/invoice/${ref}`, { jar: jarCiel });
     assert.strictEqual(JSON.parse(poll.text).status, 'paid');
-    let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 29000, `saldo ${u.balance}`);
     premOrderShouldFail = true;
     const r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
@@ -504,7 +504,7 @@ function makeClient(port) {
     assert.ok(payload.success);
     assert.strictEqual(payload.order.status, 'failed', `status ${payload.order.status}`);
     assert.strictEqual(payload.refunded, true);
-    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 29000, `saldo tidak kembali ${u.balance}`);
   });
 
@@ -520,7 +520,7 @@ function makeClient(port) {
     const r = await client.req('GET', '/pesanan', { jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(!r.text.includes('—'), 'masih ada em dash di /pesanan');
-    assert.ok(r.text.includes('capcut@vayrei.test'), 'akun tidak tampil di /pesanan');
+    assert.ok(r.text.includes('capcut@ciel.test'), 'akun tidak tampil di /pesanan');
     const other = await client.req('GET', '/pesanan', { jar: jarBudi });
     assert.strictEqual(other.status, 200, `status ${other.status}`);
     assert.ok(other.text.includes('Belum ada pesanan'), 'akun lain seharusnya kosong');
@@ -539,13 +539,13 @@ function makeClient(port) {
     assert.ok(String(good.location).includes('ok=password'), `redirect ${good.location}`);
     const jarNew = makeJar();
     const loginNew = await client.req('POST', '/login', {
-      form: { login: 'ciel@vayrei.test', password: 'baru5678' },
+      form: { login: 'ciel@ciel.test', password: 'baru5678' },
       jar: jarNew,
     });
     assert.ok([301, 302, 303].includes(loginNew.status), `login baru ${loginNew.status}`);
     assert.ok(jarNew.cookies['connect.sid'], 'sesi password baru tidak dibuat');
     const loginOld = await client.req('POST', '/login', {
-      form: { login: 'ciel@vayrei.test', password: 'pass1234' },
+      form: { login: 'ciel@ciel.test', password: 'pass1234' },
     });
     assert.ok(String(loginOld.location).includes('err=email-atau-password-salah'), `password lama masih bisa masuk: ${loginOld.location}`);
   });
@@ -573,7 +573,7 @@ function makeClient(port) {
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
     assert.ok(!r.text.includes('—'), 'masih ada em dash di /admin');
     assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
-    assert.ok(r.text.includes('capcut@vayrei.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
+    assert.ok(r.text.includes('capcut@ciel.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
   });
 
   await check('Tautan /admin tidak muncul di mana pun (publik maupun akun biasa)', async () => {
@@ -588,10 +588,10 @@ function makeClient(port) {
   });
 
   await check('Sidebar menampilkan Admin bila akun ber-role admin', async () => {
-    await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@vayrei.test']);
+    await db.query("UPDATE web_users SET role='admin' WHERE email=?", ['budi@ciel.test']);
     const r = await client.req('GET', '/toko', { jar: jarBudi });
     assert.ok(r.text.includes('href="/admin"'), 'tautan Admin tidak tampil untuk akun admin');
-    await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@vayrei.test']);
+    await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
   await check('POST /admin/markup -> markup baru dipakai harga live', async () => {
@@ -654,7 +654,7 @@ function makeClient(port) {
     );
     const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [orderId]);
     assert.ok(row && row.status === 'success', 'data hilang setelah ensureTables ulang');
-    const user = await db.getOne('SELECT * FROM web_users WHERE email=?', ['ciel@vayrei.test']);
+    const user = await db.getOne('SELECT * FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.ok(user, 'akun hilang setelah ensureTables ulang');
   });
 

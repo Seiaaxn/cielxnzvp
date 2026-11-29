@@ -1,4 +1,4 @@
-# Vayrei Store
+# Ciel Store
 
 Toko aplikasi premium dengan akun pembeli: daftar/masuk dulu, isi saldo, lalu pilih produk dan tekan Order — akun terkirim otomatis. Pembayaran hanya memakai saldo (seperti alur OTP dulu). Tidak ada OTP — pesanan terikat akun yang masuk, dan riwayat pesanan tersimpan di akun.
 
@@ -8,7 +8,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 
 - Toko aplikasi premium: 51 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, dan filter instan. Tampilan kartu produk ala landing: ubin warna aplikasi + ubin ikon putih, lencana Instan, harga "mulai", tombol Order.
 - Warna aksen situs biru (`--brand` #2563eb, seperti landing); hijau dan kuning tidak dipakai untuk aksen (tombol Order WA, badge Instan, pil stok, tombol Isi Saldo, dan centang varian semuanya biru). Hijau hanya tersisa untuk status sukses/lunas.
-- Judul hero di beranda berputar (tagline berganti tiap 3,5 detik: "Nyari aplikasi premium? Murah, aman, dan terpercaya?", "Aplikasi premium, instan otomatis.", dst.) — tanpa awalan "Vayrei Store —".
+- Judul hero di beranda berputar (tagline berganti tiap 3,5 detik: "Nyari aplikasi premium? Murah, aman, dan terpercaya?", "Aplikasi premium, instan otomatis.", dst.) — tanpa awalan "Ciel Store —".
 - Deskripsi produk di halaman detail tertutup secara default (klik untuk membuka).
 - Meta Open Graph + Twitter Card di semua halaman (judul, deskripsi, `og:url`, gambar `public/img/og.jpg` 1600x900); tiap produk memakai judul dan deskripsi produknya sendiri.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
@@ -66,7 +66,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
 | PORT | tidak | Port HTTP internal, default 3002. Tidak dipakai di Vercel. |
-| SITE_NAME | tidak | Nama situs di judul dan footer, default Vayrei Store. |
+| SITE_NAME | tidak | Nama situs di judul dan footer, default Ciel Store. |
 | STORE_WA | tidak | Nomor WhatsApp admin/CS, default 6285863756942. |
 | DATABASE_URL | ya | Connection string Postgres Supabase (lihat "Database (Supabase)"). Tanpa ini server masuk mode perawatan 503. |
 | PAY2_API_KEY | ya | API key Dongtube (`https://dongtube.us.ci`) untuk invoice QRIS dan produk premium. Tidak menyentuh database. |
@@ -92,7 +92,7 @@ Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan le
 
 ```bash
 npm ci
-pm2 start server.js --name vayrei-store
+pm2 start server.js --name ciel-store
 pm2 save
 pm2 startup
 ```
@@ -101,17 +101,17 @@ Ikuti perintah yang dicetak `pm2 startup` supaya service ikut hidup lagi setelah
 
 ### systemd
 
-Berkas `/etc/systemd/system/vayrei-store.service`:
+Berkas `/etc/systemd/system/ciel-store.service`:
 
 ```ini
 [Unit]
-Description=Vayrei Store website
+Description=Ciel Store website
 After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/opt/vayrei-store
-EnvironmentFile=/opt/vayrei-store/.env
+WorkingDirectory=/opt/ciel-store
+EnvironmentFile=/opt/ciel-store/.env
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 User=www-data
@@ -124,7 +124,7 @@ User di `User=` cukup punya akses baca tulis ke folder proyek. Tidak ada file da
 
 ```bash
 systemctl daemon-reload
-systemctl enable --now vayrei-store
+systemctl enable --now ciel-store
 ```
 
 ### nginx
@@ -193,7 +193,7 @@ Terakhir, deploy lewat tombol di dashboard atau `vercel --prod`. Dua hal yang be
 ## Struktur berkas
 
 ```text
-vayrei-store/
+ciel-store/
 ├── server.js            rute, akun (login wajib), checkout, QRIS, admin Basic Auth, gerbang perawatan, entry VPS dan Vercel
 ├── lib/
 │   ├── db.js            klien Postgres (Supabase), seluruh akses database lewat driver pg

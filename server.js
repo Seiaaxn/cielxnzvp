@@ -9,7 +9,7 @@ const pay2 = require('./lib/pay2');
 const { PRODUCTS, CATEGORIES, minPrice, hasInstant, instantStock, byId: productById } = require('./lib/products');
 const { loadPremiumCatalog, matchVariant, fetchLiveCatalog } = require('./lib/premium');
 
-/* Vayrei Store — toko aplikasi premium dengan akun pembeli.
+/* Ciel Store — toko aplikasi premium dengan akun pembeli.
    Modelnya login wajib sebelum order, mirip toko di screenshot referensi:
    daftar/masuk -> pilih produk -> pilih paket -> isi nomor WhatsApp ->
    bayar QRIS -> akun tampil otomatis begitu lunas. Tidak ada isi saldo
@@ -184,7 +184,7 @@ function attemptOk(bucket, max, windowMs) {
 
 app.use((req, res, next) => {
   res.locals.settings = {
-    name: process.env.SITE_NAME || 'Vayrei Store',
+    name: process.env.SITE_NAME || 'Ciel Store',
     description: 'Toko aplikasi premium. Isi saldo, tekan Order, akun terkirim otomatis.',
     logoUrl: '',
     wa: String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942',
@@ -299,7 +299,7 @@ function requireBasicAdmin(req, res, next) {
     } catch (e) { ok = false; }
   }
   if (!ok) {
-    res.set('WWW-Authenticate', 'Basic realm="Vayrei Store Admin"');
+    res.set('WWW-Authenticate', 'Basic realm="Ciel Store Admin"');
     return res.status(401).type('html').send('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Admin</title></head><body><h1>Perlu login admin</h1><p>Masukkan username dan password admin.</p></body></html>');
   }
   next();
@@ -385,7 +385,7 @@ async function placeOrder(rawInput, userId) {
   if (!variant) throw fail(404, 'Varian tidak ditemukan.');
   const wa = ''; // tidak ada lagi nomor WhatsApp pembeli — pesanan terikat akun
   const storeWa = String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942';
-  const manualText = `Halo Vayrei Store, saya mau order ${product.name} ${variant.label}`;
+  const manualText = `Halo Ciel Store, saya mau order ${product.name} ${variant.label}`;
 
   const markup = await getMarkup();
   let live;
@@ -829,7 +829,7 @@ const ready = (async () => {
       // sampai ada percobaan koneksi yang berhasil.
       console.error(`[db] mode perawatan aktif: koneksi Supabase gagal (${e && e.message}). Semua permintaan ditolak sampai pulih.`);
       if (require.main === module) {
-        app.listen(PORT, () => console.log(`Vayrei Store mode perawatan di http://localhost:${PORT}`));
+        app.listen(PORT, () => console.log(`Ciel Store mode perawatan di http://localhost:${PORT}`));
       }
       return;
     }
@@ -843,7 +843,7 @@ const ready = (async () => {
   // function dan Vercel memanggilnya langsung; gerbang di awal menunggu boot.
   // node server.js di VPS tetap seperti biasa.
   if (require.main === module) {
-    app.listen(PORT, () => console.log(`Vayrei Store running on http://localhost:${PORT}`));
+    app.listen(PORT, () => console.log(`Ciel Store running on http://localhost:${PORT}`));
   }
 })();
 // Pasang penangkap kosong: request pertama bisa meng-await ready setelah
