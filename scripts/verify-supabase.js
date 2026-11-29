@@ -119,7 +119,7 @@ function makeClient(port) {
     });
     if (opts.jar) applyJar(opts.jar, res);
     const text = await res.text();
-    return { status: res.status, text, location: res.headers.get('location') };
+    return { status: res.status, text, location: res.headers.get('location'), robots: res.headers.get('x-robots-tag') };
   }
   return { req };
 }
@@ -452,10 +452,28 @@ function makeClient(port) {
   await check('GET /admin tanpa auth -> 401; dengan Basic Auth -> 200', async () => {
     const noAuth = await client.req('GET', '/admin');
     assert.strictEqual(noAuth.status, 401, `tanpa auth ${noAuth.status}`);
+    assert.ok(String(noAuth.robots || '').includes('noindex'), 'admin tanpa noindex');
+    // Akun biasa yang sudah masuk tetap tidak boleh membuka /admin.
+    const biasa = await client.req('GET', '/admin', { jar: jarBudi });
+    assert.strictEqual(biasa.status, 401, `akun biasa masuk admin: ${biasa.status}`);
+    const biasaPost = await client.req('POST', '/admin/markup', { form: { markup: '30' }, jar: jarBudi });
+    assert.strictEqual(biasaPost.status, 401, `akun biasa ubah markup: ${biasaPost.status}`);
     const r = await client.req('GET', '/admin', { headers: { Authorization: basicAuth } });
     assert.strictEqual(r.status, 200, `admin ${r.status}`);
+    assert.ok(String(r.robots || '').includes('noindex'), 'admin (200) tanpa noindex');
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
     assert.ok(r.text.includes('capcut@vayrei.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
+  });
+
+  await check('Tautan /admin tidak muncul di mana pun (publik maupun akun biasa)', async () => {
+    for (const p of ['/', '/toko', '/produk/capcut', '/cara-order', '/terms']) {
+      const r = await client.req('GET', p);
+      assert.ok(!r.text.includes('href="/admin"'), `tautan /admin tampil di ${p}`);
+    }
+    for (const p of ['/toko', '/produk/capcut', '/pesanan']) {
+      const r = await client.req('GET', p, { jar: jarBudi });
+      assert.ok(!r.text.includes('href="/admin"'), `tautan /admin tampil di ${p} (akun biasa)`);
+    }
   });
 
   await check('POST /admin/markup -> markup baru dipakai harga live', async () => {

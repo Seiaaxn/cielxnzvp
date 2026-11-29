@@ -277,6 +277,9 @@ function timingSafeEq(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 function requireBasicAdmin(req, res, next) {
+  // Panel admin tidak ditautkan di mana pun dan tidak boleh terindeks mesin
+  // pencari: hanya yang tahu alamatnya + kredensial Basic Auth yang bisa masuk.
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   const adminUser = (process.env.ADMIN_USERNAME || 'admin').trim();
   const adminPass = String(process.env.ADMIN_PASSWORD || '');
   const h = req.get('Authorization') || '';

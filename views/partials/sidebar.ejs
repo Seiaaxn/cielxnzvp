@@ -68,9 +68,6 @@
     <% if (user) { %>
       <a href="/deposit" data-nav="deposit" class="side-link"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
       <a href="/profile" data-nav="profile" class="side-link"><i class="fa-solid fa-user"></i> Profil</a>
-      <% if (user.role === 'admin') { %>
-        <a href="/admin" data-nav="admin" class="side-link"><i class="fa-solid fa-gauge-high"></i> Admin</a>
-      <% } %>
     <% } %>
     <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/40">Bantuan</p>
     <a href="/terms" data-nav="terms" class="side-link"><i class="fa-solid fa-file-lines"></i> Syarat &amp; Ketentuan</a>
@@ -109,7 +106,6 @@
   else if (path === '/cara-order') key = 'cara-order';
   else if (path === '/deposit') key = 'deposit';
   else if (path === '/profile') key = 'profile';
-  else if (path === '/admin') key = 'admin';
   else if (path === '/terms') key = 'terms';
   sidebar.querySelectorAll('[data-nav]').forEach(function (a) {
     if (a.dataset.nav === key) a.classList.add('is-active');

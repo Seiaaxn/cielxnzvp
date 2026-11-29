@@ -13,7 +13,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 - Harga jual live dari modal Dongtube + markup (default 30%, diatur dari panel admin), dibulatkan ke atas ke Rp500.
 - Produk non-instan dipesan manual lewat WhatsApp admin.
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
-- Panel admin (HTTP Basic Auth): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim.
+- Panel admin (HTTP Basic Auth): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim. Panel tidak ditautkan di navigasi maupun footer — hanya bisa dibuka lewat alamat `/admin` langsung dengan kredensial admin; akun biasa (yang masuk lewat login toko) selalu ditolak 401, dan halaman admin dikirim dengan header `X-Robots-Tag: noindex, nofollow`.
 - Responsif dengan navigasi samping: di desktop sidebar tetap di kiri (Beranda, Toko, Pesanan, Cara order, Isi Saldo, Profil), di HP jadi drawer dari tombol hamburger di bar atas. Konten memakai lebar penuh di HP/tablet (padding 12px, tanpa kunci 480px di tengah layar) dan baru dibatasi max 1152px di desktop; sidebar hitam seperti referensi.
 
 ## Kebutuhan
