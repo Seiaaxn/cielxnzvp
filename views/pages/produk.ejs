@@ -1,34 +1,34 @@
 <%- include('../partials/header', { title: product.name })%>
 
 <style>
-  .step { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; }
-  .step-n { width: 42px; height: 42px; border-radius: 999px; background: #f4f6fa; color: #0b0b0d; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0; }
-  .step h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-  .variant-btn { position: relative; text-align: left; padding: 16px 16px 14px; border-radius: 20px; background: var(--surface); border: 2px solid var(--border-1); transition: all .2s ease; }
+  .step { display: flex; align-items: center; gap: 12px; margin: 22px 0 12px; }
+  .step-n { width: 30px; height: 30px; border-radius: 999px; background: #f4f6fa; color: #0b0b0d; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .step h2 { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .variant-btn { position: relative; text-align: left; padding: 12px 12px 11px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border-1); transition: all .2s ease; }
   .variant-btn.is-selected { background: #5f4a12; border-color: #fff; }
   .variant-btn.is-selected .v-sub { color: rgba(255,255,255,.55); }
-  .v-radio { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 999px; border: 2px solid var(--border-1); display: flex; align-items: center; justify-content: center; }
+  .v-radio { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--border-1); display: flex; align-items: center; justify-content: center; }
   .variant-btn.is-selected .v-radio { background: #facc15; border-color: #facc15; }
-  .variant-btn.is-selected .v-radio::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 14px; color: #1a1400; }
+  .variant-btn.is-selected .v-radio::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; color: #1a1400; }
   .desc-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; margin-top: 16px; }
-  .desc-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px; border-bottom: 1px solid var(--border-1); font-weight: 800; font-size: 14px; letter-spacing: .04em; }
+  .desc-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-1); font-weight: 800; font-size: 12px; letter-spacing: .04em; }
   .desc-card summary::-webkit-details-marker { display: none; }
   .desc-card[open] summary i { transform: rotate(180deg); }
-  .desc-card ul { padding: 18px 22px 20px 40px; list-style: disc; font-size: 15px; line-height: 1.5; color: var(--text-2); }
-  .desc-card li { padding: 6px 0; }
+  .desc-card ul { padding: 12px 16px 14px 32px; list-style: disc; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+  .desc-card li { padding: 3px 0; }
   .desc-card li.hl { color: #22c55e; font-weight: 700; }
-  .total-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 14px 14px 14px 22px; border-radius: 26px; background: #0a3d22; border: 1px solid rgba(34,197,94,.25); }
-  .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 34px; border-radius: 999px; background: #16a34a; color: #fff; font-weight: 800; font-size: 17px; transition: filter .2s ease; }
+  .total-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 10px 10px 10px 18px; border-radius: 22px; background: #0a3d22; border: 1px solid rgba(34,197,94,.25); }
+  .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 26px; border-radius: 999px; background: #16a34a; color: #fff; font-weight: 800; font-size: 14px; transition: filter .2s ease; }
   .btn-pill:hover { filter: brightness(1.1); }
   .btn-pill:disabled { opacity: .6; }
-  .prod-icon { width: 92px; height: 92px; border-radius: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  .prod-icon { width: 68px; height: 68px; border-radius: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(120% 90% at 50% 105%, #f2f7ff 0%, #cfe0fc 50%, #b5cdf7 100%); border: 2px solid rgba(255,255,255,.7); box-shadow: 0 10px 24px -8px rgba(30,60,140,.5); }
   .prod-icon > span { width: 62%; aspect-ratio: 1; border-radius: 22%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(80,130,230,.4); overflow: hidden; }
   .prod-icon img { width: 74%; height: 74%; object-fit: contain; }
 </style>
 
 <div class="page-wrap max-w-[480px] md:max-w-3xl mx-auto">
-  <a href="/toko" class="inline-flex items-center gap-2 text-[16px] font-bold ink mb-5"><i class="fas fa-chevron-left text-[13px]"></i> Produk</a>
+  <a href="/toko" class="inline-flex items-center gap-2 text-[13px] font-bold ink mb-4"><i class="fas fa-chevron-left text-[11px]"></i> Produk</a>
 
   <div class="flex items-center gap-4">
     <div class="prod-icon">
@@ -39,8 +39,8 @@
       <% } %>
     </div>
     <div class="min-w-0">
-      <h1 class="text-[30px] font-extrabold tracking-tight ink leading-tight"><%= product.name %></h1>
-      <p class="text-[13px] font-semibold mt-1" style="color:var(--text-3)"><%= product.cat %></p>
+      <h1 class="text-[21px] font-extrabold tracking-tight ink leading-tight"><%= product.name %></h1>
+      <p class="text-[12px] font-semibold mt-0.5" style="color:var(--text-3)"><%= product.cat %></p>
     </div>
   </div>
 
@@ -53,15 +53,15 @@
     %>
       <button type="button" class="variant-btn" data-index="<%= i %>" data-manual="<%= manual ? '1' : '0' %>" data-price="<%= price %>" data-label="<%= v.label %>" data-note="<%= v.note || '' %>">
         <span class="v-radio"></span>
-        <span class="block pr-10 text-[17px] font-extrabold ink leading-snug"><%= v.label %></span>
-        <span class="block text-[22px] font-extrabold ink mt-1.5">Rp<%= price.toLocaleString('id-ID') %></span>
-        <span class="v-sub block text-[13px] font-semibold mt-1" style="color:var(--text-3)"><%= v.instant ? ('Instan' + (stock !== null ? ' · Stok ' + stock : '')) : 'Diproses admin' %></span>
+        <span class="block pr-7 text-[13px] font-bold ink leading-snug"><%= v.label %></span>
+        <span class="block text-[16px] font-extrabold ink mt-1">Rp<%= price.toLocaleString('id-ID') %></span>
+        <span class="v-sub block text-[11px] font-semibold mt-0.5" style="color:var(--text-3)"><%= v.instant ? ('Instan' + (stock !== null ? ' · Stok ' + stock : '')) : 'Diproses admin' %></span>
       </button>
     <% }) %>
   </div>
 
   <details class="desc-card" open>
-    <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[15px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
+    <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[12px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
     <ul>
       <li class="hl"><%= product.desc %></li>
       <li><%= product.warranty %></li>
@@ -72,8 +72,8 @@
 
   <div class="total-bar">
     <div>
-      <p class="text-[13px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
-      <p id="totalPrice" class="text-[26px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
+      <p class="text-[11px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
+      <p id="totalPrice" class="text-[19px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
     </div>
     <% if (!user) { %>
       <a href="/login?next=/produk/<%= product.id %>" class="btn-pill">Masuk</a>
