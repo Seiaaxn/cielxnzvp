@@ -315,6 +315,7 @@ function makeClient(port) {
     assert.ok(r.text.includes('Saldo kamu'), 'saldo tidak tampil');
     assert.ok(r.text.includes('id="buyBtn"'), 'tombol Order tidak tampil');
     assert.ok(!r.text.includes('Pembayaran hanya memakai saldo'), 'catatan pembayaran saldo masih ada di detail produk');
+    assert.ok(!r.text.includes('Produk ini diproses manual'), 'catatan manual masih ada di detail produk');
   });
 
   await check('GET /produk/youtube (manual saja) -> hanya Order WA, tanpa Order saldo / ajakan masuk / saldo', async () => {
@@ -326,7 +327,8 @@ function makeClient(port) {
     assert.ok(!r.text.includes('id="loginBtn"'), 'ajakan masuk tampil di produk manual');
     assert.ok(!r.text.includes('Masuk dulu'), 'ajakan masuk tampil di produk manual');
     assert.ok(!r.text.includes('Saldo kamu'), 'strip saldo tampil di produk manual');
-    assert.ok(r.text.includes('id="noteManual"'), 'catatan manual tidak tampil');
+    assert.ok(!r.text.includes('id="noteManual"'), 'catatan manual masih ada di detail produk');
+    assert.ok(!r.text.includes('Produk ini diproses manual'), 'teks catatan manual masih ada di detail produk');
     assert.ok(!r.text.includes('id="noteSaldo"'), 'catatan saldo tampil di produk manual');
     assert.ok(r.text.includes('id="trustManual"'), 'trust manual tidak tampil');
     assert.ok(!r.text.includes('id="trustInstant"'), 'trust instan tampil di produk manual');

@@ -127,9 +127,6 @@
   </div>
   <% } %>
 
-  <% if (product.variants.some((v) => !v.instant)) { %>
-  <p id="noteManual" class="hidden text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Produk ini diproses manual — tekan Order WA dan lanjutkan pembayaran lewat WhatsApp dengan admin. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
-  <% } %>
 </div>
 
 <script>
@@ -146,8 +143,6 @@
   var loginBtn = document.getElementById('loginBtn');
   var saldoStrip = document.getElementById('saldoStrip');
   var loginNotice = document.getElementById('loginNotice');
-  var noteSaldo = document.getElementById('noteSaldo');
-  var noteManual = document.getElementById('noteManual');
   var trustInstant = document.getElementById('trustInstant');
   var trustManual = document.getElementById('trustManual');
   var errBox = document.getElementById('orderError');
@@ -177,8 +172,6 @@
     }
     if (saldoStrip) saldoStrip.classList.toggle('hidden', v.manual);
     if (loginNotice) loginNotice.classList.toggle('hidden', v.manual);
-    if (noteSaldo) noteSaldo.classList.toggle('hidden', v.manual);
-    if (noteManual) noteManual.classList.toggle('hidden', !v.manual);
     if (trustInstant) trustInstant.classList.toggle('hidden', v.manual);
     if (trustManual) trustManual.classList.toggle('hidden', !v.manual);
   }
