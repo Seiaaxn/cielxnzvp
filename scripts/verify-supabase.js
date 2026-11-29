@@ -156,6 +156,7 @@ function makeClient(port) {
     assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk populer tidak tampil');
     assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
+    assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
     assert.ok(r.text.includes('href="/login"'), 'tidak ada tautan Masuk');
@@ -178,6 +179,7 @@ function makeClient(port) {
     assert.ok(toko.text.includes('property="og:title" content="Toko - Vayrei Store"'), 'og:title toko salah');
     assert.ok(toko.text.includes('background: var(--brand)'), 'chip aktif tidak biru');
     assert.ok(toko.text.includes('bg-blue-100 text-blue-700'), 'badge Instan tidak biru');
+    assert.ok(toko.text.includes('animate-ping'), 'lingkaran stok tidak berkedip');
     assert.ok(!toko.text.includes('rounded-full bg-amber-100 text-amber-700'), 'masih ada badge kuning di toko');
     assert.ok(!toko.text.includes('bg-emerald-50 text-emerald-700'), 'masih ada pil stok hijau di toko');
     const prod = await client.req('GET', '/produk/capcut');
@@ -189,9 +191,20 @@ function makeClient(port) {
     const r = await client.req('GET', '/toko');
     assert.strictEqual(r.status, 200, `status ${r.status}`);
     assert.ok(r.text.includes('Toko Aplikasi Premium'), 'hero tidak tampil');
+    assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di hero');
+    assert.ok(r.text.includes('Proses Otomatis 24 Jam'), 'pil hero tidak tampil');
+    assert.ok(r.text.includes('Bayar Pakai Saldo'), 'centang hero tidak tampil');
+    assert.ok(r.text.includes('fa-layer-group'), 'ikon chip Semua tidak tampil');
+    assert.ok(r.text.includes('fa-wand-magic-sparkles'), 'ikon chip kategori tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');
     assert.ok(r.text.includes('Instan'), 'badge Instan tidak tampil');
-    assert.ok(r.text.includes('rounded-[16px] h-[104px]'), 'ubin produk ala landing tidak tampil');
+    assert.ok(r.text.includes('class="p-top"'), 'area logo kartu ala ditopup tidak tampil');
+    assert.ok(r.text.includes('class="p-body"'), 'badan kartu ala ditopup tidak tampil');
+    assert.ok(r.text.includes('Mulai Rp'), 'harga kartu tidak tampil');
+    assert.ok(!r.text.includes('class="btn-order"'), 'tombol Order masih ada di kartu');
+    assert.ok(r.text.includes('/assets/icon/hmavpn.svg'), 'logo HMA VPN tidak tampil');
+    assert.ok(r.text.includes('/assets/icon/drakorid.svg'), 'logo Drakor ID tidak tampil');
+    assert.ok(r.text.includes('/assets/icon/allinone.svg'), 'logo All In One Drama tidak tampil');
     assert.ok(!r.text.includes('podium'), 'panggung kaca lama masih ada');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
     assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
