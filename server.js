@@ -320,7 +320,13 @@ async function creditBalance(userId, amount) {
    terpotong — saldo kembali penuh otomatis). Pesanan selalu terikat akun
    pembeli (user_id); kolom buyer_wa dipertahankan kosong untuk
    kompatibilitas baris lama. */
-const PREM_PROCESSING = ['processing'];
+/* Status pesanan yang masih berjalan dan harus terus dipantau ke provider.
+   Docs Dongtube (dongtube.us.ci/docs, "Dongtube Premium"): pesanan baru
+   berstatus submitting / submission_unknown / pending, BUKAN 'processing'
+   ('processing' hanya status internal lama yang dipakai saat insert).
+   Bila hanya 'processing' yang dipantau, pesanan live yang berstatus
+   pending tidak pernah dicek lagi dan akunnya tidak pernah tampil. */
+const PREM_PROCESSING = ['processing', 'submitting', 'submission_unknown', 'pending'];
 const waUrl = (wa, text) => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
 
 function premOrderShape(row) {
@@ -487,7 +493,7 @@ async function refreshPremOrder(row) {
    lalu kembalikan bentuk pesanan terbaru. Tidak ada lagi invoice QRIS
    per order — semua pesanan sudah lunas via saldo saat dibuat. */
 async function advanceOrder(row) {
-  if (row.status === 'processing') return refreshPremOrder(row);
+  if (PREM_PROCESSING.includes(row.status)) return refreshPremOrder(row);
   return row;
 }
 
@@ -738,7 +744,7 @@ app.post('/order', requireAuthJson, async (req, res) => {
 app.get('/order/:id', requireAuth, async (req, res) => {
   const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=? AND user_id=?', [Number(req.params.id) || 0, res.locals.user.id]);
   if (!row) return res.status(404).type('html').send(notFoundPage());
-  if (row.status === 'processing') await advanceOrder(row);
+  if (PREM_PROCESSING.includes(row.status)) await advanceOrder(row);
   res.render('pages/order', {
     title: 'Pembayaran',
     hideBottomNav: true,

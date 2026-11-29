@@ -16,10 +16,10 @@
   <% } else { %>
     <div class="grid gap-3">
       <% orders.forEach((order, index) => {
-        const statuses = { awaiting_payment:['Menunggu pembayaran','bg-amber-50 text-amber-700'], processing:['Diproses','bg-blue-50 text-blue-700'], success:['Akun terkirim','bg-emerald-50 text-emerald-600'], failed:['Gagal','bg-red-50 text-red-600'], expired:['Kadaluarsa','bg-slate-100 text-slate-600'] };
+        const statuses = { awaiting_payment:['Menunggu pembayaran','bg-amber-50 text-amber-700'], processing:['Diproses','bg-blue-50 text-blue-700'], submitting:['Diproses','bg-blue-50 text-blue-700'], submission_unknown:['Diproses','bg-blue-50 text-blue-700'], pending:['Diproses','bg-blue-50 text-blue-700'], success:['Akun terkirim','bg-emerald-50 text-emerald-600'], failed:['Gagal','bg-red-50 text-red-600'], expired:['Kadaluarsa','bg-slate-100 text-slate-600'] };
         const [label, style] = statuses[order.status] || [order.status, 'bg-slate-100 text-slate-600'];
       %>
-        <article class="bg-white rounded-[20px] p-4 shadow-soft border border-white" data-order-id="<%= order.id %>" data-status="<%= order.status %>" data-auto-poll="<%= (order.status === 'awaiting_payment' || order.status === 'processing') && index < 5 ? 'true' : 'false' %>">
+        <article class="bg-white rounded-[20px] p-4 shadow-soft border border-white" data-order-id="<%= order.id %>" data-status="<%= order.status %>" data-auto-poll="<%= (order.status === 'awaiting_payment' || order.status === 'processing' || order.status === 'submitting' || order.status === 'submission_unknown' || order.status === 'pending') && index < 5 ? 'true' : 'false' %>">
           <div class="flex justify-between gap-3">
             <div class="min-w-0">
               <h2 class="text-[13px] font-bold text-slate-800"><%= order.product_name %></h2>
@@ -90,7 +90,7 @@ if (premPollers.length) {
   var premCycle = setInterval(function () {
     if (document.hidden) return;
     premPollers.forEach(function (item) { if (item.card.isConnected) item.refresh(); });
-    if (!premPollers.some(function (item) { return item.card.isConnected && (item.card.dataset.status === 'awaiting_payment' || item.card.dataset.status === 'processing'); })) clearInterval(premCycle);
+    if (!premPollers.some(function (item) { return item.card.isConnected && (item.card.dataset.status === 'awaiting_payment' || item.card.dataset.status === 'processing' || item.card.dataset.status === 'submitting' || item.card.dataset.status === 'submission_unknown' || item.card.dataset.status === 'pending'); })) clearInterval(premCycle);
   }, 20000);
   premPollers.forEach(function (item) { item.refresh(); });
 }

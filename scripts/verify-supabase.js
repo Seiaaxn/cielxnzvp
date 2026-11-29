@@ -43,6 +43,7 @@ let invoicePaid = false;
 let invoiceSeq = 0;
 let premOrderCalls = 0;
 let premOrderShouldFail = false;
+let premOrderStatus = 'success';
 pay2.premProducts = async () => ({
   products: [{ id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' }],
 });
@@ -60,8 +61,8 @@ pay2.premOrder = async () => {
   if (premOrderShouldFail) throw new Error('provider down (stub)');
   return {
     order: {
-      _id: 'prem-1', status: 'success',
-      accounts: [{ email: 'capcut@ciel.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }],
+      _id: 'prem-1', status: premOrderStatus,
+      accounts: premOrderStatus === 'success' ? [{ email: 'capcut@ciel.test', password: 'rahasia123', cara_login: 'Login dengan email di atas' }] : [],
     },
   };
 };
@@ -509,6 +510,41 @@ function makeClient(port) {
     assert.strictEqual(payload.refunded, true);
     u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
     assert.strictEqual(Number(u.balance), 29000, `saldo tidak kembali ${u.balance}`);
+  });
+
+  await check('POST /order instan pending (status provider) -> poll /order/:id/status sampai success + akun tampil', async () => {
+    // Docs Dongtube: pesanan baru berstatus submitting/submission_unknown/
+    // pending (BUKAN 'processing') — polling harus tetap mengejarnya sampai
+    // success, bukan berhenti di pending.
+    premOrderStatus = 'pending';
+    let r;
+    try {
+      r = await client.req('POST', '/order', { json: { product_id: 'capcut', variant_index: 1 }, jar: jarCiel });
+    } finally {
+      premOrderStatus = 'success';
+    }
+    assert.strictEqual(r.status, 200, `order ${r.status}: ${r.text.slice(0, 300)}`);
+    const payload = JSON.parse(r.text);
+    assert.ok(payload.success);
+    assert.strictEqual(payload.order.status, 'pending', `status ${payload.order.status}`);
+    assert.strictEqual(payload.order.accounts.length, 0, 'akun sudah ada padahal masih pending');
+    const pendingId = payload.order.id;
+    let u = await db.getOne('SELECT balance FROM web_users WHERE email=?', ['ciel@ciel.test']);
+    assert.strictEqual(Number(u.balance), 18000, `saldo ${u.balance}`);
+    // /pesanan menampilkan label Diproses untuk status pending.
+    const list = await client.req('GET', '/pesanan', { jar: jarCiel });
+    assert.strictEqual(list.status, 200, `pesanan ${list.status}`);
+    assert.ok(list.text.includes('Diproses'), 'label Diproses tidak tampil untuk status pending');
+    // Poll status: premStatus (stub) mengembalikan success + akun.
+    const s = await client.req('GET', `/order/${pendingId}/status`, { jar: jarCiel });
+    assert.strictEqual(s.status, 200, `poll ${s.status}`);
+    const sp = JSON.parse(s.text);
+    assert.strictEqual(sp.order.status, 'success', `status sesudah poll ${sp.order.status}`);
+    assert.ok(sp.order.accounts.length, 'akun tidak muncul sesudah poll');
+    assert.strictEqual(sp.order.accounts[0].email, 'capcut@ciel.test');
+    const row = await db.getOne('SELECT * FROM web_prem_orders WHERE id=?', [pendingId]);
+    assert.strictEqual(row.status, 'success');
+    assert.ok(String(row.account_json).includes('capcut@ciel.test'), 'akun tidak tersimpan');
   });
 
   await check('GET /produk/:id (login) tampilkan saldo, tanpa input WA', async () => {

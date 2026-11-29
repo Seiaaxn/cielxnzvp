@@ -40,6 +40,9 @@
   var failBox = document.getElementById('failBox');
   var labels = {
     processing: ['Diproses', 'bg-blue-50 text-blue-700'],
+    submitting: ['Diproses', 'bg-blue-50 text-blue-700'],
+    submission_unknown: ['Diproses', 'bg-blue-50 text-blue-700'],
+    pending: ['Diproses', 'bg-blue-50 text-blue-700'],
     success: ['Akun terkirim', 'bg-emerald-50 text-emerald-600'],
     failed: ['Gagal', 'bg-red-50 text-red-600']
   };
@@ -85,7 +88,7 @@
     }
   }
   render(order);
-  if (order.status === 'processing') {
+  if (['processing', 'submitting', 'submission_unknown', 'pending'].indexOf(order.status) !== -1) {
     var tries = 0;
     var timer = setInterval(async function () {
       tries += 1;
