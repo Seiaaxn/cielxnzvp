@@ -352,6 +352,8 @@ function makeClient(port) {
     assert.ok(!r.text.includes('id="noteSaldo"'), 'catatan saldo tampil di produk manual');
     assert.ok(r.text.includes('id="trustManual"'), 'trust manual tidak tampil');
     assert.ok(!r.text.includes('id="trustInstant"'), 'trust instan tampil di produk manual');
+    assert.ok(r.text.includes('mau order aplikasi '), 'teks WA order baru tidak ada di detail produk');
+    assert.ok(!r.text.includes('saya mau order'), 'teks WA order lama masih ada di detail produk');
     // Saat sudah masuk pun tetap tidak ada tombol Order saldo.
     const l = await client.req('GET', '/produk/youtube', { jar: jarCiel });
     assert.strictEqual(l.status, 200, `status login ${l.status}`);

@@ -380,7 +380,7 @@ async function placeOrder(rawInput, userId) {
   if (!variant) throw fail(404, 'Varian tidak ditemukan.');
   const wa = ''; // tidak ada lagi nomor WhatsApp pembeli — pesanan terikat akun
   const storeWa = String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942';
-  const manualText = `Halo Ciel Store, saya mau order ${product.name} ${variant.label}`;
+  const manualText = `mau order aplikasi ${product.name} ${variant.label}`;
 
   const markup = await getMarkup();
   let live;
