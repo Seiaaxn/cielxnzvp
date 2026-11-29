@@ -146,21 +146,30 @@ function makeClient(port) {
   const jarCiel = makeJar();
   const jarBudi = makeJar();
 
-  await check('GET / -> 200, berisi Vayrei Store + CapCut Pro, tanpa jejak OTP, ada Masuk/Daftar', async () => {
+  await check('GET / -> 200, landing: hero + Populer di Toko + sidebar, tanpa jejak OTP', async () => {
     const r = await client.req('GET', '/');
     assert.strictEqual(r.status, 200);
     assert.ok(r.text.includes('Vayrei Store'), 'tidak ada teks Vayrei Store');
-    assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');
+    assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
+    assert.ok(r.text.includes('CapCut Pro'), 'produk populer tidak tampil');
+    assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
     assert.ok(r.text.includes('href="/login"'), 'tidak ada tautan Masuk');
     assert.ok(r.text.includes('href="/register"'), 'tidak ada tautan Daftar');
+    assert.ok(r.text.includes('Beranda'), 'menu Beranda tidak ada');
+    assert.ok(r.text.includes('data-nav="toko"'), 'menu Toko tidak ada');
+    assert.ok(r.text.includes('Cara Order'), 'menu Cara Order tidak ada');
   });
 
-  await check('GET /toko -> redirect ke /', async () => {
+  await check('GET /toko -> 200, produk + badge Instan + pencarian + sidebar, tanpa bottom nav', async () => {
     const r = await client.req('GET', '/toko');
-    assert.ok([301, 302, 303].includes(r.status), `status ${r.status}`);
-    assert.strictEqual(r.location, '/');
+    assert.strictEqual(r.status, 200, `status ${r.status}`);
+    assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');
+    assert.ok(r.text.includes('Instan'), 'badge Instan tidak tampil');
+    assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
+    assert.ok(r.text.includes('data-nav="toko"'), 'sidebar tidak tampil');
+    assert.ok(!r.text.includes('bottom-nav'), 'bottom nav masih ada');
   });
 
   await check('GET /login + GET /register -> 200, form tampil', async () => {

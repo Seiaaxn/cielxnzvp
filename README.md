@@ -14,7 +14,7 @@ Kodenya satu proses Node.js: Express dengan template EJS yang dirender di server
 - Produk non-instan dipesan manual lewat WhatsApp admin.
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
 - Panel admin (HTTP Basic Auth): ringkasan penjualan, markup, daftar pesanan beserta akun yang terkirim.
-- Responsif dengan navigasi bawah 3 tab untuk layar HP: Toko, Pesanan, Cara order. Konten memakai lebar penuh di HP/tablet (padding 12px, tanpa kunci 480px di tengah layar) dan baru dibatasi max 1152px di desktop; navbar hitam seperti referensi.
+- Responsif dengan navigasi samping: di desktop sidebar tetap di kiri (Beranda, Toko, Pesanan, Cara order, Isi Saldo, Profil), di HP jadi drawer dari tombol hamburger di bar atas. Konten memakai lebar penuh di HP/tablet (padding 12px, tanpa kunci 480px di tengah layar) dan baru dibatasi max 1152px di desktop; sidebar hitam seperti referensi.
 
 ## Kebutuhan
 
@@ -197,8 +197,8 @@ vayrei-store/
 │   ├── premium.js       harga jual (modal + markup), pencocokan varian instan ke katalog live
 │   └── products.js      katalog 51 aplikasi premium
 ├── views/
-│   ├── partials/        header, footer, bottom_nav (3 tab), tokens (tema), motion (animasi)
-│   └── pages/           toko, produk, order (QRIS), pesanan, cara-order, terms, admin, login, register, profile, deposit
+│   ├── partials/        header, footer, sidebar (navigasi samping), tokens (tema), motion (animasi)
+│   └── pages/           landing (beranda), toko, produk, order (saldo), pesanan, cara-order, terms, admin, login, register, profile, deposit
 ├── public/img/          logo toko
 ├── public/assets/icon/  ikon aplikasi premium
 ├── scripts/

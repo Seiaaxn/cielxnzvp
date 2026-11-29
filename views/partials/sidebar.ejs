@@ -1,0 +1,118 @@
+<%# Navigasi samping: di desktop jadi sidebar tetap di kiri, di HP jadi
+    drawer yang dibuka dari top bar. Menggantikan navbar atas + bottom nav. %>
+<style>
+  .app-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: calc(64px + env(safe-area-inset-top)); background: var(--nav-grad); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 14px; }
+  @media (min-width: 641px) { .app-topbar { height: calc(70px + env(safe-area-inset-top)); } }
+  @media (min-width: 1024px) { .app-topbar { display: none; } }
+  .side-burger { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 44px; height: 44px; border-radius: 10px; background: transparent; }
+  .side-burger span { display: block; width: 22px; height: 2px; background: #fff; border-radius: 2px; }
+  .side-burger span:nth-child(2) { width: 16px; }
+  .app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; width: 264px; background: var(--nav-grad); color: #fff; display: flex; flex-direction: column; transform: translateX(-102%); transition: transform .3s cubic-bezier(.32,.72,0,1); overflow-y: auto; overscroll-behavior: contain; }
+  .app-sidebar.open { transform: translateX(0); }
+  @media (min-width: 1024px) {
+    .app-sidebar { transform: none; }
+    .app-main { margin-left: 264px; }
+    body { padding-top: 0 !important; }
+  }
+  .side-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 14px; border-radius: 14px; color: rgba(255,255,255,.82); font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease; }
+  .side-link:hover { background: rgba(255,255,255,.10); color: #fff; }
+  .side-link.is-active { background: #16a34a; color: #fff; font-weight: 800; }
+  .side-link i { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .side-overlay { position: fixed; inset: 0; z-index: 49; background: rgba(15,23,42,.45); backdrop-filter: blur(2px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s ease; }
+  .side-overlay.show { opacity: 1; visibility: visible; }
+  @media (min-width: 1024px) { .side-overlay { display: none; } }
+</style>
+
+<div class="app-topbar">
+  <a href="/" class="flex items-center gap-2.5 min-w-0">
+    <% if (settings.logoUrl) { %>
+      <img src="<%= settings.logoUrl %>" alt="<%= settings.name %>" decoding="async" class="h-9 w-auto max-w-[150px] object-contain">
+    <% } else { %>
+      <img src="/img/logo.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl object-cover ring-2 ring-white/40 shrink-0">
+      <span class="text-white font-bold text-[15px] truncate"><%= settings.name %></span>
+    <% } %>
+  </a>
+  <button id="sidebarToggle" type="button" class="side-burger" aria-label="Buka menu">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<aside id="appSidebar" class="app-sidebar" aria-label="Navigasi utama">
+  <a href="/" class="flex items-center gap-3 px-5 pt-5 pb-4 shrink-0">
+    <% if (settings.logoUrl) { %>
+      <img src="<%= settings.logoUrl %>" alt="<%= settings.name %>" decoding="async" class="h-10 w-auto max-w-[160px] object-contain">
+    <% } else { %>
+      <img src="/img/logo.png" alt="" width="40" height="40" class="w-10 h-10 rounded-xl object-cover ring-2 ring-white/40 shrink-0">
+      <span class="min-w-0">
+        <span class="block text-white font-extrabold text-[16px] leading-tight truncate"><%= settings.name %></span>
+        <span class="block text-[11px] text-white/60 font-semibold">Aplikasi premium instan</span>
+      </span>
+    <% } %>
+  </a>
+
+  <% if (user) { %>
+  <div class="mx-4 mb-4 rounded-[16px] bg-white/10 border border-white/10 p-3.5 shrink-0">
+    <p class="text-[12px] font-bold text-white truncate"><%= user.name || user.email %></p>
+    <p class="text-[11px] text-white/60 mt-0.5">Saldo kamu</p>
+    <p class="text-[17px] font-extrabold text-white leading-tight">Rp <%= Number(user.balance || 0).toLocaleString('id-ID') %></p>
+    <a href="/deposit" class="mt-2.5 inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full bg-[#facc15] text-[#1a1400] text-[12px] font-extrabold"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
+  </div>
+  <% } %>
+
+  <nav class="flex-1 px-3 space-y-1">
+    <p class="px-3 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/40">Menu</p>
+    <a href="/" data-nav="beranda" class="side-link"><i class="fa-solid fa-house"></i> Beranda</a>
+    <a href="/toko" data-nav="toko" class="side-link"><i class="fa-solid fa-bag-shopping"></i> Toko</a>
+    <a href="/pesanan" data-nav="pesanan" class="side-link"><i class="fa-solid fa-box-open"></i> Pesanan</a>
+    <a href="/cara-order" data-nav="cara-order" class="side-link"><i class="fa-solid fa-circle-question"></i> Cara Order</a>
+    <% if (user) { %>
+      <a href="/deposit" data-nav="deposit" class="side-link"><i class="fa-solid fa-wallet"></i> Isi Saldo</a>
+      <a href="/profile" data-nav="profile" class="side-link"><i class="fa-solid fa-user"></i> Profil</a>
+      <% if (user.role === 'admin') { %>
+        <a href="/admin" data-nav="admin" class="side-link"><i class="fa-solid fa-gauge-high"></i> Admin</a>
+      <% } %>
+    <% } %>
+    <p class="px-3 pt-4 pb-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/40">Bantuan</p>
+    <a href="/terms" data-nav="terms" class="side-link"><i class="fa-solid fa-file-lines"></i> Syarat &amp; Ketentuan</a>
+    <a href="https://wa.me/<%= settings.wa %>" target="_blank" rel="noopener" class="side-link"><i class="fa-brands fa-whatsapp"></i> Hubungi Admin</a>
+  </nav>
+
+  <div class="p-3 shrink-0">
+    <% if (user) { %>
+      <a href="/logout" class="side-link"><i class="fa-solid fa-right-from-bracket"></i> Keluar</a>
+    <% } else { %>
+      <a href="/login" class="side-link"><i class="fa-solid fa-right-to-bracket"></i> Masuk</a>
+      <a href="/register" class="mt-1 flex items-center justify-center gap-2 min-h-[46px] rounded-[14px] bg-white text-[#0b0b0d] text-[13px] font-extrabold"><i class="fa-solid fa-user-plus"></i> Daftar Gratis</a>
+    <% } %>
+    <p class="text-center text-[10px] text-white/35 font-semibold mt-3">&copy; <%= new Date().getFullYear() %> <%= settings.name %></p>
+  </div>
+</aside>
+<div id="sidebarOverlay" class="side-overlay"></div>
+
+<script>
+(function () {
+  var sidebar = document.getElementById('appSidebar');
+  var overlay = document.getElementById('sidebarOverlay');
+  var toggle = document.getElementById('sidebarToggle');
+  function open() { sidebar.classList.add('open'); overlay.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  function close() { sidebar.classList.remove('open'); overlay.classList.remove('show'); document.body.style.overflow = ''; }
+  if (toggle) toggle.addEventListener('click', function () { sidebar.classList.contains('open') ? close() : open(); });
+  if (overlay) overlay.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  // Tutup drawer begitu tautan di dalamnya disentuh (pindah halaman).
+  sidebar.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+  // Tandai menu yang aktif dari alamat halaman.
+  var path = location.pathname;
+  var key = 'beranda';
+  if (path === '/toko' || path.indexOf('/produk') === 0) key = 'toko';
+  else if (path === '/pesanan' || path.indexOf('/order') === 0) key = 'pesanan';
+  else if (path === '/cara-order') key = 'cara-order';
+  else if (path === '/deposit') key = 'deposit';
+  else if (path === '/profile') key = 'profile';
+  else if (path === '/admin') key = 'admin';
+  else if (path === '/terms') key = 'terms';
+  sidebar.querySelectorAll('[data-nav]').forEach(function (a) {
+    if (a.dataset.nav === key) a.classList.add('is-active');
+  });
+})();
+</script>

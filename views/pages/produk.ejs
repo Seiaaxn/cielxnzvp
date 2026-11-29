@@ -39,7 +39,9 @@
       <% } %>
     </div>
     <div class="min-w-0">
-      <h1 class="text-[21px] font-extrabold tracking-tight ink leading-tight"><%= product.name %></h1>
+      <h1 class="text-[21px] font-extrabold tracking-tight ink leading-tight flex flex-wrap items-center gap-2"><%= product.name %>
+        <% if (product.variants.some((v) => v.instant)) { %><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#facc15] text-[#1a1400] text-[10px] font-extrabold"><i class="fas fa-bolt"></i> Instan</span><% } %>
+      </h1>
       <p class="text-[12px] font-semibold mt-0.5" style="color:var(--text-3)"><%= product.cat %></p>
     </div>
   </div>
@@ -96,6 +98,12 @@
   </div>
 
   <div id="orderError" class="hidden bg-rose-50 border border-rose-100 text-finance-red px-4 py-3 rounded-[16px] mt-4 text-xs font-semibold"></div>
+
+  <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 mt-4 text-[11px] font-semibold" style="color:var(--text-3)">
+    <span><i class="fas fa-bolt text-amber-500 mr-1"></i> Pengiriman instan</span>
+    <span><i class="fas fa-shield-halved text-emerald-600 mr-1"></i> Garansi sesuai paket</span>
+    <span><i class="fas fa-rotate-left text-finance-blue mr-1"></i> Refund otomatis bila gagal</span>
+  </div>
 
   <p class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Pembayaran hanya memakai saldo — isi saldo dulu, lalu tekan Order dan akun langsung diproses. Dengan order, kamu setuju dengan <a href="/terms" class="font-bold underline">ketentuan toko</a>.</p>
 </div>

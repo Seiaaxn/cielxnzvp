@@ -493,9 +493,29 @@ async function advanceOrder(row) {
 app.get('/', async (req, res) => {
   const markup = await getMarkup();
   const { products, liveAvailable } = await loadPremiumCatalog(markup);
-  res.render('pages/toko', {
+  const POPULAR_IDS = ['netflix', 'spotify', 'capcut', 'canva'];
+  const popular = POPULAR_IDS.map((id) => products.find((p) => p.id === id)).filter(Boolean);
+  for (const p of products) {
+    if (popular.length >= 4) break;
+    if (!popular.includes(p)) popular.push(p);
+  }
+  const minAll = products.length ? Math.min(...products.map((p) => minPrice(p))) : 0;
+  res.render('pages/landing', {
     title: '',
-    hideBottomNav: false,
+    popular,
+    minPrice,
+    hasInstant,
+    minAll,
+    totalProducts: products.length,
+    instantCount: products.filter((p) => hasInstant(p)).length,
+    liveAvailable,
+  });
+});
+app.get('/toko', async (req, res) => {
+  const markup = await getMarkup();
+  const { products, liveAvailable } = await loadPremiumCatalog(markup);
+  res.render('pages/toko', {
+    title: 'Toko',
     products,
     categories: CATEGORIES,
     liveAvailable,
@@ -504,13 +524,12 @@ app.get('/', async (req, res) => {
     instantStock,
   });
 });
-app.get('/toko', (req, res) => res.redirect('/'));
 app.get('/terms', (req, res) => res.render('pages/terms', { title: 'Syarat & Ketentuan', hideBottomNav: true }));
 app.get('/cara-order', (req, res) => res.render('pages/cara-order', { title: 'Cara Order', hideBottomNav: true }));
 
 app.get('/produk/:id', async (req, res) => {
   const product = productById(req.params.id);
-  if (!product) return res.redirect('/');
+  if (!product) return res.redirect('/toko');
   const markup = await getMarkup();
   const { products, liveAvailable } = await loadPremiumCatalog(markup);
   const live = products.find((p) => p.id === product.id) || product;
