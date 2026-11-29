@@ -851,6 +851,15 @@ function makeClient(port) {
     assert.ok(!r.text.includes('—'), 'masih ada em dash di /admin');
     assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
     assert.ok(r.text.includes('capcut@ciel.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
+    // Pesanan terbaru: kartu ringkas satu baris untuk HP (md:hidden) +
+    // tabel untuk tablet/desktop (hidden md:block), status jadi pil warna.
+    assert.ok(r.text.includes('md:hidden space-y-3'), 'kartu pesanan HP tidak ada di admin');
+    assert.ok(r.text.includes('hidden md:block overflow-x-auto'), 'tabel pesanan desktop tidak ada di admin');
+    assert.ok(r.text.includes('rounded-full px-2 py-0.5'), 'pil status pesanan tidak ada di admin');
+    assert.ok(r.text.includes('whitespace-nowrap'), 'sel pesanan tanpa whitespace-nowrap');
+    if (r.text.includes('Lihat akun')) {
+      assert.ok(r.text.includes('data-v='), 'tombol salin akun tidak ada di kartu pesanan');
+    }
     await db.query("UPDATE web_users SET role='user' WHERE email=?", ['budi@ciel.test']);
   });
 
