@@ -189,6 +189,12 @@ function makeClient(port) {
     assert.ok(r.text.includes('side-brand'), 'navigasi belum pakai warna tema');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
+    // Anti-melorot horizontal: footer tidak boleh lagi memakai trik
+    // ::before -100vw (membuat halaman ~3x lebih lebar dari layar,
+    // navbar dan footer tampak keluar dari ukuran HP); body memakai
+    // overflow-x: clip supaya halaman tidak bisa digulir ke samping.
+    assert.ok(!r.text.includes('left: -100vw'), 'trik footer ::before -100vw masih ada');
+    assert.ok(r.text.includes('overflow-x: clip'), 'pengaman overflow-x: clip di body tidak ada');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
     assert.ok(r.text.includes('href="/login"'), 'tidak ada tautan Masuk');
     assert.ok(r.text.includes('href="/register"'), 'tidak ada tautan Daftar');

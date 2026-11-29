@@ -107,6 +107,14 @@
       overflow-wrap: break-word;
       -webkit-font-smoothing: antialiased;
       transition: background-color .3s ease, color .3s ease;
+      /* Pengaman anti-melorot: elemen apa pun yang lebih lebar dari layar
+         tidak boleh membuat halaman bisa digulir ke samping (itu yang
+         membuat navbar dan footer tampak keluar dari ukuran HP).
+         overflow-x: clip memotong tanpa membuat wadah gulir, jadi
+         position: sticky (mis. bar filter toko) tetap jalan; baris
+         hidden di atasnya hanya cadangan buat browser lama. */
+      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* Footer abu-abu menyambung sampai tepi bawah layar: hilangkan jeda 50px
@@ -114,16 +122,14 @@
        (hideFooter) tetap memakai padding-bottom bawaan. */
     body:has(> footer) { padding-bottom: 0; }
     body > footer { padding-bottom: env(safe-area-inset-bottom); }
-    /* Latar footer harus selalu menyentuh tepi kiri, kanan, dan bawah layar,
-       apa pun lebar footer-nya (di mode desktop HP / lebar layout berbeda
-       footer bisa lebih sempit dari halaman). Pseudo-element di belakang
-       footer melebar 100vw ke kedua sisi memakai warna footer; html sudah
-       overflow-x:hidden sehingga tidak muncul scrollbar. */
+    /* Footer selalu selebar halaman (width auto / 100% di bawah), jadi
+       latarnya sudah menyentuh tepi kiri-kanan tanpa perlu trik
+       ::before selebar -100vw. Trik itu DIHAPUS karena justru membuat
+       halaman ~3x lebih lebar dari layar: elemen di belakang footer
+       ikut dihitung sebagai isi halaman, sehingga navbar dan footer
+       tampak keluar dari ukuran HP dan halaman bisa digulir ke samping.
+       Garis atas footer tetap ada dari class border-t di footer.ejs. */
     body > footer { position: relative; isolation: isolate; width: auto; max-width: none; margin-right: 0; }
-    body > footer::before {
-      content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; right: -100vw;
-      background: inherit; border-top: 1px solid var(--border-1);
-    }
     @media (min-width: 1024px) {
       body > footer.app-main { margin-left: 0; padding-left: 264px; width: 100% !important; max-width: none; }
     }
