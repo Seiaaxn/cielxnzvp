@@ -295,7 +295,7 @@ function requireAdmin(req, res, next) {
   const u = res.locals.user;
   if (!u) return res.redirect('/login?next=/admin');
   if (u.role !== 'admin') {
-    return res.status(403).type('html').send('<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Akses ditolak</title></head><body><h1>Akses ditolak</h1><p>Halaman admin hanya bisa dibuka menggunakan akun admin. Akun kamu tidak punya akses ini.</p><p><a href="/">Kembali ke Beranda</a></p></body></html>');
+    return res.status(403).render('pages/forbidden');
   }
   next();
 }

@@ -572,6 +572,8 @@ function makeClient(port) {
     const biasa = await client.req('GET', '/admin', { jar: jarBudi });
     assert.strictEqual(biasa.status, 403, `akun biasa masuk admin: ${biasa.status}`);
     assert.ok(biasa.text.includes('Akses ditolak'), 'halaman 403 tanpa pesan penolakan');
+    assert.ok(biasa.text.includes('budi@ciel.test'), 'halaman 403 tidak menampilkan akun yang masuk');
+    assert.ok(biasa.text.includes('Kembali ke Beranda'), 'halaman 403 tanpa tombol kembali');
     const biasaPost = await client.req('POST', '/admin/markup', { form: { markup: '30' }, jar: jarBudi });
     assert.strictEqual(biasaPost.status, 403, `akun biasa ubah markup: ${biasaPost.status}`);
     // Akun admin (sesi login) bisa membuka.
