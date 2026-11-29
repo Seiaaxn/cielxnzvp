@@ -21,13 +21,13 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 ## Fitur
 
 - Toko aplikasi premium: 49 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, filter instan, dan urutan harga termurah/termahal/nama. Kartu produk menampilkan logo aplikasi, lencana Instan, harga "mulai", dan pil stok live.
-- Harga & stok instan real-time: harga live berasal dari modal Dongtube + markup tetap (default Rp5.000, diatur dari panel admin sebagai angka ribuan: 5 berarti +Rp5.000, 10 berarti +Rp10.000), tanpa pembulatan; CapCut memakai harga tetap Padlet lewat `fixedPrice`. Katalog di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman detail produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik; halaman Toko mem-polling `GET /api/live/toko` tiap 30 detik (satu panggilan untuk semua 49 produk, hasil di-cache server 20 detik). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran. Dua varian yang memakai satu pool stok Dongtube yang sama dihitung sekali, bukan dijumlah ganda.
+- Harga & stok instan real-time: harga live berasal dari modal Dongtube + komisi tetap (default Rp2.000, diatur dari panel admin dalam rupiah), tanpa pembulatan; CapCut memakai harga tetap Padlet lewat `fixedPrice`. Katalog di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman detail produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik; halaman Toko mem-polling `GET /api/live/toko` tiap 30 detik (satu panggilan untuk semua 49 produk, hasil di-cache server 20 detik). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran. Dua varian yang memakai satu pool stok Dongtube yang sama dihitung sekali, bukan dijumlah ganda.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
 - Pembayaran hanya memakai saldo: saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas (kredit sekali, polling ganda tidak menggandakan). Order langsung dikirim ke provider begitu dibuat; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
 - Checkout: pilih paket, tekan Order — saldo terpotong dan akun tampil otomatis di halaman pembayaran begitu penyedia mengirimnya. Pesanan berstatus `pending`/`submitting` terus dipolling sampai ada hasil akhir, jadi akun tidak hilang. Tidak ada nomor WhatsApp pembeli — pesanan terikat akun yang masuk.
 - Produk non-instan dipesan manual lewat WhatsApp admin (teks pesanan huruf kecil semua dan diakhiri " ciel").
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
-- Panel admin: ringkasan penjualan, saldo Dongtube live, markup, daftar pesanan beserta akun yang terkirim, ubah harga varian manual (tersimpan di `web_price_overrides`, varian instan tidak bisa di-override). Panel tidak ditautkan di mana pun; tautannya di navigasi samping hanya tampil bila akun yang masuk ber-role admin. Akun biasa yang masuk ditolak 403, pengunjung yang belum masuk diminta login Basic Auth (401), dan halaman admin dikirim dengan header `X-Robots-Tag: noindex, nofollow`.
+- Panel admin: ringkasan penjualan, saldo Dongtube live, komisi, daftar pesanan beserta akun yang terkirim, ubah harga varian manual (tersimpan di `web_price_overrides`, varian instan tidak bisa di-override). Panel tidak ditautkan di mana pun; tautannya di navigasi samping hanya tampil bila akun yang masuk ber-role admin. Akun biasa yang masuk ditolak 403, pengunjung yang belum masuk diminta login Basic Auth (401), dan halaman admin dikirim dengan header `X-Robots-Tag: noindex, nofollow`.
 - Akses admin tiga cara (salah satu cukup): akun toko ber-role admin, HTTP Basic Auth (`ADMIN_USERNAME` + `ADMIN_PASSWORD`), atau masuk lewat form `/login` biasa dengan kredensial yang sama (akun admin dibuat otomatis di database saat pertama kali dipakai).
 - Warna aksen situs biru (`--brand` #2563eb); hijau dan kuning tidak dipakai untuk aksen. Hijau hanya tersisa untuk status sukses/lunas. Tema gelap default, tombol terang/gelap berpindah instan (tanpa transisi) dan tersimpan di localStorage; kotak pencarian hero selalu hitam di kedua tema.
 - Judul hero di beranda berputar (tagline berganti tiap 3,5 detik) — tanpa awalan nama toko.
@@ -89,7 +89,7 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 | ADMIN_USERNAME | tidak | Username admin env. Dipakai untuk masuk lewat form `/login` biasa dan untuk Basic Auth di `/admin`. Bila kosong, kedua cara ini tidak aktif. `ADMIN_EMAIL` tidak dipakai. |
 | ADMIN_PASSWORD | tidak | Password admin env, pasangan `ADMIN_USERNAME`. |
 | MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 10000. |
-| DEFAULT_MARKUP_K | tidak | Markup awal dalam ribuan rupiah, default 5 (+Rp5.000). |
+| DEFAULT_COMMISSION | tidak | Komisi awal dalam rupiah, default 2000. |
 
 Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan lewat `DATABASE_URL` ke Supabase di atas.
 
@@ -202,7 +202,7 @@ Push repo ini ke GitHub, lalu import di dashboard Vercel dengan framework Other.
 
 - `DATABASE_URL`, `PAY2_API_KEY`, `SESSION_SECRET`: sama seperti VPS.
 - `ADMIN_USERNAME`, `ADMIN_PASSWORD`: untuk masuk admin (lewat `/login` atau Basic Auth `/admin`).
-- `SITE_NAME`, `STORE_WA`, `DEFAULT_MARKUP_K`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
+- `SITE_NAME`, `STORE_WA`, `DEFAULT_COMMISSION`, `MIN_DEPOSIT`: opsional, sama seperti VPS.
 
 `PORT` tidak dipakai di Vercel.
 
@@ -213,7 +213,7 @@ Terakhir, deploy lewat tombol di dashboard atau `vercel --prod`. Dua hal yang be
 ## Database — cara kerja
 
 - Seluruh akses database lewat driver `pg` ke Postgres Supabase (`lib/db.js`, connection string di `DATABASE_URL`). Tidak ada file database lokal.
-- Tabel `web_users` (akun, termasuk `balance` dan `role`), `web_sessions` (sesi login), `web_deposits` (invoice isi saldo), `web_prem_orders` (pesanan, terikat akun lewat `user_id` plus nomor WhatsApp pembeli), `web_settings` (markup, penanda instance), dan `web_price_overrides` (override harga varian manual dari panel admin) dibuat otomatis saat boot pertama. Migrasi dari skema lama juga jalan otomatis dan idempoten.
+- Tabel `web_users` (akun, termasuk `balance` dan `role`), `web_sessions` (sesi login), `web_deposits` (invoice isi saldo), `web_prem_orders` (pesanan, terikat akun lewat `user_id` plus nomor WhatsApp pembeli), `web_settings` (komisi, penanda instance), dan `web_price_overrides` (override harga varian manual dari panel admin) dibuat otomatis saat boot pertama. Migrasi dari skema lama juga jalan otomatis dan idempoten.
 - Kalau koneksi ke database gagal (jaringan mati, timeout, password salah, database tidak ada), semua permintaan ditolak dengan halaman perawatan 503, termasuk berkas statis. Proses tetap berjalan dan mengulang percobaan saat permintaan masuk, paling cepat tiap 3 detik, sampai ada percobaan koneksi yang berhasil. Setelah itu permintaan berikutnya jalan normal kembali.
 - Query yang salah (SQL salah, unique violation) dilempar apa adanya sebagai kesalahan pemakaian, tanpa menandai koneksi sebagai putus.
 - Setiap panggilan database berbatas waktu (5 detik koneksi, 8 detik statement). Menggantung tidak pernah dibiarkan berjalan: berujung halaman perawatan yang jujur, bukan fungsi Vercel yang dibunuh sebelum sempat membalas.
@@ -234,7 +234,7 @@ ciel-store/
 ├── lib/
 │   ├── db.js            klien Postgres (Supabase), seluruh akses database lewat driver pg
 │   ├── pay2.js          klien API Dongtube: invoice QRIS + endpoint premium /api/prem/*
-│   ├── premium.js       harga jual (modal + markup), pencocokan varian instan ke katalog live, stok segar
+│   ├── premium.js       harga jual (modal + komisi), pencocokan varian instan ke katalog live, stok segar
 │   └── products.js      katalog 49 aplikasi premium
 ├── views/
 │   ├── partials/        header, footer, sidebar (navigasi samping), tokens (tema), motion (animasi)

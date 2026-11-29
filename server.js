@@ -85,8 +85,8 @@ async function bootSteps() {
   if (!instanceMarker) {
     await db.query(`INSERT INTO web_settings (key,value) VALUES ('db_instance_id',?) ON CONFLICT(key) DO NOTHING`, [crypto.randomUUID()]);
   }
-  const markupSetting = process.env.DEFAULT_MARKUP_K || '5';
-  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_k',?) ON CONFLICT(key) DO NOTHING`, [String(markupSetting)]);
+  const commissionSetting = process.env.DEFAULT_COMMISSION || '2000';
+  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_commission',?) ON CONFLICT(key) DO NOTHING`, [String(commissionSetting)]);
   booted = true;
   bootRetryAt = 0;
 }
@@ -381,10 +381,10 @@ function requireAdmin(req, res, next) {
   return res.status(401).send('Perlu login admin.');
 }
 
-async function getMarkup() {
-  const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
-  const v = row ? Number(row.value) : 5;
-  return Number.isFinite(v) && v >= 0 ? v : 5;
+async function getCommission() {
+  const row = await db.getOne("SELECT value FROM web_settings WHERE key='default_commission'");
+  const v = row ? Number(row.value) : 2000;
+  return Number.isFinite(v) && v >= 0 ? v : 2000;
 }
 
 /* Tambah saldo ke akun (dipakai dua arah yang sama: kredit deposit yang
@@ -469,7 +469,7 @@ async function placeOrder(rawInput, userId) {
   const storeWa = String(process.env.STORE_WA || '6285863756942').replace(/[^0-9]/g, '') || '6285863756942';
   const manualText = `mau order aplikasi ${product.name.toLowerCase()} ${variant.label.toLowerCase()} ciel`;
 
-  const markup = await getMarkup();
+  const commission = await getCommission();
   let live;
   try {
     /* Order WAJIB pakai katalog segar (fresh: true, lewati cache 15 detik):
@@ -479,7 +479,7 @@ async function placeOrder(rawInput, userId) {
   } catch (e) {
     throw fail(503, 'Katalog premium sedang tidak tersedia. Coba lagi sebentar lagi.', 'provider_down');
   }
-  const match = matchVariant(product, variantIndex, live, markup);
+  const match = matchVariant(product, variantIndex, live, commission);
   if (!match) {
     // Tidak ada di katalog Dongtube = produk manual (Padlet), bukan instan.
     return { manual: true, error: 'Produk ini tidak tersedia untuk pengiriman instan. Order manual via WhatsApp.', whatsapp: storeWa, wa_url: waUrl(storeWa, manualText) };
@@ -597,8 +597,8 @@ async function advanceOrder(row) {
 
 /* ================= halaman ================= */
 app.get('/', async (req, res) => {
-  const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
+  const commission = await getCommission();
+  const { products, liveAvailable } = await loadPremiumCatalog(commission, await getPriceOverrides());
   const POPULAR_IDS = ['netflix', 'spotify', 'capcut', 'canva'];
   const popular = POPULAR_IDS.map((id) => products.find((p) => p.id === id)).filter(Boolean);
   for (const p of products) {
@@ -618,8 +618,8 @@ app.get('/', async (req, res) => {
   });
 });
 app.get('/toko', async (req, res) => {
-  const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
+  const commission = await getCommission();
+  const { products, liveAvailable } = await loadPremiumCatalog(commission, await getPriceOverrides());
   res.render('pages/toko', {
     title: 'Toko',
     products,
@@ -637,8 +637,8 @@ app.get('/cara-order', (req, res) => res.render('pages/cara-order', { title: 'Ca
 app.get('/produk/:id', async (req, res) => {
   const product = productById(req.params.id);
   if (!product) return res.redirect('/toko');
-  const markup = await getMarkup();
-  const { products, liveAvailable } = await loadPremiumCatalog(markup, await getPriceOverrides());
+  const commission = await getCommission();
+  const { products, liveAvailable } = await loadPremiumCatalog(commission, await getPriceOverrides());
   const live = products.find((p) => p.id === product.id) || product;
   /* Halaman detail produk: timpa stok katalog dengan stok segar per varian
      (GET /api/prem/stock/{id}) supaya angka "Stok" yang pertama kali
@@ -662,10 +662,10 @@ app.get('/produk/:id', async (req, res) => {
 app.get('/api/live/produk/:id', async (req, res) => {
   const product = productById(req.params.id);
   if (!product) return res.status(404).json({ success: false, error: 'Produk tidak ditemukan.' });
-  const markup = await getMarkup();
+  const commission = await getCommission();
   let catalog;
   try {
-    catalog = await loadPremiumCatalog(markup, await getPriceOverrides(), { fresh: true });
+    catalog = await loadPremiumCatalog(commission, await getPriceOverrides(), { fresh: true });
   } catch (e) {
     return res.status(503).json({ success: false, error: 'Katalog premium sedang tidak tersedia.', liveAvailable: false });
   }
@@ -700,7 +700,7 @@ app.get('/api/live/produk/:id', async (req, res) => {
 app.get('/api/live/toko', async (req, res) => {
   let bulk;
   try {
-    bulk = await loadBulkLive(await getMarkup(), await getPriceOverrides());
+    bulk = await loadBulkLive(await getCommission(), await getPriceOverrides());
   } catch (e) {
     return res.status(503).json({ success: false, error: 'Katalog premium sedang tidak tersedia.', liveAvailable: false });
   }
@@ -950,7 +950,7 @@ app.get('/pesanan', requireAuth, async (req, res) => {
 
 /* Override harga varian manual dari panel admin. Bentuk:
    { product_id: { [variantIndex]: price } }. Varian instan tidak pernah
-   punya override — harga jualnya selalu dari modal Dongtube + markup. */
+   punya override — harga jualnya selalu dari modal Dongtube + komisi. */
 async function getPriceOverrides() {
   const rows = await db.getAll('SELECT product_id, variant_index, price FROM web_price_overrides');
   const map = {};
@@ -963,7 +963,7 @@ async function getPriceOverrides() {
 
 /* ================= admin ================= */
 app.get('/admin', requireAdmin, async (req, res) => {
-  const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_k'");
+  const setting = await db.getOne("SELECT value FROM web_settings WHERE key='default_commission'");
   // Ringkasan keuntungan: profit = harga jual - harga modal provider.
   const stat = await db.getOne(`SELECT COUNT(*) AS orders,
       COALESCE(SUM(charged_price),0) AS revenue,
@@ -994,7 +994,7 @@ app.get('/admin', requireAdmin, async (req, res) => {
     statMonth,
     statusStat,
     premOrders: premOrders.map(premOrderShape),
-    markup: setting ? setting.value : '5',
+    commission: setting ? setting.value : '2000',
     dongtubeBalance,
     PRODUCTS,
     priceOverrides: await getPriceOverrides(),
@@ -1009,7 +1009,7 @@ app.post('/admin/price', requireAdmin, async (req, res) => {
     const product = productById(pid);
     const variant = product && product.variants[idx];
     // Hanya varian manual yang boleh diubah — harga instan tetap dari
-    // modal Dongtube + markup agar manual dan instan tidak tercampur.
+    // modal Dongtube + komisi agar manual dan instan tidak tercampur.
     if (!product || !variant || variant.instant) throw fail(400, 'Varian tidak valid atau bukan varian manual.');
     const price = Math.floor(Number(req.body.price));
     if (!Number.isFinite(price) || price < 0 || price > 100000000) throw fail(400, 'Harga tidak valid.');
@@ -1028,11 +1028,11 @@ app.post('/admin/price', requireAdmin, async (req, res) => {
   }
 });
 
-app.post('/admin/markup', requireAdmin, async (req, res) => {
-  // Angka ribuan rupiah saja, dijepit 0-100 (0 = tanpa markup, 100 = +Rp100.000):
+app.post('/admin/commission', requireAdmin, async (req, res) => {
+  // Rupiah saja, dijepit 0-100000 (0 = tanpa komisi, 100000 = +Rp100.000):
   // nilai liar dari form tidak boleh masuk ke DB.
-  const v = String(Math.min(100, Math.max(0, Math.floor(Number(req.body.markup) || 0))));
-  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_markup_k',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [v]);
+  const v = String(Math.min(100000, Math.max(0, Math.floor(Number(req.body.commission) || 0))));
+  await db.query(`INSERT INTO web_settings (key,value) VALUES ('default_commission',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, [v]);
   res.redirect('/admin');
 });
 
