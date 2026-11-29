@@ -12,6 +12,8 @@ const assert = require('assert');
 process.env.DATABASE_URL = 'postgres://postgres:postgres@localhost:5432/postgres';
 process.env.PAY2_API_KEY = 'test-key';
 process.env.SESSION_SECRET = 'test-session-secret-yang-panjang';
+process.env.ADMIN_USERNAME = 'admin';
+process.env.ADMIN_PASSWORD = 'adminpass123';
 process.env.STORE_WA = '6285863756942';
 
 // 1. Ganti driver `pg` dengan adapter pg-mem sebelum ada yang me-require-nya.
@@ -131,7 +133,7 @@ function makeClient(port) {
     });
     if (opts.jar) applyJar(opts.jar, res);
     const text = await res.text();
-    return { status: res.status, text, location: res.headers.get('location'), robots: res.headers.get('x-robots-tag'), contentType: res.headers.get('content-type') };
+    return { status: res.status, text, location: res.headers.get('location'), robots: res.headers.get('x-robots-tag'), contentType: res.headers.get('content-type'), wwwAuth: res.headers.get('www-authenticate') };
   }
   return { req };
 }
@@ -708,16 +710,25 @@ function makeClient(port) {
     assert.strictEqual(p.location, '/login', `redirect ${p.location}`);
   });
 
-  await check('GET /admin hanya untuk akun admin (sesi login), bukan Basic Auth', async () => {
-    // Pengunjung yang belum masuk diarahkan ke login.
+  await check('GET /admin: Basic Auth ATAU akun admin bisa masuk; akun biasa 403; tanpa apa pun 401', async () => {
+    // Pengunjung tanpa sesi dan tanpa Basic Auth: 401 + browser diminta login Basic Auth.
     const noAuth = await client.req('GET', '/admin');
-    assert.ok([301, 302, 303].includes(noAuth.status), `tanpa sesi ${noAuth.status}`);
-    assert.ok(String(noAuth.location || '').includes('/login'), 'pengunjung tidak diarahkan ke login');
+    assert.strictEqual(noAuth.status, 401, `tanpa apa pun ${noAuth.status}`);
+    assert.ok(String(noAuth.wwwAuth || '').startsWith('Basic '), 'tanpa header WWW-Authenticate Basic');
     assert.ok(String(noAuth.robots || '').includes('noindex'), 'admin tanpa noindex');
-    // Basic Auth saja (tanpa sesi admin) tidak lagi membuka /admin.
+    // Basic Auth salah: tetap 401.
+    const wrongBasic = 'Basic ' + Buffer.from('admin:salah123').toString('base64');
+    const wrong = await client.req('GET', '/admin', { headers: { Authorization: wrongBasic } });
+    assert.strictEqual(wrong.status, 401, `Basic Auth salah ${wrong.status}`);
+    // Basic Auth saja (tanpa sesi admin) membuka /admin.
     const basicOnly = await client.req('GET', '/admin', { headers: { Authorization: basicAuth } });
-    assert.ok([301, 302, 303].includes(basicOnly.status), `Basic Auth saja ${basicOnly.status}`);
-    assert.ok(String(basicOnly.location || '').includes('/login'), 'Basic Auth saja tidak diarahkan ke login');
+    assert.strictEqual(basicOnly.status, 200, `Basic Auth saja ${basicOnly.status}`);
+    assert.ok(basicOnly.text.includes('Panel Admin'), 'Basic Auth tidak membuka panel admin');
+    // Basic Auth juga boleh ubah markup.
+    const basicPost = await client.req('POST', '/admin/markup', { form: { markup: '40' }, headers: { Authorization: basicAuth } });
+    assert.ok([301, 302, 303].includes(basicPost.status), `Basic Auth ubah markup ${basicPost.status}`);
+    const saved = await db.getOne("SELECT value FROM web_settings WHERE key='default_markup_percent'");
+    assert.strictEqual(saved.value, '40', `markup via Basic Auth tersimpan ${saved.value}`);
     // Akun biasa/member yang sudah masuk ditolak 403.
     const biasa = await client.req('GET', '/admin', { jar: jarBudi });
     assert.strictEqual(biasa.status, 403, `akun biasa masuk admin: ${biasa.status}`);

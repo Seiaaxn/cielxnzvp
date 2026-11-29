@@ -301,20 +301,52 @@ const PROFILE_ERRORS = {
 };
 const PROFILE_SUCCES = { updated: 'Data akun berhasil diperbarui.', password: 'Password berhasil diganti.' };
 
-/* Panel admin hanya untuk akun toko ber-role admin (sesi login): pengguna
-   biasa/member dan pengunjung yang belum masuk tidak bisa membuka /admin.
-   Akun pemilik dijadikan admin lewat SQL di Supabase:
-   UPDATE web_users SET role='admin' WHERE email='...'; */
+/* Panel admin bisa dibuka dengan DUA cara (salah satu cukup):
+   1. HTTP Basic Auth dengan ADMIN_USERNAME + ADMIN_PASSWORD dari env
+      (dikembalikan 29 Nov 2026 atas permintaan owner) — browser menampilkan
+      kotak login username/password saat membuka /admin.
+   2. Sesi login akun toko yang ber-role admin:
+      UPDATE web_users SET role='admin' WHERE email='...';
+   ADMIN_EMAIL tidak dipakai di mana pun: username Basic Auth-nya adalah
+   ADMIN_USERNAME (boleh diisi alamat email bila mau). Bila env Basic Auth
+   tidak diisi, cara 1 tidak aktif dan hanya cara 2 yang berlaku; username
+   atau password kosong tidak pernah diterima. Perbandingan memakai
+   timingSafeEqual supaya tidak bocor lewat waktu respons. */
+function basicAuthCredentials(req) {
+  const h = String(req.headers.authorization || '');
+  if (!h.startsWith('Basic ')) return null;
+  let decoded = '';
+  try { decoded = Buffer.from(h.slice(6), 'base64').toString('utf8'); } catch (e) { return null; }
+  const i = decoded.indexOf(':');
+  if (i < 0) return null;
+  return { username: decoded.slice(0, i), password: decoded.slice(i + 1) };
+}
+function timingSafeEqual(a, b) {
+  const ba = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+function validBasicAdmin(req) {
+  const u = String(process.env.ADMIN_USERNAME || '').trim();
+  const p = String(process.env.ADMIN_PASSWORD || '');
+  if (!u || !p) return false;
+  const c = basicAuthCredentials(req);
+  if (!c) return false;
+  return timingSafeEqual(c.username, u) && timingSafeEqual(c.password, p);
+}
 function requireAdmin(req, res, next) {
   // Panel admin tidak ditautkan di mana pun dan tidak boleh terindeks mesin
   // pencari: hanya akun admin yang bisa masuk.
   res.set('X-Robots-Tag', 'noindex, nofollow');
+  if (validBasicAdmin(req)) return next();
   const u = res.locals.user;
-  if (!u) return res.redirect('/login?next=/admin');
-  if (u.role !== 'admin') {
+  if (u && u.role === 'admin') return next();
+  if (u) {
     return res.status(403).render('pages/forbidden');
   }
-  next();
+  res.set('WWW-Authenticate', 'Basic realm="Ciel Store Admin"');
+  return res.status(401).send('Perlu login admin.');
 }
 
 async function getMarkup() {
