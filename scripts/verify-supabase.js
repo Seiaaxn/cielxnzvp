@@ -371,6 +371,18 @@ function makeClient(port) {
     assert.ok(r.text.includes('Private 1 Tahun'), 'varian Private tidak ada');
     assert.ok(r.text.includes('Rp8.000'), 'harga Sharing tidak sesuai Padlet');
     assert.ok(r.text.includes('Rp12.000'), 'harga Private tidak sesuai Padlet');
+    assert.ok(r.text.includes('Durasi 1 tahun, bisa di Android dan iOS.'), 'note Padlet Alight Motion tidak tampil');
+  });
+
+  await check('GET /produk/netflix dan /produk/vidio -> note Padlet tampil di deskripsi', async () => {
+    const n = await client.req('GET', '/produk/netflix');
+    assert.strictEqual(n.status, 200, `status netflix ${n.status}`);
+    assert.ok(n.text.includes('Screen limit artinya'), 'note screen limit Netflix tidak tampil');
+    assert.ok(n.text.includes('Semua akun dari seller.'), 'note akun seller Netflix tidak tampil');
+    const v = await client.req('GET', '/produk/vidio');
+    assert.strictEqual(v.status, 200, `status vidio ${v.status}`);
+    assert.ok(v.text.includes('Platinum akses semua fitur kecuali EPL.'), 'note EPL Vidio tidak tampil');
+    assert.ok(v.text.includes('Sharing dijual ke 2 orang'), 'note sharing Vidio tidak tampil');
   });
 
   await check('GET /produk/wink tanpa login -> varian pertama tanpa live match: WA tampil, ajakan masuk tersembunyi + perbaikan hidden', async () => {
