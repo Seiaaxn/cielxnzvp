@@ -1,0 +1,107 @@
+<%- include('../partials/header', { title: 'Toko' })%>
+
+<div class="page-wrap max-w-[480px] md:max-w-6xl mx-auto">
+  <%- include('../partials/page_hero', { heroTitle:'Toko Aplikasi Premium', heroSubtitle:'51 aplikasi premium — streaming, musik, editing, VPN, AI, dan produktivitas. Beli pakai saldo, akun terkirim otomatis.', heroIcon:'fa-bag-shopping' })%>
+
+  <% if (!liveAvailable) { %>
+    <div class="bg-amber-50 border border-amber-100 text-amber-800 px-5 py-4 rounded-[20px] mb-6 text-xs font-semibold flex items-center gap-3 shadow-sm">
+      <div class="w-8 h-8 rounded-[12px] bg-amber-100 flex items-center justify-center shrink-0"><i class="fas fa-triangle-exclamation text-xs"></i></div>
+      <p>Stok live sedang tidak tersedia — harga &amp; stok yang tampil berasal dari katalog. Harga final mengikuti katalog live saat kamu memesan.</p>
+    </div>
+  <% } %>
+
+  <div class="bg-white rounded-[22px] shadow-soft border border-white p-4 mb-5">
+    <div class="relative">
+      <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+      <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi"
+             class="w-full bg-slate-50 border border-white rounded-[14px] pl-10 pr-4 min-h-[46px] text-sm font-semibold text-slate-800 outline-none focus:border-finance-blue focus:ring-1 focus:ring-finance-blue">
+    </div>
+    <div class="flex gap-2 overflow-x-auto mt-3 pb-1" role="tablist" aria-label="Filter kategori">
+      <button type="button" data-cat="" class="toko-chip min-h-[40px] inline-flex items-center px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-finance-blue text-white shadow-soft">Semua</button>
+      <% categories.forEach((cat) => { %>
+        <button type="button" data-cat="<%= cat %>" class="toko-chip min-h-[40px] inline-flex items-center px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-slate-50 text-slate-600 border border-white hover:text-finance-blue"><%= cat %></button>
+      <% }) %>
+      <button type="button" id="tokoInstant" aria-pressed="false" class="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-[14px] text-[11px] font-bold whitespace-nowrap transition-all bg-slate-50 text-slate-600 border border-white hover:text-finance-blue"><i class="fas fa-bolt"></i> Instan saja</button>
+    </div>
+  </div>
+
+  <p id="tokoEmpty" class="hidden bg-white rounded-[24px] p-10 text-center shadow-soft text-sm font-bold text-slate-600">Tidak ada produk yang cocok dengan pencarianmu.</p>
+
+  <div id="tokoGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+    <% products.forEach((p) => {
+      const mulai = Math.min(...p.variants.map((v) => Number(v.match ? v.match.livePrice : v.price) || 0));
+      const stok = p.variants.reduce((n, v) => n + (v.instant ? (v.match ? Number(v.match.liveStock) || 0 : Number(v.stock) || 0) : 0), 0);
+      const instan = hasInstant(p);
+    %>
+      <a href="/produk/<%= p.id %>" class="toko-card bg-white rounded-[22px] shadow-soft border border-white p-4 hover:-translate-y-1 transition-all duration-300 ease-spring block"
+         data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>">
+        <div class="rounded-[16px] h-[104px] flex items-center justify-center mb-3 relative" style="background:<%= p.color %>14">
+          <% if (p.icon) { %>
+            <img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-14 h-14 object-contain">
+          <% } else { %>
+            <span class="w-14 h-14 rounded-[16px] flex items-center justify-center text-white text-lg font-extrabold" style="background:<%= p.color %>"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
+          <% } %>
+          <% if (instan) { %>
+            <span class="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span>
+          <% } %>
+        </div>
+        <h3 class="text-[13px] font-bold ink truncate"><%= p.name %></h3>
+        <p class="text-[11px] mt-0.5" style="color:var(--text-3)"><%= p.cat %></p>
+        <p class="text-[12px] font-bold text-slate-800 mt-1.5">mulai Rp <%= mulai.toLocaleString('id-ID') %></p>
+        <% if (instan) { %>
+          <p class="text-[10px] font-semibold mt-0.5 <%= stok > 0 ? 'text-emerald-600' : 'text-slate-400' %>"><%= stok > 0 ? ('Stok instan: ' + stok) : 'Stok instan habis' %></p>
+        <% } %>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<script>
+(function () {
+  var search = document.getElementById('tokoSearch');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.toko-chip'));
+  var instantBtn = document.getElementById('tokoInstant');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.toko-card'));
+  var empty = document.getElementById('tokoEmpty');
+  var activeCat = '';
+  var instantOnly = false;
+  function apply() {
+    var q = (search.value || '').trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var ok = (!q || card.dataset.name.indexOf(q) !== -1)
+        && (!activeCat || card.dataset.cat === activeCat)
+        && (!instantOnly || card.dataset.instant === '1');
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown += 1;
+    });
+    empty.classList.toggle('hidden', shown > 0);
+  }
+  search.addEventListener('input', apply);
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      activeCat = chip.dataset.cat;
+      chips.forEach(function (c) {
+        var on = c === chip;
+        c.classList.toggle('bg-finance-blue', on);
+        c.classList.toggle('text-white', on);
+        c.classList.toggle('shadow-soft', on);
+        c.classList.toggle('bg-slate-50', !on);
+        c.classList.toggle('text-slate-600', !on);
+      });
+      apply();
+    });
+  });
+  instantBtn.addEventListener('click', function () {
+    instantOnly = !instantOnly;
+    instantBtn.setAttribute('aria-pressed', String(instantOnly));
+    instantBtn.classList.toggle('bg-amber-100', instantOnly);
+    instantBtn.classList.toggle('text-amber-700', instantOnly);
+    instantBtn.classList.toggle('bg-slate-50', !instantOnly);
+    instantBtn.classList.toggle('text-slate-600', !instantOnly);
+    apply();
+  });
+})();
+</script>
+
+<%- include('../partials/footer')%>
