@@ -37,7 +37,7 @@
          data-name="<%= p.name.toLowerCase() %>" data-cat="<%= p.cat %>" data-instant="<%= instan ? '1' : '0' %>">
         <div class="rounded-[16px] h-[104px] flex items-center justify-center mb-3 relative" style="background:<%= p.color %>14">
           <% if (p.icon) { %>
-            <img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-14 h-14 object-contain">
+            <span class="w-16 h-16 rounded-[18px] flex items-center justify-center shadow-sm" style="background:#fff"><img src="<%= p.icon %>" alt="<%= p.name %>" loading="lazy" decoding="async" class="w-10 h-10 object-contain"></span>
           <% } else { %>
             <span class="w-14 h-14 rounded-[16px] flex items-center justify-center text-white text-lg font-extrabold" style="background:<%= p.color %>"><%= p.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
           <% } %>
