@@ -1,84 +1,97 @@
 <%- include('../partials/header', { title: product.name })%>
 
+<style>
+  .step { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; }
+  .step-n { width: 42px; height: 42px; border-radius: 999px; background: #f4f6fa; color: #0b0b0d; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0; }
+  .step h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .variant-btn { position: relative; text-align: left; padding: 16px 16px 14px; border-radius: 20px; background: var(--surface); border: 2px solid var(--border-1); transition: all .2s ease; }
+  .variant-btn.is-selected { background: #5f4a12; border-color: #fff; }
+  .variant-btn.is-selected .v-sub { color: rgba(255,255,255,.55); }
+  .v-radio { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 999px; border: 2px solid var(--border-1); display: flex; align-items: center; justify-content: center; }
+  .variant-btn.is-selected .v-radio { background: #facc15; border-color: #facc15; }
+  .variant-btn.is-selected .v-radio::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 14px; color: #1a1400; }
+  .desc-card { background: var(--surface); border: 1px solid var(--border-1); border-radius: 22px; overflow: hidden; margin-top: 16px; }
+  .desc-card summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px; border-bottom: 1px solid var(--border-1); font-weight: 800; font-size: 14px; letter-spacing: .04em; }
+  .desc-card summary::-webkit-details-marker { display: none; }
+  .desc-card[open] summary i { transform: rotate(180deg); }
+  .desc-card ul { padding: 18px 22px 20px 40px; list-style: disc; font-size: 15px; line-height: 1.5; color: var(--text-2); }
+  .desc-card li { padding: 6px 0; }
+  .desc-card li.hl { color: #22c55e; font-weight: 700; }
+  .total-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 14px 14px 14px 22px; border-radius: 26px; background: #0a3d22; border: 1px solid rgba(34,197,94,.25); }
+  .btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 34px; border-radius: 999px; background: #16a34a; color: #fff; font-weight: 800; font-size: 17px; transition: filter .2s ease; }
+  .btn-pill:hover { filter: brightness(1.1); }
+  .btn-pill:disabled { opacity: .6; }
+  .prod-icon { width: 92px; height: 92px; border-radius: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(120% 90% at 50% 105%, #f2f7ff 0%, #cfe0fc 50%, #b5cdf7 100%); border: 2px solid rgba(255,255,255,.7); box-shadow: 0 10px 24px -8px rgba(30,60,140,.5); }
+  .prod-icon > span { width: 62%; aspect-ratio: 1; border-radius: 22%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(80,130,230,.4); overflow: hidden; }
+  .prod-icon img { width: 74%; height: 74%; object-fit: contain; }
+</style>
+
 <div class="page-wrap max-w-[480px] md:max-w-3xl mx-auto">
-  <a href="/toko" class="inline-flex items-center gap-2 text-[12px] font-bold text-finance-blue hover:underline mb-4"><i class="fas fa-arrow-left text-[10px]"></i> Kembali ke Toko</a>
+  <a href="/toko" class="inline-flex items-center gap-2 text-[16px] font-bold ink mb-5"><i class="fas fa-chevron-left text-[13px]"></i> Produk</a>
 
-  <div class="bg-white rounded-[24px] shadow-soft border border-white p-5 sm:p-6">
-    <div class="flex gap-4">
-      <div class="rounded-[18px] w-[88px] h-[88px] shrink-0 flex items-center justify-center" style="background:<%= product.color %>14">
-        <% if (product.icon) { %>
-          <span class="w-20 h-20 rounded-[20px] flex items-center justify-center shadow-sm" style="background:#fff"><img src="<%= product.icon %>" alt="<%= product.name %>" class="w-12 h-12 object-contain"></span>
-        <% } else { %>
-          <span class="w-16 h-16 rounded-[18px] flex items-center justify-center text-white text-2xl font-extrabold" style="background:<%= product.color %>"><%= product.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
-        <% } %>
-      </div>
-      <div class="min-w-0">
-        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight ink leading-tight"><%= product.name %></h1>
-        <p class="text-[11px] font-semibold mt-1" style="color:var(--text-3)"><%= product.cat %></p>
-        <p class="text-[12px] leading-relaxed mt-2" style="color:var(--text-2)"><%= product.desc %></p>
-      </div>
-    </div>
-
-    <div class="bg-slate-50 border border-white rounded-[16px] px-4 py-3 mt-5">
-      <p class="text-[11px] font-bold text-slate-700 flex items-center gap-2"><i class="fas fa-shield-halved text-finance-blue"></i> Garansi</p>
-      <p class="text-[12px] leading-relaxed mt-1" style="color:var(--text-2)"><%= product.warranty %></p>
-    </div>
-
-    <h2 class="text-[13px] font-extrabold ink mt-6 mb-3">Pilih varian</h2>
-    <div id="variantList" class="flex flex-col gap-2.5">
-      <% product.variants.forEach((v, i) => {
-        const price = v.match ? v.match.livePrice : v.price;
-        const stock = v.instant ? (v.match ? v.match.liveStock : v.stock) : null;
-        const manual = !v.instant || (liveAvailable && !v.match);
-      %>
-        <button type="button" class="variant-btn w-full text-left bg-slate-50 border-2 border-white rounded-[16px] px-4 py-3.5 transition-all hover:border-finance-blue/50" data-index="<%= i %>" data-manual="<%= manual ? '1' : '0' %>" data-price="<%= price %>" data-label="<%= v.label %>">
-          <span class="flex items-center justify-between gap-3">
-            <span class="min-w-0">
-              <span class="flex items-center gap-2 flex-wrap">
-                <span class="text-[13px] font-bold text-slate-800"><%= v.label %></span>
-                <% if (v.instant) { %><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wide"><i class="fas fa-bolt"></i> Instan</span><% } %>
-              </span>
-              <span class="block text-[11px] mt-1" style="color:var(--text-3)"><%= v.note || '' %><%= v.instant && stock !== null ? ' · Stok: ' + stock : '' %></span>
-            </span>
-            <span class="shrink-0 text-right">
-              <span class="block text-[13px] font-extrabold text-slate-800">Rp <%= price.toLocaleString('id-ID') %></span>
-              <span class="variant-check hidden text-finance-blue text-sm"><i class="fas fa-circle-check"></i></span>
-            </span>
-          </span>
-        </button>
-      <% }) %>
-    </div>
-
-    <div class="flex items-center justify-between gap-3 border-t border-slate-100 mt-6 pt-5">
-      <div>
-        <p class="text-[11px] font-semibold" style="color:var(--text-3)">Total bayar</p>
-        <p id="totalPrice" class="text-xl font-extrabold ink">Rp 0</p>
-        <% if (liveAvailable) { %><p class="text-[10px] mt-0.5" style="color:var(--text-3)">Harga live dari penyedia (modal +30%).</p><% } %>
-      </div>
-      <% if (user) { %>
-        <div class="text-right">
-          <p class="text-[11px] font-semibold" style="color:var(--text-3)">Saldo kamu</p>
-          <p class="text-[13px] font-extrabold <%= (balance || 0) >= (product.variants[0] ? (product.variants[0].match ? product.variants[0].match.livePrice : product.variants[0].price) : 0) ? 'text-emerald-600' : 'text-slate-800' %>">Rp <%= (balance || 0).toLocaleString('id-ID') %></p>
-          <a href="/deposit" class="text-[11px] font-bold text-finance-blue hover:underline">Isi saldo</a>
-        </div>
-      <% } %>
-    </div>
-
-    <div id="orderError" class="hidden bg-rose-50 border border-rose-100 text-finance-red px-4 py-3 rounded-[16px] mt-4 text-xs font-semibold"></div>
-
-    <div class="mt-5">
-      <% if (!user) { %>
-        <a href="/login?next=/produk/<%= product.id %>" class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 px-6 rounded-[16px] bg-finance-blue text-white text-[13px] font-bold shadow-soft hover:-translate-y-0.5 transition-all"><i class="fa-solid fa-right-to-bracket text-xs"></i> Masuk untuk Membeli</a>
-        <p class="text-[11px] text-center mt-3" style="color:var(--text-3)">Belum punya akun? <a href="/register" class="font-bold text-finance-blue hover:underline">Daftar gratis</a></p>
+  <div class="flex items-center gap-4">
+    <div class="prod-icon">
+      <% if (product.icon) { %>
+        <span><img src="<%= product.icon %>" alt="<%= product.name %>"></span>
       <% } else { %>
-        <button id="buyBtn" type="button" class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 px-6 rounded-[16px] bg-finance-blue text-white text-[13px] font-bold shadow-soft hover:-translate-y-0.5 transition-all disabled:opacity-60"><i class="fa-solid fa-bolt text-xs"></i> Beli dengan Saldo</button>
-        <a id="waBtn" href="#" target="_blank" rel="noopener" class="hidden w-full min-h-[50px] items-center justify-center gap-2 px-6 rounded-[16px] bg-emerald-600 text-white text-[13px] font-bold shadow-soft hover:-translate-y-0.5 transition-all"><i class="fa-brands fa-whatsapp"></i> Order Manual via WhatsApp</a>
-        <p class="text-[11px] text-center mt-3" style="color:var(--text-3)">Saldo terpotong saat order dibuat. Bila provider gagal, saldo dikembalikan penuh.</p>
+        <span class="text-white text-2xl font-extrabold" style="background:<%= product.color %>"><%= product.name.split(' ').map((w) => w[0]).slice(0, 2).join('') %></span>
       <% } %>
     </div>
-
-    <div id="orderResult" class="hidden mt-5"></div>
+    <div class="min-w-0">
+      <h1 class="text-[30px] font-extrabold tracking-tight ink leading-tight"><%= product.name %></h1>
+      <p class="text-[13px] font-semibold mt-1" style="color:var(--text-3)"><%= product.cat %></p>
+    </div>
   </div>
+
+  <div class="step"><span class="step-n">1</span><h2 class="ink">Pilih paket</h2></div>
+  <div id="variantList" class="grid grid-cols-2 gap-3">
+    <% product.variants.forEach((v, i) => {
+      const price = v.match ? v.match.livePrice : v.price;
+      const stock = v.instant ? (v.match ? v.match.liveStock : v.stock) : null;
+      const manual = !v.instant || (liveAvailable && !v.match);
+    %>
+      <button type="button" class="variant-btn" data-index="<%= i %>" data-manual="<%= manual ? '1' : '0' %>" data-price="<%= price %>" data-label="<%= v.label %>" data-note="<%= v.note || '' %>">
+        <span class="v-radio"></span>
+        <span class="block pr-10 text-[17px] font-extrabold ink leading-snug"><%= v.label %></span>
+        <span class="block text-[22px] font-extrabold ink mt-1.5">Rp<%= price.toLocaleString('id-ID') %></span>
+        <span class="v-sub block text-[13px] font-semibold mt-1" style="color:var(--text-3)"><%= v.instant ? ('Instan' + (stock !== null ? ' · Stok ' + stock : '')) : 'Diproses admin' %></span>
+      </button>
+    <% }) %>
+  </div>
+
+  <details class="desc-card" open>
+    <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[15px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
+    <ul>
+      <li class="hl"><%= product.desc %></li>
+      <li><%= product.warranty %></li>
+      <li id="descNote"></li>
+      <% if (liveAvailable) { %><li>Harga live dari penyedia.</li><% } %>
+    </ul>
+  </details>
+
+  <div class="total-bar">
+    <div>
+      <p class="text-[13px] font-semibold" style="color:rgba(255,255,255,.65)">Total</p>
+      <p id="totalPrice" class="text-[26px] font-extrabold leading-tight" style="color:#fff">Rp 0</p>
+    </div>
+    <% if (!user) { %>
+      <a href="/login?next=/produk/<%= product.id %>" class="btn-pill">Masuk</a>
+    <% } else { %>
+      <button id="buyBtn" type="button" class="btn-pill">Order</button>
+      <a id="waBtn" href="#" target="_blank" rel="noopener" class="hidden btn-pill"><i class="fa-brands fa-whatsapp"></i> Order WA</a>
+    <% } %>
+  </div>
+
+  <div id="orderError" class="hidden bg-rose-50 border border-rose-100 text-finance-red px-4 py-3 rounded-[16px] mt-4 text-xs font-semibold"></div>
+
+  <% if (!user) { %>
+    <p class="text-[12px] text-center mt-4" style="color:var(--text-3)">Masuk dulu untuk membeli. Belum punya akun? <a href="/register" class="font-bold text-finance-blue underline">Daftar gratis</a></p>
+  <% } else { %>
+    <p class="text-[12px] text-center mt-4 leading-relaxed" style="color:var(--text-3)">Saldo kamu: <b class="ink">Rp <%= (balance || 0).toLocaleString('id-ID') %></b> · <a href="/deposit" class="font-bold text-finance-blue underline">Isi saldo</a><br>Saldo terpotong saat order dibuat. Bila provider gagal, saldo dikembalikan penuh.</p>
+  <% } %>
+
+  <div id="orderResult" class="hidden mt-5"></div>
 </div>
 
 <script>
@@ -101,11 +114,10 @@
     var v = variants[i];
     totalEl.textContent = rp(v.price);
     btns.forEach(function (b, j) {
-      var on = j === i;
-      b.classList.toggle('border-finance-blue', on);
-      b.classList.toggle('bg-pastel-blue', on);
-      b.querySelector('.variant-check').classList.toggle('hidden', !on);
+      b.classList.toggle('is-selected', j === i);
     });
+    var lbl = document.getElementById('descLabel'); if (lbl) lbl.textContent = v.label;
+    var nt = document.getElementById('descNote'); if (nt) { nt.textContent = btns[i].dataset.note || ''; nt.style.display = btns[i].dataset.note ? '' : 'none'; }
     if (buyBtn && waBtn) {
       if (v.manual) {
         buyBtn.classList.add('hidden');
@@ -208,7 +220,7 @@
       showError('Pesanan tidak dapat dibuat. Coba lagi.');
     } finally {
       buyBtn.disabled = false;
-      buyBtn.innerHTML = '<i class="fa-solid fa-bolt text-xs"></i> Beli dengan Saldo';
+      buyBtn.textContent = 'Order';
     }
   });
 })();
