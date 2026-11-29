@@ -79,7 +79,7 @@
       <li><%= product.warranty %></li>
       <% (product.notes || []).forEach(function(n) { %><li><%= n %></li><% }); %>
       <li id="descNote"></li>
-      <% if (liveAvailable && product.variants.some((v) => v.instant)) { %><li>Harga live dari penyedia.</li><% } %>
+      <% if (liveAvailable && product.variants.some((v) => v.instant)) { %><li id="liveLine">Harga live dari penyedia.</li><% } %>
     </ul>
   </details>
 
@@ -151,6 +151,8 @@
   var loginNotice = document.getElementById('loginNotice');
   var trustInstant = document.getElementById('trustInstant');
   var trustManual = document.getElementById('trustManual');
+  var liveLine = document.getElementById('liveLine');
+  var liveNote = document.getElementById('liveNote');
   var errBox = document.getElementById('orderError');
   var btns = Array.prototype.slice.call(document.querySelectorAll('.variant-btn'));
 
@@ -180,6 +182,10 @@
     if (loginNotice) loginNotice.classList.toggle('hidden', v.manual);
     if (trustInstant) trustInstant.classList.toggle('hidden', v.manual);
     if (trustManual) trustManual.classList.toggle('hidden', !v.manual);
+    // Baris harga live di deskripsi dan catatan live di atasnya hanya
+    // untuk varian instan; varian manual diproses admin.
+    if (liveLine) liveLine.classList.toggle('hidden', v.manual);
+    if (liveNote) liveNote.classList.toggle('hidden', v.manual);
     // Varian instan yang stoknya baru habis: tombol Order dimatikan supaya
     // pembeli tidak menekan Order lalu baru tahu stok habis.
     if (buyBtn) buyBtn.disabled = Boolean(v.instant && !v.manual && v.available === false);

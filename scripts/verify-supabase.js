@@ -412,6 +412,8 @@ function makeClient(port) {
       assert.strictEqual(page.status, 200, `produk canva ${page.status}`);
       assert.ok(page.text.includes('Rp3.500'), 'halaman produk tidak menampilkan harga live Rp3.500');
       assert.ok(page.text.includes('Harga live dari penyedia'), 'teks harga live hilang di produk instan');
+      assert.ok(page.text.includes('id="liveLine"'), 'baris harga live tidak punya id liveLine');
+      assert.ok(page.text.includes("liveLine.classList.toggle('hidden', v.manual)"), 'toggle baris harga live tidak ada di select()');
       assert.ok(page.text.includes('Stok 7'), 'halaman produk tidak menampilkan stok segar 7');
       assert.ok(page.text.includes("'/api/live/produk/'"), 'skrip polling live tidak ada di halaman produk');
       assert.ok(page.text.includes('setInterval(refreshLive, 20000)'), 'polling 20 detik tidak ada');
@@ -548,6 +550,7 @@ function makeClient(port) {
     assert.ok(!r.text.includes('saya mau order'), 'teks WA order lama masih ada di detail produk');
     // Deskripsi produk manual tidak boleh menyebut harga live dari penyedia.
     assert.ok(!r.text.includes('Harga live dari penyedia'), 'teks harga live tampil di produk manual');
+    assert.ok(!r.text.includes('id="liveLine"'), 'baris harga live tampil di produk manual');
     // Saat sudah masuk pun tetap tidak ada tombol Order saldo.
     const l = await client.req('GET', '/produk/youtube', { jar: jarCiel });
     assert.strictEqual(l.status, 200, `status login ${l.status}`);
