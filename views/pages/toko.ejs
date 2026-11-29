@@ -26,6 +26,9 @@
   .hero-search input { color: #f1f5f9; }
   .hero-search input::placeholder { color: #94a3b8; }
   #tokoSearch:focus-visible { outline: none; }
+  /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh —
+     ganti cincin abu netral supaya fokus tetap terlihat. */
+  #tokoSort:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(148,163,184,.55); }
 
   /* Kartu produk ala ditopup: area logo terang di atas, kategori huruf
      kapital, nama tebal, harga biru; seluruh kartu adalah tautan. */
@@ -72,7 +75,7 @@
       <div class="flex gap-2 overflow-x-auto pb-1 flex-1" role="tablist" aria-label="Filter kategori">
         <button type="button" data-cat="" class="toko-chip chip is-on min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all"><i class="fas fa-layer-group"></i> Semua <span class="opacity-70 ml-1"><%= products.length %></span></button>
         <label class="sr-only" for="tokoSort">Urutkan produk</label>
-        <select id="tokoSort" class="shrink-0 rounded-full px-3 min-h-[36px] text-[11px] font-bold whitespace-nowrap outline-none focus:ring-1" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
+        <select id="tokoSort" class="shrink-0 rounded-full px-3 min-h-[36px] text-[11px] font-bold whitespace-nowrap outline-none" style="background:var(--surface);color:var(--text-1);border:1px solid var(--border-1)">
           <option value="populer">Paling populer</option>
           <option value="murah">Harga termurah</option>
           <option value="mahal">Harga termahal</option>
