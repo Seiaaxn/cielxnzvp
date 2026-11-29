@@ -350,8 +350,11 @@
        - Di lanskap pendek (HP/tablet diputar, tinggi <= 640px) jarak
          vertikal dipadatkan supaya konten terlihat tanpa banyak scroll.
          Hero yang memakai kelas hero-compact ikut dipendekkan.
-       - Batas lebar konten dinaikkan di template (max-w-[1440px],
-         2xl:max-w-[1680px]) karena Tailwind dimuat setelah file ini. */
+       - Konten TIDAK lagi dibatasi lebarnya (tanpa max-w di template):
+         di mode desktop HP, viewport-nya jauh lebih lebar dari 1152px,
+         jadi batas lama membuat situs tampak kecil dengan ruang kosong
+         besar di kanan. Grid toko menambah kolom sendiri di layar
+         sangat lebar (lihat #tokoGrid di toko.ejs). */
     @media (orientation: landscape) and (max-height: 640px) {
       .page-wrap { padding-top: 12px; padding-bottom: 48px; }
       .hero-compact { padding-top: 16px !important; padding-bottom: 16px !important; }

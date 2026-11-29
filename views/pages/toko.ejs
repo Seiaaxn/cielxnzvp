@@ -39,9 +39,15 @@
   .p-body { padding: 12px 14px 14px; }
   .p-cat { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
   .p-price { font-size: 15px; font-weight: 800; color: var(--brand); }
+
+  /* Layar sangat lebar (mode desktop HP, monitor besar): grid ikut
+     melebar supaya kartu tidak membesar berlebihan saat konten full-width.
+     Selektor #tokoGrid menang atas kelas grid-cols Tailwind. */
+  @media (min-width: 1920px) { #tokoGrid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+  @media (min-width: 2560px) { #tokoGrid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 </style>
 
-<div class="page-wrap w-full max-w-[1440px] 2xl:max-w-[1680px] mx-auto">
+<div class="page-wrap w-full mx-auto">
 
   <% if (!liveAvailable) { %>
     <div class="bg-blue-50 border border-blue-100 text-blue-800 px-5 py-4 rounded-[20px] mb-4 text-xs font-semibold flex items-center gap-3">
