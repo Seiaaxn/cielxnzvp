@@ -212,6 +212,7 @@ function makeClient(port) {
     assert.ok(!r.text.includes('podium'), 'panggung kaca lama masih ada');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
     assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
+    assert.ok(r.text.indexOf('id="tokoSort"') > r.text.indexOf('data-cat=""') && r.text.indexOf('id="tokoSort"') < r.text.indexOf('data-cat="Streaming"'), 'urutan tidak di samping chip Semua');
     assert.ok(r.text.includes('Semua Produk'), 'judul produk tidak tampil');
     assert.ok(r.text.includes('Menampilkan'), 'jumlah hasil tidak tampil');
     assert.ok(r.text.includes('Butuh bantuan?'), 'banner bantuan tidak tampil');
