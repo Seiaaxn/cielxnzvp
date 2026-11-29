@@ -158,6 +158,8 @@ function makeClient(port) {
     assert.ok(r.text.includes('Populer di Toko'), 'seksi populer tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk populer tidak tampil');
     assert.ok(r.text.includes('Netflix'), 'produk populer tidak tampil');
+    assert.ok(r.text.includes('Hubungi Admin'), 'tautan Hubungi Admin tidak ada di footer');
+    assert.ok(!r.text.includes('Hubungi Admin ('), 'nomor WA masih tampil di footer');
     assert.ok(r.text.includes('Mulai Rp'), 'harga kartu populer tidak tampil');
     assert.ok(!r.text.includes('/otp'), 'masih ada tautan /otp');
     assert.ok(!r.text.includes('Isi Saldo'), 'masih ada teks Isi Saldo');
