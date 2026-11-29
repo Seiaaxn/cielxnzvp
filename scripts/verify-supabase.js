@@ -549,6 +549,7 @@ function makeClient(port) {
     assert.strictEqual(r.status, 200, `admin ${r.status}`);
     assert.ok(String(r.robots || '').includes('noindex'), 'admin (200) tanpa noindex');
     assert.ok(r.text.includes('Panel Admin'), 'halaman admin tidak ter-render');
+    assert.ok(!r.text.includes('Login dijaga HTTP Basic Auth'), 'teks Basic Auth masih ada di admin');
     assert.ok(r.text.includes('capcut@vayrei.test') || r.text.includes('CapCut Pro'), 'pesanan tidak tampil di admin');
   });
 
@@ -593,7 +594,9 @@ function makeClient(port) {
     assert.strictEqual(c.status, 200, `cara-order ${c.status}`);
     assert.ok(c.text.includes('Isi Saldo'), 'langkah isi saldo tidak tampil');
     assert.ok(c.text.includes('Panduan Aplikasi Instan'), 'panduan instan tidak tampil');
+    assert.ok(!c.text.includes('—'), 'masih ada em dash di cara-order');
     assert.strictEqual(t.status, 200, `terms ${t.status}`);
+    assert.ok(!t.text.includes('—'), 'masih ada em dash di terms');
   });
 
   await check('ensureTables idempoten: tabel ada, data bertahan setelah boot ulang', async () => {

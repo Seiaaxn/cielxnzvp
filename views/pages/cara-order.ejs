@@ -1,15 +1,15 @@
-<%- include('../partials/header', { title: 'Cara Order', description: 'Cara order di Vayrei Store — isi saldo, pilih aplikasi dan paketnya, akun terkirim otomatis.' })%>
+<%- include('../partials/header', { title: 'Cara Order', description: 'Cara order di Vayrei Store: isi saldo, pilih aplikasi dan paketnya, akun terkirim otomatis.' })%>
 
 <div class="min-h-[78vh] w-full px-3 sm:px-6 py-6 sm:py-10">
   <div class="max-w-3xl mx-auto bg-white rounded-[2rem] shadow-soft-lg p-7 md:p-10 reveal">
     <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1.5">Cara Order</h1>
-    <p class="text-[12px] text-slate-400 mb-7">Order hanya bisa dibuat setelah masuk ke akun. Pembayaran hanya memakai saldo — isi saldo dulu, lalu tekan Order dan akun langsung diproses.</p>
+    <p class="text-[12px] text-slate-400 mb-7">Order hanya bisa dibuat setelah masuk ke akun. Pembayaran hanya memakai saldo. Isi saldo dulu, lalu tekan Order dan akun langsung diproses.</p>
 
     <% [
       ['1. Isi Saldo', 'Buka menu Isi Saldo, pilih nominal (minimal Rp10.000), lalu scan kode QRIS dan bayar. Saldo masuk otomatis ke akunmu begitu pembayaran terkonfirmasi.'],
-      ['2. Pilih Produk & Paket', 'Buka Toko, pilih aplikasi yang kamu mau, lalu pilih paketnya. Paket bertanda Instan dikirim otomatis oleh penyedia; paket tanpa tanda Instan diproses manual — hubungi admin lewat WhatsApp untuk penyelesaiannya.'],
+      ['2. Pilih Produk & Paket', 'Buka Toko, pilih aplikasi yang kamu mau, lalu pilih paketnya. Paket bertanda Instan dikirim otomatis oleh penyedia; paket tanpa tanda Instan diproses manual, hubungi admin lewat WhatsApp untuk penyelesaiannya.'],
       ['3. Order', 'Tekan Order. Saldo terpotong saat pesanan dibuat (maksimal 1 akun per transaksi) dan pesanan langsung dikirim ke penyedia.'],
-      ['4. Akun Tampil Otomatis', 'Begitu penyedia mengirim akun, akun langsung tampil di halaman yang sama dan di menu Pesanan — username, password, dan masa berlaku. Simpan akunnya baik-baik.'],
+      ['4. Akun Tampil Otomatis', 'Begitu penyedia mengirim akun, akun langsung tampil di halaman yang sama dan di menu Pesanan: username, password, dan masa berlaku. Simpan akunnya baik-baik.'],
     ].forEach(([judul, isi]) => { %>
       <div class="mb-5">
         <h2 class="text-[15px] font-extrabold ink mb-1.5"><%= judul %></h2>
@@ -21,9 +21,9 @@
       <h2 class="text-[15px] font-extrabold ink mb-1.5">Panduan Aplikasi Instan</h2>
       <p class="text-[12.5px] leading-relaxed" style="color:var(--text-2)">Produk bertanda Instan dikirim otomatis dari katalog penyedia, tanpa menunggu admin online.</p>
       <ul class="text-[12.5px] leading-relaxed list-disc pl-5 mt-2 space-y-1" style="color:var(--text-2)">
-        <li><b>Diproses</b> — pesanan sedang dikirim ke penyedia. Proses ini berjalan cepat.</li>
-        <li><b>Akun terkirim</b> — pesanan selesai; detail akun terlihat di halaman pesanan.</li>
-        <li><b>Gagal</b> — pesanan ditolak. Saldo dikembalikan otomatis.</li>
+        <li><b>Diproses</b>: pesanan sedang dikirim ke penyedia. Proses ini berjalan cepat.</li>
+        <li><b>Akun terkirim</b>: pesanan selesai; detail akun terlihat di halaman pesanan.</li>
+        <li><b>Gagal</b>: pesanan ditolak. Saldo dikembalikan otomatis.</li>
       </ul>
       <p class="text-[12.5px] leading-relaxed mt-2" style="color:var(--text-2)">Perlu diketahui: jangan tekan tombol Order berulang kali; permintaan ganda untuk produk yang sama dalam waktu singkat digabung menjadi satu pesanan. Jika pesanan gagal, saldo otomatis dikembalikan. Isi akun, garansi, dan masa berlaku mengikuti keterangan pada masing-masing produk.</p>
       <p class="text-[12.5px] leading-relaxed mt-2" style="color:var(--text-2)">Saldo dan pengembalian: semua pesanan dibayar dari saldo akun. Saldo dipotong saat pesanan dibuat dan dikembalikan bila pesanan ditolak atau gagal.</p>
@@ -33,7 +33,7 @@
       <h2 class="text-[15px] font-extrabold ink mb-1.5">Kalau ada kendala</h2>
       <ul class="text-[12.5px] leading-relaxed list-disc pl-5 space-y-1.5" style="color:var(--text-2)">
         <li>Sudah order tapi akun tidak muncul? Tunggu sebentar lalu muat ulang halaman pembayaran, atau cek menu Pesanan.</li>
-        <li>Pesanan gagal? Saldo kembali otomatis — cek menu Profil. Kalau saldo belum kembali, hubungi admin dengan nomor pesananmu.</li>
+        <li>Pesanan gagal? Saldo kembali otomatis, cek menu Profil. Kalau saldo belum kembali, hubungi admin dengan nomor pesananmu.</li>
       </ul>
     </div>
 

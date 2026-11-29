@@ -523,9 +523,9 @@
 <script>
 // Pembaca JSON yang aman untuk semua fetch di halaman.
 //
-// Kalau sesi berakhir (401 — mis. order dipanggil padahal belum masuk),
+// Kalau sesi berakhir (401, mis. order dipanggil padahal belum masuk),
 // arahkan ke halaman masuk; kalau server membalas HTML padahal yang
-// diminta JSON, itu berarti ada yang salah di server — laporkan apa adanya.
+// diminta JSON, itu berarti ada yang salah di server, laporkan apa adanya.
 window.apiJson = async function (response) {
   if (response.status === 401) {
     window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
