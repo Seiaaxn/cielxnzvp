@@ -15,20 +15,32 @@
   <title><%= pageTitle %></title>
   <meta name="description" content="<%= pageDesc %>">
   <meta name="robots" content="<%= typeof robots !== 'undefined' && robots ? robots : 'index, follow' %>">
+  <% const ogImg = typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/og.jpg'; %>
+  <% const canon = typeof pageUrl !== 'undefined' && pageUrl ? String(pageUrl).split('?')[0] : ''; %>
+  <% if (canon) { %><link rel="canonical" href="<%= canon %>"><% } %>
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
   <meta property="og:site_name" content="<%= settings.name %>">
   <meta property="og:title" content="<%= pageTitle %>">
   <meta property="og:description" content="<%= pageDesc %>">
   <meta property="og:url" content="<%= typeof pageUrl !== 'undefined' && pageUrl ? pageUrl : '' %>">
-  <meta property="og:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/og.jpg' %>">
+  <meta property="og:image" content="<%= ogImg %>">
+  <meta property="og:image:secure_url" content="<%= ogImg %>">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="<%= settings.name %> - toko aplikasi premium, akun terkirim otomatis">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= pageTitle %>">
   <meta name="twitter:description" content="<%= pageDesc %>">
-  <meta name="twitter:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : '/img/og.jpg' %>">
+  <meta name="twitter:image" content="<%= ogImg %>">
+  <meta name="twitter:image:alt" content="<%= settings.name %> - toko aplikasi premium, akun terkirim otomatis">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="vb-grad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  <clipPath id="vb-clip"><path d="M12.00 0.40 L12.75 0.63 L13.42 1.23 L13.99 1.98 L14.52 2.60 L15.09 2.90 L15.79 2.86 L16.63 2.61 L17.55 2.39 L18.40 2.42 L19.04 2.82 L19.39 3.57 L19.50 4.50 L19.51 5.41 L19.64 6.14 L20.05 6.62 L20.75 6.95 L21.62 7.25 L22.45 7.67 L22.98 8.27 L23.08 9.03 L22.77 9.86 L22.25 10.65 L21.79 11.36 L21.60 12.00 L21.79 12.64 L22.25 13.35 L22.77 14.14 L23.08 14.97 L22.98 15.73 L22.45 16.33 L21.62 16.75 L20.75 17.05 L20.05 17.38 L19.64 17.86 L19.51 18.59 L19.50 19.50 L19.39 20.43 L19.04 21.18 L18.40 21.58 L17.55 21.61 L16.63 21.39 L15.79 21.14 L15.09 21.10 L14.52 21.40 L13.99 22.02 L13.42 22.77 L12.75 23.37 L12.00 23.60 L11.25 23.37 L10.58 22.77 L10.01 22.02 L9.48 21.40 L8.91 21.10 L8.21 21.14 L7.37 21.39 L6.45 21.61 L5.60 21.58 L4.96 21.18 L4.61 20.43 L4.50 19.50 L4.49 18.59 L4.36 17.86 L3.95 17.38 L3.25 17.05 L2.38 16.75 L1.55 16.33 L1.02 15.73 L0.92 14.97 L1.23 14.14 L1.75 13.35 L2.21 12.64 L2.40 12.00 L2.21 11.36 L1.75 10.65 L1.23 9.86 L0.92 9.03 L1.02 8.27 L1.55 7.67 L2.38 7.25 L3.25 6.95 L3.95 6.62 L4.36 6.14 L4.49 5.41 L4.50 4.50 L4.61 3.57 L4.96 2.82 L5.60 2.42 L6.45 2.39 L7.37 2.61 L8.21 2.86 L8.91 2.90 L9.48 2.60 L10.01 1.98 L10.58 1.23 L11.25 0.63Z"/></clipPath>
+</defs></svg>
 
 <%- include('sidebar') %>
 
