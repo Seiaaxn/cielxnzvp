@@ -10,7 +10,7 @@
           <% } else { %>
             <img src="/img/logo.png" alt="" loading="lazy" width="28" height="28" class="w-7 h-7 rounded-[8px] object-cover">
           <% } %>
-          <%= settings.name %>
+          <%= settings.name %> <%- include('verified-badge') %>
         </a>
         <p class="text-[13px] leading-relaxed text-slate-600 dark:text-slate-400 max-w-sm"><%= settings.description %></p>
       </div>

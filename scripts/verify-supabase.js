@@ -194,6 +194,9 @@ function makeClient(port) {
     assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di hero');
     assert.ok(r.text.includes('Proses Otomatis 24 Jam'), 'pil hero tidak tampil');
     assert.ok(r.text.includes('Bayar Pakai Saldo'), 'centang hero tidak tampil');
+    assert.ok(r.text.includes('class="hero-search'), 'kotak pencarian hero tidak selalu putih');
+    assert.ok(r.text.includes('#tokoSearch:focus-visible'), 'outline biru input belum dimatikan');
+    assert.ok(r.text.includes('title="Terverifikasi"'), 'centang verified tidak ada di samping nama toko');
     assert.ok(r.text.includes('fa-layer-group'), 'ikon chip Semua tidak tampil');
     assert.ok(r.text.includes('fa-wand-magic-sparkles'), 'ikon chip kategori tidak tampil');
     assert.ok(r.text.includes('CapCut Pro'), 'produk tidak tampil');

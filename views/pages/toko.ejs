@@ -19,6 +19,14 @@
   .faq-card[open] { border-color: rgba(37,99,235,.45); }
   .faq-answer { padding: 0 18px 15px; font-size: 12.5px; line-height: 1.65; color: var(--text-2); }
 
+  /* Kotak pencarian hero selalu putih (tidak ikut tema gelap) + cincin
+     fokus lembut di sekeliling pil, bukan outline biru di dalam input. */
+  .hero-search { background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.06), 0 22px 50px -18px rgba(16,24,40,.18); }
+  .hero-search:focus-within { box-shadow: 0 0 0 3px rgba(255,255,255,.45), 0 2px 6px rgba(16,24,40,.06), 0 22px 50px -18px rgba(16,24,40,.18); }
+  .hero-search input { color: #1e293b; }
+  .hero-search input::placeholder { color: #94a3b8; }
+  #tokoSearch:focus-visible { outline: none; }
+
   /* Kartu produk ala ditopup: area logo terang di atas, kategori huruf
      kapital, nama tebal, harga biru; seluruh kartu adalah tautan. */
   .p-card { display: block; background: var(--surface); border: 1px solid var(--border-1); border-radius: 16px; box-shadow: var(--shadow-card); overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
@@ -45,9 +53,9 @@
       <span class="inline-flex items-center gap-2 rounded-full bg-white/15 ring-1 ring-white/25 px-3 py-1.5 text-[11px] font-bold"><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-white"></span></span> Proses Otomatis 24 Jam</span>
       <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
       <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri — Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
-      <form id="tokoSearchForm" class="mt-5 flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-soft-lg max-w-xl">
+      <form id="tokoSearchForm" class="hero-search mt-5 flex items-center gap-2 rounded-full p-1.5 pl-4 max-w-xl">
         <i class="fas fa-search text-xs text-slate-400 shrink-0"></i>
-        <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi" class="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-semibold text-slate-800 placeholder:text-slate-400">
+        <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi" class="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-semibold">
         <button type="submit" class="shrink-0 min-h-[38px] px-5 rounded-full bg-finance-blue text-white text-[12px] font-extrabold">Cari</button>
       </form>
       <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11.5px] font-bold text-white/90">
