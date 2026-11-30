@@ -1010,8 +1010,13 @@ function makeClient(port) {
     assert.ok(c.text.includes('Isi Saldo'), 'langkah isi saldo tidak tampil');
     assert.ok(c.text.includes('Panduan Aplikasi Instan'), 'panduan instan tidak tampil');
     assert.ok(!c.text.includes('—'), 'masih ada em dash di cara-order');
+    // Footer tidak lagi terlalu ke bawah: wadah konten tidak memaksa
+    // tinggi 78vh, jadi footer mengikuti isi seperti halaman lain
+    // (footer ke tepi bawah layar diurus sticky footer di tokens.ejs).
+    assert.ok(!c.text.includes('min-h-[78vh]'), 'cara-order masih memaksa tinggi 78vh, footer terlalu ke bawah');
     assert.strictEqual(t.status, 200, `terms ${t.status}`);
     assert.ok(!t.text.includes('—'), 'masih ada em dash di terms');
+    assert.ok(!t.text.includes('min-h-[78vh]'), 'terms masih memaksa tinggi 78vh, footer terlalu ke bawah');
   });
 
   await check('ensureTables idempoten: tabel ada, data bertahan setelah boot ulang', async () => {
