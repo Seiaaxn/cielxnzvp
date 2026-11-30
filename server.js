@@ -633,6 +633,12 @@ app.get('/toko', async (req, res) => {
 });
 app.get('/terms', (req, res) => res.render('pages/terms', { title: 'Syarat & Ketentuan', hideBottomNav: true }));
 app.get('/cara-order', (req, res) => res.render('pages/cara-order', { title: 'Cara Order', hideBottomNav: true }));
+// Pintasan ke WhatsApp admin: dipakai tombol "Hubungi Admin" di banner toko dll.
+app.get('/hubungi-admin', (req, res) => {
+  const wa = String((res.locals.settings && res.locals.settings.wa) || '').replace(/\D/g, '');
+  if (!wa) return res.redirect('/cara-order');
+  res.redirect(waUrl(wa, 'Halo Admin, saya mau tanya / ada kendala dengan pesanan saya.'));
+});
 
 app.get('/produk/:id', async (req, res) => {
   const product = productById(req.params.id);
