@@ -29,6 +29,9 @@
   /* Banner hero carousel: titik navigasi, titik aktif memanjang biru. */
   .hero-dot { width: 8px; height: 8px; border-radius: 9999px; background: rgba(100,116,139,.45); transition: all .25s ease; padding: 0; border: 0; cursor: pointer; }
   .hero-dot.is-on { width: 22px; background: var(--brand); }
+  /* Banner 16:9: area slide mengikuti rasio lebar 16 tinggi 9, dengan
+     batas tinggi supaya tidak membengkak di layar lebar. */
+  #heroSwipe { aspect-ratio: 16 / 9; max-height: 420px; }
   /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh,
      ganti cincin abu netral supaya fokus tetap terlihat. */
   #tokoSort:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(148,163,184,.55); }
@@ -63,23 +66,23 @@
     <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image:radial-gradient(var(--hero-dots) 1px,transparent 1px);background-size:16px 16px;"></div>
     <div class="relative z-10">
       <div class="overflow-hidden" id="heroSwipe">
-        <div id="heroTrack" class="flex" style="transition:transform .45s ease">
-          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+        <div id="heroTrack" class="flex h-full" style="transition:transform .45s ease">
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-5 sm:pt-7 pb-2 flex flex-col justify-center">
             <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-finance-blue dark:bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-finance-blue dark:bg-white"></span></span> Proses Otomatis 24 Jam</span>
-            <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
-            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
+            <h1 class="mt-4 text-[22px] sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.</p>
           </div>
-          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-5 sm:pt-7 pb-2 flex flex-col justify-center">
             <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-bolt text-finance-blue"></i> Pengiriman Instan</span>
-            <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Akun Terkirim Otomatis, Tanpa Menunggu</h2>
-            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Varian instan dikirim otomatis begitu pembayaran lunas. Akun langsung tampil di halaman pesanan, 24 jam setiap hari.</p>
-            <button type="button" id="heroInstantCta" class="mt-4 inline-flex items-center gap-2 min-h-[38px] px-4 rounded-full bg-white/80 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-[12px] font-extrabold">Lihat produk instan <i class="fas fa-arrow-right text-[10px]"></i></button>
+            <h2 class="mt-4 text-[22px] sm:text-3xl font-extrabold tracking-tight">Akun Terkirim Otomatis</h2>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Varian instan dikirim otomatis begitu pembayaran lunas, tanpa menunggu admin.</p>
+            <button type="button" id="heroInstantCta" class="mt-3 self-start inline-flex items-center gap-1.5 text-[12px] font-extrabold underline underline-offset-2">Lihat produk instan <i class="fas fa-arrow-right text-[10px]"></i></button>
           </div>
-          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-5 sm:pt-7 pb-2 flex flex-col justify-center">
             <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-wallet text-finance-blue"></i> Isi Saldo QRIS</span>
-            <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Top Up Saldo, Langsung Bisa Order</h2>
-            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Isi saldo minimal Rp10.000 lewat QRIS. Saldo terpotong otomatis setiap kali order, tanpa bayar per pesanan.</p>
-            <a href="/deposit" class="mt-4 inline-flex items-center gap-2 min-h-[38px] px-4 rounded-full bg-white/80 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-[12px] font-extrabold">Isi Saldo <i class="fas fa-arrow-right text-[10px]"></i></a>
+            <h2 class="mt-4 text-[22px] sm:text-3xl font-extrabold tracking-tight">Top Up Saldo, Langsung Order</h2>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Isi saldo minimal Rp10.000 lewat QRIS, terpotong otomatis tiap order.</p>
+            <a href="/deposit" class="mt-3 self-start inline-flex items-center gap-1.5 text-[12px] font-extrabold underline underline-offset-2">Isi Saldo <i class="fas fa-arrow-right text-[10px]"></i></a>
           </div>
         </div>
       </div>
