@@ -256,7 +256,9 @@ function makeClient(port) {
     // Banner hero carousel: 3 slide, titik + panah, bisa di-swipe.
     assert.ok(r.text.includes('id="heroTrack"'), 'carousel banner tidak ada di toko');
     assert.strictEqual((r.text.match(/hero-slide/g) || []).length, 3, 'jumlah slide banner bukan 3');
-    assert.ok(r.text.includes('aspect-ratio: 16 / 9'), 'banner toko bukan 16:9');
+    assert.ok(r.text.includes('aspect-ratio: 1600 / 727'), 'banner toko bukan 1600x727');
+    assert.ok(r.text.includes('#tokoHero { max-width: 1600px'), 'banner toko tidak dibatasi 1600px');
+    assert.ok(r.text.includes('max-height: 727px'), 'banner toko tidak dibatasi 727px');
     assert.ok(r.text.includes('id="heroSwipe"'), 'wadah geser banner tidak ada');
     assert.ok(r.text.includes('id="heroDots"'), 'titik navigasi carousel tidak ada');
     assert.ok(r.text.includes('id="heroPrev"'), 'tombol banner sebelumnya tidak ada');
