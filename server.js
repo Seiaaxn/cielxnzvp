@@ -689,6 +689,7 @@ app.get('/api/live/produk/:id', async (req, res) => {
       stock: v.instant ? effectiveStock(v) : null,
       instant: Boolean(v.instant),
       available: v.instant ? Boolean(v.match && v.match.available) : true,
+      providerDesc: v.match ? (v.match.liveDescription || '') : '',
       manual: !v.instant || (catalog.liveAvailable && !v.match),
       priceSource: v.match ? v.match.priceSource : 'catalog',
       stockSource: v.match ? v.match.stockSource : null,

@@ -51,8 +51,8 @@ let premOrderStatus = 'success';
    varian instan NON-fixed, jadi harga jualnya harus mengikuti modal ini
    + komisi, bukan harga statis di lib/products.js. */
 let premCatalog = [
-  { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-  { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+  { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+  { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
 ];
 pay2.premProducts = async () => ({ products: premCatalog });
 /* Stok segar per produk (stub GET /api/prem/stock/{id}): nilai ini yang
@@ -232,9 +232,10 @@ function makeClient(port) {
     assert.ok(r.text.includes('var(--toko-hero-grad)'), 'hero toko masih pakai gradien navy');
     assert.ok(!r.text.includes('background:linear-gradient(120deg,#0b2a4a'), 'gradien navy lama masih ada di hero toko');
     assert.ok(r.text.includes('var(--hero-dots)'), 'pola titik hero belum ikut tema');
-    assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di hero');
-    assert.ok(r.text.includes('Proses Otomatis 24 Jam'), 'pil hero tidak tampil');
-    assert.ok(r.text.includes('Bayar Pakai Saldo'), 'centang hero tidak tampil');
+    assert.ok(r.text.includes('id="tokoSearchForm"'), 'pencarian tidak ada di toko');
+    assert.ok(!r.text.includes('Proses Otomatis 24 Jam'), 'teks Proses Otomatis 24 Jam masih ada di bawah pencarian toko');
+    assert.ok(!r.text.includes('Bayar Pakai Saldo'), 'teks Bayar Pakai Saldo masih ada di bawah pencarian toko');
+    assert.ok(!r.text.includes('Riwayat Tersimpan'), 'teks Riwayat Tersimpan masih ada di bawah pencarian toko');
     assert.ok(r.text.includes('class="hero-search'), 'kotak pencarian hero tidak hitam');
     assert.ok(r.text.includes('background: #101013'), 'kotak pencarian hero bukan hitam');
     assert.ok(r.text.includes('#tokoSearch:focus-visible'), 'outline biru input belum dimatikan');
@@ -253,20 +254,23 @@ function makeClient(port) {
     assert.ok(!r.text.includes('podium'), 'panggung kaca lama masih ada');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
     assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
-    // Banner hero carousel: 3 slide, titik + panah, bisa di-swipe.
-    assert.ok(r.text.includes('id="heroTrack"'), 'carousel banner tidak ada di toko');
-    assert.strictEqual((r.text.match(/hero-slide/g) || []).length, 3, 'jumlah slide banner bukan 3');
+    // Banner hero 1600x727 diam: satu kotak berrasio 1600:727, teks
+    // memakai cqw supaya selalu muat, isinya berganti-ganti (fade).
     assert.ok(r.text.includes('aspect-ratio: 1600 / 727'), 'banner toko bukan 1600x727');
     assert.ok(r.text.includes('#tokoHero { max-width: 1600px'), 'banner toko tidak dibatasi 1600px');
-    assert.ok(r.text.includes('max-height: 727px'), 'banner toko tidak dibatasi 727px');
-    assert.ok(r.text.includes('id="heroSwipe"'), 'wadah geser banner tidak ada');
-    assert.ok(r.text.includes('id="heroDots"'), 'titik navigasi carousel tidak ada');
-    assert.ok(r.text.includes('id="heroPrev"'), 'tombol banner sebelumnya tidak ada');
-    assert.ok(r.text.includes('id="heroNext"'), 'tombol banner berikutnya tidak ada');
-    assert.ok(r.text.includes("heroSwipe.addEventListener('touchstart'"), 'swipe banner tidak ada');
-    assert.ok(r.text.includes('Akun Terkirim Otomatis'), 'slide banner instan tidak tampil');
-    assert.ok(r.text.includes('Top Up Saldo'), 'slide banner isi saldo tidak tampil');
-    assert.ok(r.text.includes('id="heroInstantCta"'), 'tombol slide instan tidak ada');
+    assert.ok(r.text.includes('container-type: inline-size'), 'banner toko tanpa container cqw');
+    assert.ok(r.text.includes('.hero-slide .b-title'), 'judul banner tanpa ukuran cqw');
+    assert.ok(r.text.includes('id="heroSwipe"'), 'wadah banner tidak ada');
+    assert.ok(r.text.includes('id="heroBadge"'), 'lencana banner tidak ada');
+    assert.ok(r.text.includes('id="heroTitle"'), 'judul banner tidak ada');
+    assert.ok(r.text.includes('id="heroSub"'), 'subjudul banner tidak ada');
+    assert.ok(r.text.includes('id="heroCta"'), 'tombol banner tidak ada');
+    assert.ok(r.text.includes('heroMsgs'), 'daftar pesan banner tidak ada');
+    assert.ok(r.text.includes('heroRender'), 'fungsi ganti pesan banner tidak ada');
+    assert.ok(!r.text.includes('id="heroTrack"'), 'carousel geser masih ada di toko');
+    assert.ok(r.text.includes('Akun Terkirim Otomatis'), 'pesan banner instan tidak tampil');
+    assert.ok(r.text.includes('Top Up Saldo'), 'pesan banner isi saldo tidak tampil');
+    assert.ok(r.text.includes('Pencarian dipindah ke bawah banner'), 'pencarian tidak di bawah banner');
     assert.ok(r.text.indexOf('id="tokoSort"') > r.text.indexOf('data-cat=""') && r.text.indexOf('id="tokoSort"') < r.text.indexOf('data-cat="Streaming"'), 'urutan tidak di samping chip Semua');
     assert.ok(r.text.includes('#tokoSort:focus-visible'), 'outline biru urutan belum dimatikan');
     const sortTag = r.text.slice(r.text.indexOf('<select id="tokoSort"'), r.text.indexOf('>', r.text.indexOf('<select id="tokoSort"')));
@@ -404,8 +408,8 @@ function makeClient(port) {
     // live (Rp3.500) berbeda dari harga statis (Rp1.500) — membuktikan
     // harga tampil mengikuti Dongtube, bukan file products.js.
     premCatalog = [
-      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
+      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
     ];
     premStockValue = 7; // stok katalog 45, stok segar 7 -> yang tampil harus 7
     try {
@@ -421,6 +425,7 @@ function makeClient(port) {
       assert.strictEqual(v.stock, 7, `stok ${v.stock}, seharusnya stok segar 7 bukan stok katalog 45`);
       assert.strictEqual(v.stockSource, 'fresh');
       assert.strictEqual(v.available, true);
+      assert.strictEqual(v.providerDesc, 'Deskripsi provider Canva Invite.', 'deskripsi provider tidak ada di endpoint live');
       // Halaman produk SSR ikut memakai harga live yang sama.
       const page = await client.req('GET', '/produk/canva');
       assert.strictEqual(page.status, 200, `produk canva ${page.status}`);
@@ -428,6 +433,10 @@ function makeClient(port) {
       assert.ok(page.text.includes('Harga live dari penyedia'), 'teks harga live hilang di produk instan');
       assert.ok(page.text.includes('id="liveLine"'), 'baris harga live tidak punya id liveLine');
       assert.ok(page.text.includes("liveLine.classList.toggle('hidden', v.manual)"), 'toggle baris harga live tidak ada di select()');
+      assert.ok(page.text.includes('id="descProvider"'), 'baris deskripsi provider tidak ada di produk instan');
+      assert.ok(page.text.includes('Deskripsi provider Canva Invite.'), 'deskripsi provider tidak tampil di halaman produk');
+      assert.ok(page.text.includes('class="hl manual-desc"'), 'deskripsi manual tidak ditandai manual-desc');
+      assert.ok(page.text.includes('showProvider'), 'logika tampil deskripsi provider tidak ada');
       assert.ok(page.text.includes('Stok 7'), 'halaman produk tidak menampilkan stok segar 7');
       assert.ok(page.text.includes("'/api/live/produk/'"), 'skrip polling live tidak ada di halaman produk');
       assert.ok(page.text.includes('setInterval(refreshLive, 20000)'), 'polling 20 detik tidak ada');
@@ -439,8 +448,8 @@ function makeClient(port) {
       assert.ok(home.text.includes('Mulai Rp3.000'), 'landing tidak menampilkan harga Canva Rp3.000');
     } finally {
       premCatalog = [
-        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
       ];
       premStockValue = 10;
     }
@@ -450,8 +459,8 @@ function makeClient(port) {
     const { resetBulkLiveCache } = require('../lib/premium');
     resetBulkLiveCache();
     premCatalog = [
-      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active' },
+      { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+      { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 2000, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
       { id: 'dt-401', name: 'Viu Premium Lifetime', price: 520, stock: 30, status: 'active' },
     ];
     premStockValue = 7; // stok katalog 45, stok segar 7 -> yang tampil harus 7
@@ -480,8 +489,8 @@ function makeClient(port) {
       // Cache 20 detik: panggilan kedua mengembalikan fetchedAt yang sama
       // meski stub sudah berubah di antaranya.
       premCatalog = [
-        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
         { id: 'dt-401', name: 'Viu Premium Lifetime', price: 520, stock: 30, status: 'active' },
       ];
       premStockValue = 10;
@@ -492,8 +501,8 @@ function makeClient(port) {
       // Setelah reset cache, angka baru ikut stub (Viu modal 1000 -> 2500).
       resetBulkLiveCache();
       premCatalog = [
-        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
         { id: 'dt-401', name: 'Viu Premium Lifetime', price: 1000, stock: 30, status: 'active' },
       ];
       const r3 = await client.req('GET', '/api/live/toko');
@@ -522,8 +531,8 @@ function makeClient(port) {
       assert.ok(home.text.includes('viewport-fit=cover'), 'meta viewport tanpa viewport-fit=cover');
     } finally {
       premCatalog = [
-        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active' },
-        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active' },
+        { id: 'dt-102', name: 'CapCut Pro 1 Minggu', price: 8450, stock: 10, status: 'active', description: 'Deskripsi provider CapCut.' },
+        { id: 'dt-201', name: 'Canva Pro Invite 1 Bulan', price: 910, stock: 45, status: 'active', description: 'Deskripsi provider Canva Invite.' },
       ];
       premStockValue = 10;
       resetBulkLiveCache();
@@ -565,6 +574,7 @@ function makeClient(port) {
     // Deskripsi produk manual tidak boleh menyebut harga live dari penyedia.
     assert.ok(!r.text.includes('Harga live dari penyedia'), 'teks harga live tampil di produk manual');
     assert.ok(!r.text.includes('id="liveLine"'), 'baris harga live tampil di produk manual');
+    assert.ok(!r.text.includes('id="descProvider"'), 'baris deskripsi provider tampil di produk manual');
     // Saat sudah masuk pun tetap tidak ada tombol Order saldo.
     const l = await client.req('GET', '/produk/youtube', { jar: jarCiel });
     assert.strictEqual(l.status, 200, `status login ${l.status}`);

@@ -75,10 +75,11 @@
   <details class="desc-card">
     <summary class="ink"><span>DESKRIPSI PRODUK</span><span class="flex items-center gap-3"><span id="descLabel" class="text-[12px] normal-case tracking-normal"></span><i class="fas fa-chevron-up text-xs transition-transform"></i></span></summary>
     <ul>
-      <li class="hl"><%= product.desc %></li>
-      <li><%= product.warranty %></li>
-      <% (product.notes || []).forEach(function(n) { %><li><%= n %></li><% }); %>
+      <li class="hl manual-desc"><%= product.desc %></li>
+      <li class="manual-desc"><%= product.warranty %></li>
+      <% (product.notes || []).forEach(function(n) { %><li class="manual-desc"><%= n %></li><% }); %>
       <li id="descNote"></li>
+      <% if (product.variants.some((v) => v.match && v.match.liveDescription)) { %><li id="descProvider" class="hl" style="display:none"></li><% } %>
       <% if (liveAvailable && product.variants.some((v) => v.instant)) { %><li id="liveLine">Harga live dari penyedia.</li><% } %>
     </ul>
   </details>
@@ -136,7 +137,7 @@
 
 <script>
 (function () {
-  var variants = <%- JSON.stringify(product.variants.map(function (v) { return { label: v.label, price: v.match ? v.match.livePrice : v.price, instant: !!v.instant, manual: !v.instant || (liveAvailable && !v.match), stock: v.instant ? (v.match ? v.match.liveStock : v.stock) : null, available: v.instant ? Boolean(v.match && v.match.available) : true }; })) %>;
+  var variants = <%- JSON.stringify(product.variants.map(function (v) { return { label: v.label, price: v.match ? v.match.livePrice : v.price, instant: !!v.instant, manual: !v.instant || (liveAvailable && !v.match), stock: v.instant ? (v.match ? v.match.liveStock : v.stock) : null, available: v.instant ? Boolean(v.match && v.match.available) : true, providerDesc: v.match ? (v.match.liveDescription || '') : '' }; })) %>;
   var liveAvailable = <%- JSON.stringify(!!liveAvailable) %>;
   var productId = <%- JSON.stringify(product.id) %>;
   var productName = <%- JSON.stringify(product.name) %>;
@@ -151,6 +152,8 @@
   var loginNotice = document.getElementById('loginNotice');
   var trustInstant = document.getElementById('trustInstant');
   var trustManual = document.getElementById('trustManual');
+  var descProvider = document.getElementById('descProvider');
+  var manualDescs = Array.prototype.slice.call(document.querySelectorAll('.manual-desc'));
   var liveLine = document.getElementById('liveLine');
   var liveNote = document.getElementById('liveNote');
   var errBox = document.getElementById('orderError');
@@ -166,6 +169,13 @@
     });
     var lbl = document.getElementById('descLabel'); if (lbl) lbl.textContent = v.label;
     var nt = document.getElementById('descNote'); if (nt) { nt.textContent = btns[i].dataset.note || ''; nt.style.display = btns[i].dataset.note ? '' : 'none'; }
+    // Deskripsi varian instan diambil dari provider bila ada, dan tidak
+    // tercampur dengan deskripsi manual: blok manual disembunyikan,
+    // baris provider diisi teks provider. Tanpa deskripsi provider,
+    // varian instan tetap memakai deskripsi manual.
+    var showProvider = !v.manual && !!v.providerDesc;
+    if (descProvider) { descProvider.textContent = showProvider ? v.providerDesc : ''; descProvider.style.display = showProvider ? '' : 'none'; }
+    manualDescs.forEach(function (el) { el.style.display = showProvider ? 'none' : ''; });
     // Varian manual: hanya tombol Order WA (tanpa login, tanpa saldo).
     // Varian instan: tombol Order saldo (atau ajakan masuk bila belum login).
     if (buyBtn) buyBtn.classList.toggle('hidden', v.manual);
@@ -217,6 +227,7 @@
         v.stock = nv.stock;
         v.available = nv.available;
         v.manual = nv.manual;
+        v.providerDesc = nv.providerDesc || '';
         var b = btns[nv.index];
         if (b) {
           b.dataset.price = String(nv.price);
