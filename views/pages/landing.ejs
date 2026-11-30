@@ -3,42 +3,55 @@
 <style>
   .hero-rotator { display: inline-block; transition: opacity .45s ease, transform .45s ease; }
   .hero-rotator.is-fading { opacity: 0; transform: translateY(8px); }
+  /* Banner landing 1600x727: rasio tetap 1600:727, lebar maksimal 1600px.
+     Teks memakai cqw supaya selalu muat di dalam banner (HP sampai PC). */
+  #landingHero { max-width: 1600px; margin-inline: auto; aspect-ratio: 1600 / 727; container-type: inline-size; display: flex; align-items: center; }
+  #landingHero .l-in { padding: 0 6cqw; width: 100%; }
+  #landingHero .l-badge { font-size: clamp(7px, 1.3cqw, 14px); padding: .5cqw 1.6cqw; }
+  #landingHero .l-title { font-size: clamp(14px, 4.4cqw, 66px); line-height: 1.08; margin-top: 1.6cqw; max-width: 70cqw; font-weight: 800; letter-spacing: -.02em; }
+  #landingHero .l-sub { font-size: clamp(9px, 1.7cqw, 20px); margin-top: 1.2cqw; max-width: 58cqw; line-height: 1.4; font-weight: 500; }
+  #landingHero .l-btns { margin-top: 2cqw; display: flex; flex-wrap: wrap; gap: 1.2cqw; }
+  #landingHero .l-btns a { min-height: 0; height: clamp(26px, 4.4cqw, 54px); padding: 0 2.4cqw; font-size: clamp(9px, 1.5cqw, 15px); border-radius: clamp(10px, 1.4cqw, 16px); }
 </style>
 
 <div class="page-wrap w-full mx-auto">
 
-  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white mt-2" style="background:var(--hero-grad);">
+  <section id="landingHero" class="reveal relative overflow-hidden rounded-[20px] sm:rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white mt-2" style="background:var(--hero-grad);">
     <div class="absolute inset-0 opacity-25 pointer-events-none" style="background-image:radial-gradient(circle at 100% 0%,#fff 0%,transparent 45%);"></div>
-    <div class="hero-compact relative z-10 px-6 sm:px-10 py-9 sm:py-14">
-      <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em]">
+    <div class="l-in relative z-10">
+      <span class="l-badge inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 font-bold uppercase tracking-[0.08em]">
         Aplikasi premium &amp; pengiriman instan
       </span>
-      <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] max-w-2xl">
+      <h1 class="l-title">
         <span id="heroRotator" class="hero-rotator">Nyari aplikasi premium? Murah, aman, dan terpercaya?</span>
       </h1>
-      <p class="mt-4 text-[13px] sm:text-[15px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">
+      <p class="l-sub text-slate-600 dark:text-white/80">
         Beli Netflix, Spotify, CapCut, Canva, dan <%= totalProducts %> aplikasi premium lainnya pakai saldo.
         Akun terkirim otomatis begitu dibeli, tanpa menunggu admin online.
       </p>
-      <div class="mt-7 flex flex-wrap gap-3">
+      <div class="l-btns">
         <% if (user) { %>
-          <a href="/toko" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
+          <a href="/toko" class="inline-flex items-center gap-2 bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
             <i class="fa-solid fa-bag-shopping text-xs"></i> Buka Toko
           </a>
-          <a href="/deposit" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
+          <a href="/deposit" class="inline-flex items-center gap-2 bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
             <i class="fa-solid fa-wallet text-xs"></i> Isi Saldo
           </a>
         <% } else { %>
-          <a href="/register" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
+          <a href="/register" class="inline-flex items-center gap-2 bg-white text-finance-blue text-[13px] font-bold shadow-soft-lg hover:-translate-y-0.5 transition-all duration-300 ease-spring">
             <i class="fa-solid fa-user-plus text-xs"></i> Daftar Gratis
           </a>
-          <a href="/login" class="min-h-[48px] inline-flex items-center gap-2 px-6 rounded-[16px] bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
+          <a href="/login" class="inline-flex items-center gap-2 bg-slate-900/5 ring-1 ring-slate-900/15 text-slate-800 hover:bg-slate-900/10 dark:bg-white/15 dark:ring-white/30 dark:text-white dark:hover:bg-white/25 text-[13px] font-bold transition-all">
             <i class="fa-solid fa-right-to-bracket text-xs"></i> Masuk
           </a>
         <% } %>
       </div>
 
-      <div class="mt-9 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
+    </div>
+  </section>
+
+  <div class="max-w-[1600px] mx-auto">
+      <div class="mt-4 grid grid-cols-3 gap-3 sm:gap-4 max-w-lg">
         <div class="rounded-[18px] bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/10 dark:ring-white/20 px-4 py-3.5">
           <p class="text-xl sm:text-2xl font-extrabold"><%= totalProducts %>+</p>
           <p class="text-[11px] font-semibold text-slate-500 dark:text-white/75 mt-0.5">Aplikasi premium</p>
@@ -52,8 +65,7 @@
           <p class="text-[11px] font-semibold text-slate-500 dark:text-white/75 mt-0.5">Harga mulai dari</p>
         </div>
       </div>
-    </div>
-  </section>
+  </div>
 
   <section class="reveal mt-10">
     <div class="flex items-center justify-between gap-3 mb-5">
