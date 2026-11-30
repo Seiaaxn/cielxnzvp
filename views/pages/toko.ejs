@@ -26,6 +26,9 @@
   .hero-search input { color: #f1f5f9; }
   .hero-search input::placeholder { color: #94a3b8; }
   #tokoSearch:focus-visible { outline: none; }
+  /* Banner hero carousel: titik navigasi, titik aktif memanjang biru. */
+  .hero-dot { width: 8px; height: 8px; border-radius: 9999px; background: rgba(100,116,139,.45); transition: all .25s ease; padding: 0; border: 0; cursor: pointer; }
+  .hero-dot.is-on { width: 22px; background: var(--brand); }
   /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh,
      ganti cincin abu netral supaya fokus tetap terlihat. */
   #tokoSort:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(148,163,184,.55); }
@@ -56,21 +59,52 @@
     </div>
   <% } %>
 
-  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white" style="background:var(--toko-hero-grad);">
+  <section class="reveal relative overflow-hidden rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white" style="background:var(--toko-hero-grad);" aria-label="Banner toko">
     <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image:radial-gradient(var(--hero-dots) 1px,transparent 1px);background-size:16px 16px;"></div>
-    <div class="hero-compact relative z-10 px-6 sm:px-8 py-7 sm:py-9">
-      <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-finance-blue dark:bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-finance-blue dark:bg-white"></span></span> Proses Otomatis 24 Jam</span>
-      <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
-      <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
-      <form id="tokoSearchForm" class="hero-search mt-5 flex items-center gap-2 rounded-full p-1.5 pl-4 max-w-xl">
-        <i class="fas fa-search text-xs text-slate-400 shrink-0"></i>
-        <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi" class="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-semibold">
-        <button type="submit" class="shrink-0 min-h-[38px] px-5 rounded-full bg-finance-blue text-white text-[12px] font-extrabold">Cari</button>
-      </form>
-      <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11.5px] font-bold text-slate-700 dark:text-white/90">
-        <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Bayar Pakai Saldo</span>
-        <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Proses Otomatis 24 Jam</span>
-        <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Riwayat Tersimpan</span>
+    <div class="relative z-10">
+      <div class="overflow-hidden" id="heroSwipe">
+        <div id="heroTrack" class="flex" style="transition:transform .45s ease">
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><span class="relative flex w-1.5 h-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-finance-blue dark:bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-finance-blue dark:bg-white"></span></span> Proses Otomatis 24 Jam</span>
+            <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Toko Aplikasi Premium Murah</h1>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Beli aplikasi premium untuk dipakai sendiri: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya. Bayar pakai saldo, akun terkirim otomatis.</p>
+          </div>
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-bolt text-finance-blue"></i> Pengiriman Instan</span>
+            <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Akun Terkirim Otomatis, Tanpa Menunggu</h2>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Varian instan dikirim otomatis begitu pembayaran lunas. Akun langsung tampil di halaman pesanan, 24 jam setiap hari.</p>
+            <button type="button" id="heroInstantCta" class="mt-4 inline-flex items-center gap-2 min-h-[38px] px-4 rounded-full bg-white/80 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-[12px] font-extrabold">Lihat produk instan <i class="fas fa-arrow-right text-[10px]"></i></button>
+          </div>
+          <div class="hero-slide hero-compact min-w-full px-6 sm:px-8 pt-7 sm:pt-9 pb-2">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 px-3 py-1.5 text-[11px] font-bold"><i class="fas fa-wallet text-finance-blue"></i> Isi Saldo QRIS</span>
+            <h2 class="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight">Top Up Saldo, Langsung Bisa Order</h2>
+            <p class="mt-2 text-[12.5px] sm:text-[13.5px] font-medium text-slate-600 dark:text-white/80 max-w-xl leading-relaxed">Isi saldo minimal Rp10.000 lewat QRIS. Saldo terpotong otomatis setiap kali order, tanpa bayar per pesanan.</p>
+            <a href="/deposit" class="mt-4 inline-flex items-center gap-2 min-h-[38px] px-4 rounded-full bg-white/80 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-[12px] font-extrabold">Isi Saldo <i class="fas fa-arrow-right text-[10px]"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 sm:px-8 pb-7 sm:pb-9">
+        <div class="flex items-center justify-between gap-3 mt-3 mb-4">
+          <div id="heroDots" class="flex items-center gap-2" aria-label="Pilih banner">
+            <button type="button" data-slide="0" class="hero-dot is-on" aria-label="Banner 1"></button>
+            <button type="button" data-slide="1" class="hero-dot" aria-label="Banner 2"></button>
+            <button type="button" data-slide="2" class="hero-dot" aria-label="Banner 3"></button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="heroPrev" aria-label="Banner sebelumnya" class="w-[34px] h-[34px] rounded-full inline-flex items-center justify-center bg-white/70 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-slate-700 dark:text-white text-xs"><i class="fas fa-chevron-left"></i></button>
+            <button type="button" id="heroNext" aria-label="Banner berikutnya" class="w-[34px] h-[34px] rounded-full inline-flex items-center justify-center bg-white/70 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-slate-700 dark:text-white text-xs"><i class="fas fa-chevron-right"></i></button>
+          </div>
+        </div>
+        <form id="tokoSearchForm" class="hero-search flex items-center gap-2 rounded-full p-1.5 pl-4 max-w-xl">
+          <i class="fas fa-search text-xs text-slate-400 shrink-0"></i>
+          <input id="tokoSearch" type="search" placeholder="Cari aplikasi, misal Netflix, CapCut..." aria-label="Cari aplikasi" class="flex-1 min-w-0 bg-transparent outline-none text-[13px] font-semibold">
+          <button type="submit" class="shrink-0 min-h-[38px] px-5 rounded-full bg-finance-blue text-white text-[12px] font-extrabold">Cari</button>
+        </form>
+        <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[11.5px] font-bold text-slate-700 dark:text-white/90">
+          <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Bayar Pakai Saldo</span>
+          <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Proses Otomatis 24 Jam</span>
+          <span class="inline-flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Riwayat Tersimpan</span>
+        </div>
       </div>
     </div>
   </section>
@@ -219,6 +253,60 @@
     apply();
   });
   if (sortSel) sortSel.addEventListener('change', apply);
+
+  /* Banner hero carousel: geser ke samping (swipe di HP, tombol panah
+     dan titik di semua layar, jalan otomatis tiap 5 detik). */
+  var heroTrack = document.getElementById('heroTrack');
+  var heroSwipe = document.getElementById('heroSwipe');
+  var heroDots = Array.prototype.slice.call(document.querySelectorAll('#heroDots .hero-dot'));
+  var heroPrev = document.getElementById('heroPrev');
+  var heroNext = document.getElementById('heroNext');
+  var heroIndex = 0;
+  var heroTimer = null;
+  function heroGo(i) {
+    if (!heroTrack || !heroDots.length) return;
+    heroIndex = (i + heroDots.length) % heroDots.length;
+    heroTrack.style.transform = 'translateX(-' + (heroIndex * 100) + '%)';
+    heroDots.forEach(function (d, j) {
+      var on = j === heroIndex;
+      d.classList.toggle('is-on', on);
+      d.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+  }
+  function heroAuto() {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(function () {
+      if (!document.hidden) heroGo(heroIndex + 1);
+    }, 5000);
+  }
+  function heroManual(i) { heroGo(i); heroAuto(); }
+  if (heroTrack) {
+    heroDots.forEach(function (d, j) { d.addEventListener('click', function () { heroManual(j); }); });
+    if (heroPrev) heroPrev.addEventListener('click', function () { heroManual(heroIndex - 1); });
+    if (heroNext) heroNext.addEventListener('click', function () { heroManual(heroIndex + 1); });
+    if (heroSwipe) {
+      var touchX = null, touchY = null;
+      heroSwipe.addEventListener('touchstart', function (e) {
+        var t = e.changedTouches[0];
+        touchX = t.clientX; touchY = t.clientY;
+        clearInterval(heroTimer);
+      }, { passive: true });
+      heroSwipe.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var t = e.changedTouches[0];
+        var dx = t.clientX - touchX, dy = t.clientY - touchY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) heroGo(heroIndex + (dx < 0 ? 1 : -1));
+        touchX = null; touchY = null;
+        heroAuto();
+      }, { passive: true });
+    }
+    var heroCta = document.getElementById('heroInstantCta');
+    if (heroCta) heroCta.addEventListener('click', function () {
+      if (!instantOnly) instantBtn.click();
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    heroAuto();
+  }
 
   /* Harga & stok live semua kartu: polling GET /api/live/toko tiap 30
      detik selagi halaman terbuka (dan tab terlihat). Satu panggilan

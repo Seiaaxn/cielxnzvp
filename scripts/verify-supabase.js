@@ -253,6 +253,16 @@ function makeClient(port) {
     assert.ok(!r.text.includes('podium'), 'panggung kaca lama masih ada');
     assert.ok(r.text.includes('id="tokoSearch"'), 'pencarian tidak tampil');
     assert.ok(r.text.includes('id="tokoSort"'), 'urutan tidak tampil');
+    // Banner hero carousel: 3 slide, titik + panah, bisa di-swipe.
+    assert.ok(r.text.includes('id="heroTrack"'), 'carousel banner tidak ada di toko');
+    assert.strictEqual((r.text.match(/hero-slide/g) || []).length, 3, 'jumlah slide banner bukan 3');
+    assert.ok(r.text.includes('id="heroDots"'), 'titik navigasi carousel tidak ada');
+    assert.ok(r.text.includes('id="heroPrev"'), 'tombol banner sebelumnya tidak ada');
+    assert.ok(r.text.includes('id="heroNext"'), 'tombol banner berikutnya tidak ada');
+    assert.ok(r.text.includes("heroSwipe.addEventListener('touchstart'"), 'swipe banner tidak ada');
+    assert.ok(r.text.includes('Akun Terkirim Otomatis'), 'slide banner instan tidak tampil');
+    assert.ok(r.text.includes('Top Up Saldo'), 'slide banner isi saldo tidak tampil');
+    assert.ok(r.text.includes('id="heroInstantCta"'), 'tombol slide instan tidak ada');
     assert.ok(r.text.indexOf('id="tokoSort"') > r.text.indexOf('data-cat=""') && r.text.indexOf('id="tokoSort"') < r.text.indexOf('data-cat="Streaming"'), 'urutan tidak di samping chip Semua');
     assert.ok(r.text.includes('#tokoSort:focus-visible'), 'outline biru urutan belum dimatikan');
     const sortTag = r.text.slice(r.text.indexOf('<select id="tokoSort"'), r.text.indexOf('>', r.text.indexOf('<select id="tokoSort"')));
