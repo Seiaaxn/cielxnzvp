@@ -41,6 +41,8 @@
   .hero-slide .b-title { font-size: clamp(15px, 4.6cqw, 64px); line-height: 1.08; margin-top: 1.4cqw; font-weight: 800; letter-spacing: -.02em; }
   .hero-slide .b-sub { font-size: clamp(9px, 1.8cqw, 20px); margin-top: .9cqw; max-width: 60cqw; line-height: 1.35; font-weight: 500; }
   .hero-slide .b-cta { font-size: clamp(9px, 1.7cqw, 18px); margin-top: 1.2cqw; font-weight: 800; }
+  .hero-rot { transition: opacity .45s ease, transform .45s ease; }
+  .hero-rot.is-fading { opacity: 0; transform: translateY(8px); }
   .hero-slide .b-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #heroDots { position: absolute; left: 0; right: 0; bottom: 1.6cqw; justify-content: center; z-index: 5; }
   .hero-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: clamp(24px, 3.4cqw, 40px); height: clamp(24px, 3.4cqw, 40px); }
@@ -74,37 +76,17 @@
     </div>
   <% } %>
 
-  <!-- Banner 1600x727. Ganti isi slide dengan gambar sendiri berukuran
-       1600x727 px: <img class="b-img" src="/img/banner-1.jpg" alt="..."> -->
+  <!-- Banner 1600x727, diam (tidak bisa digeser). Hanya teksnya yang
+       berganti-ganti dengan efek fade, seperti halaman landing. -->
   <section id="tokoHero" class="reveal overflow-hidden rounded-[20px] sm:rounded-[28px] shadow-soft-lg text-slate-900 dark:text-white" style="background:var(--toko-hero-grad);" aria-label="Banner toko">
     <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image:radial-gradient(var(--hero-dots) 1px,transparent 1px);background-size:16px 16px;"></div>
-    <div class="overflow-hidden relative z-10" id="heroSwipe">
-      <div id="heroTrack" class="flex h-full" style="transition:transform .45s ease">
-        <div class="hero-slide relative min-w-full h-full flex flex-col justify-center">
-          <span class="b-badge self-start inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 font-bold"><i class="fas fa-store"></i> Toko Premium</span>
-          <h1 class="b-title">Toko Aplikasi Premium Murah</h1>
-          <p class="b-sub text-slate-600 dark:text-white/80">Beli aplikasi premium: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.</p>
-        </div>
-        <div class="hero-slide relative min-w-full h-full flex flex-col justify-center">
-          <span class="b-badge self-start inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 font-bold"><i class="fas fa-bolt text-finance-blue"></i> Pengiriman Instan</span>
-          <h2 class="b-title">Akun Terkirim Otomatis</h2>
-          <p class="b-sub text-slate-600 dark:text-white/80">Varian instan dikirim otomatis begitu lunas, tanpa menunggu admin.</p>
-          <button type="button" id="heroInstantCta" class="b-cta self-start inline-flex items-center gap-1.5 underline underline-offset-2">Lihat produk instan <i class="fas fa-arrow-right"></i></button>
-        </div>
-        <div class="hero-slide relative min-w-full h-full flex flex-col justify-center">
-          <span class="b-badge self-start inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 font-bold"><i class="fas fa-wallet text-finance-blue"></i> Isi Saldo QRIS</span>
-          <h2 class="b-title">Top Up Saldo, Langsung Order</h2>
-          <p class="b-sub text-slate-600 dark:text-white/80">Isi saldo minimal Rp10.000 lewat QRIS.</p>
-          <a href="/deposit" class="b-cta self-start inline-flex items-center gap-1.5 underline underline-offset-2">Isi Saldo <i class="fas fa-arrow-right"></i></a>
-        </div>
+    <div id="heroSwipe" class="relative z-10 overflow-hidden">
+      <div class="hero-slide relative h-full flex flex-col justify-center">
+        <span id="heroBadge" class="hero-rot b-badge self-start inline-flex items-center gap-2 rounded-full bg-white/70 ring-1 ring-slate-900/10 dark:bg-white/15 dark:ring-white/25 font-bold"><i class="fas fa-store"></i> <span>Toko Premium</span></span>
+        <h1 id="heroTitle" class="hero-rot b-title">Toko Aplikasi Premium Murah</h1>
+        <p id="heroSub" class="hero-rot b-sub text-slate-600 dark:text-white/80">Beli aplikasi premium: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.</p>
+        <button type="button" id="heroCta" class="hero-rot b-cta self-start inline-flex items-center gap-1.5 underline underline-offset-2" hidden></button>
       </div>
-    </div>
-    <button type="button" id="heroPrev" aria-label="Banner sebelumnya" class="hero-arrow left-2 rounded-full inline-flex items-center justify-center bg-white/70 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-slate-700 dark:text-white text-xs"><i class="fas fa-chevron-left"></i></button>
-    <button type="button" id="heroNext" aria-label="Banner berikutnya" class="hero-arrow right-2 rounded-full inline-flex items-center justify-center bg-white/70 dark:bg-white/15 ring-1 ring-slate-900/10 dark:ring-white/25 text-slate-700 dark:text-white text-xs"><i class="fas fa-chevron-right"></i></button>
-    <div id="heroDots" class="flex items-center gap-2" aria-label="Pilih banner">
-      <button type="button" data-slide="0" class="hero-dot is-on" aria-label="Banner 1"></button>
-      <button type="button" data-slide="1" class="hero-dot" aria-label="Banner 2"></button>
-      <button type="button" data-slide="2" class="hero-dot" aria-label="Banner 3"></button>
     </div>
   </section>
 
@@ -267,58 +249,49 @@
   });
   if (sortSel) sortSel.addEventListener('change', apply);
 
-  /* Banner hero carousel: geser ke samping (swipe di HP, tombol panah
-     dan titik di semua layar, jalan otomatis tiap 5 detik). */
-  var heroTrack = document.getElementById('heroTrack');
-  var heroSwipe = document.getElementById('heroSwipe');
-  var heroDots = Array.prototype.slice.call(document.querySelectorAll('#heroDots .hero-dot'));
-  var heroPrev = document.getElementById('heroPrev');
-  var heroNext = document.getElementById('heroNext');
-  var heroIndex = 0;
-  var heroTimer = null;
-  function heroGo(i) {
-    if (!heroTrack || !heroDots.length) return;
-    heroIndex = (i + heroDots.length) % heroDots.length;
-    heroTrack.style.transform = 'translateX(-' + (heroIndex * 100) + '%)';
-    heroDots.forEach(function (d, j) {
-      var on = j === heroIndex;
-      d.classList.toggle('is-on', on);
-      d.setAttribute('aria-current', on ? 'true' : 'false');
+  /* Banner hero diam: hanya teksnya yang berganti-ganti (fade) tiap
+     4 detik, sama seperti hero di halaman landing. */
+  var heroEls = {
+    badge: document.getElementById('heroBadge'),
+    title: document.getElementById('heroTitle'),
+    sub: document.getElementById('heroSub'),
+    cta: document.getElementById('heroCta')
+  };
+  var heroMsgs = [
+    { icon: 'fa-store', badge: 'Toko Premium', title: 'Toko Aplikasi Premium Murah', sub: 'Beli aplikasi premium: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.' },
+    { icon: 'fa-bolt', badge: 'Pengiriman Instan', title: 'Akun Terkirim Otomatis', sub: 'Varian instan dikirim otomatis begitu lunas, tanpa menunggu admin.', cta: 'Lihat produk instan', act: 'instant' },
+    { icon: 'fa-wallet', badge: 'Isi Saldo QRIS', title: 'Top Up Saldo, Langsung Order', sub: 'Isi saldo minimal Rp10.000 lewat QRIS.', cta: 'Isi Saldo', href: '/deposit' }
+  ];
+  var heroIdx = 0;
+  var heroHref = null, heroAct = null;
+  function heroRender(m) {
+    heroEls.badge.innerHTML = '<i class="fas ' + m.icon + '"></i> <span>' + m.badge + '</span>';
+    heroEls.title.textContent = m.title;
+    heroEls.sub.textContent = m.sub;
+    heroHref = m.href || null; heroAct = m.act || null;
+    if (m.cta) { heroEls.cta.innerHTML = m.cta + ' <i class="fas fa-arrow-right"></i>'; heroEls.cta.hidden = false; }
+    else { heroEls.cta.hidden = true; }
+  }
+  if (heroEls.cta) {
+    heroEls.cta.addEventListener('click', function () {
+      if (heroHref) { window.location.href = heroHref; return; }
+      if (heroAct === 'instant') {
+        if (!instantOnly) instantBtn.click();
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
-  }
-  function heroAuto() {
-    clearInterval(heroTimer);
-    heroTimer = setInterval(function () {
-      if (!document.hidden) heroGo(heroIndex + 1);
-    }, 5000);
-  }
-  function heroManual(i) { heroGo(i); heroAuto(); }
-  if (heroTrack) {
-    heroDots.forEach(function (d, j) { d.addEventListener('click', function () { heroManual(j); }); });
-    if (heroPrev) heroPrev.addEventListener('click', function () { heroManual(heroIndex - 1); });
-    if (heroNext) heroNext.addEventListener('click', function () { heroManual(heroIndex + 1); });
-    if (heroSwipe) {
-      var touchX = null, touchY = null;
-      heroSwipe.addEventListener('touchstart', function (e) {
-        var t = e.changedTouches[0];
-        touchX = t.clientX; touchY = t.clientY;
-        clearInterval(heroTimer);
-      }, { passive: true });
-      heroSwipe.addEventListener('touchend', function (e) {
-        if (touchX === null) return;
-        var t = e.changedTouches[0];
-        var dx = t.clientX - touchX, dy = t.clientY - touchY;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) heroGo(heroIndex + (dx < 0 ? 1 : -1));
-        touchX = null; touchY = null;
-        heroAuto();
-      }, { passive: true });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var heroList = [heroEls.badge, heroEls.title, heroEls.sub, heroEls.cta];
+      setInterval(function () {
+        if (document.hidden) return;
+        heroList.forEach(function (e) { e.classList.add('is-fading'); });
+        setTimeout(function () {
+          heroIdx = (heroIdx + 1) % heroMsgs.length;
+          heroRender(heroMsgs[heroIdx]);
+          heroList.forEach(function (e) { e.classList.remove('is-fading'); });
+        }, 450);
+      }, 4000);
     }
-    var heroCta = document.getElementById('heroInstantCta');
-    if (heroCta) heroCta.addEventListener('click', function () {
-      if (!instantOnly) instantBtn.click();
-      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    heroAuto();
   }
 
   /* Harga & stok live semua kartu: polling GET /api/live/toko tiap 30
