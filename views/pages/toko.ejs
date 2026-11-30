@@ -171,7 +171,7 @@
 
     <div class="space-y-2.5 mt-4">
       <% [
-        ['Bagaimana cara order di Ciel Store?', 'Daftar dan masuk dulu, lalu isi saldo di menu Isi Saldo (minimal Rp10.000 via QRIS). Setelah saldo masuk, buka Toko, pilih aplikasi dan paketnya, lalu tekan Order, akun langsung tampil begitu penyedia mengirimnya.'],
+        ['Bagaimana cara order di Ciel Store?', 'Daftar dan masuk dulu, lalu isi saldo di menu Isi Saldo (minimal Rp1.000 via QRIS). Setelah saldo masuk, buka Toko, pilih aplikasi dan paketnya, lalu tekan Order, akun langsung tampil begitu penyedia mengirimnya.'],
         ['Bagaimana cara isi saldo?', 'Buka menu Isi Saldo, pilih nominal, lalu scan kode QRIS dan bayar. Saldo masuk otomatis ke akunmu begitu pembayaran terkonfirmasi.'],
         ['Apakah bisa bayar langsung tanpa isi saldo?', 'Tidak. Semua pesanan dibayar pakai saldo, tidak ada pembayaran QRIS per order. Isi saldo dulu, baru order.'],
         ['Akun saya tidak muncul setelah order, kenapa?', 'Tunggu sebentar lalu muat ulang halaman pembayaran, atau cek menu Pesanan. Kalau akun tetap belum tampil, hubungi admin lewat WhatsApp dengan nomor pesananmu.'],
@@ -253,7 +253,7 @@
   var heroMsgs = [
     { icon: 'fa-store', badge: 'Toko Premium', title: 'Toko Aplikasi Premium Murah', sub: 'Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.' },
     { icon: 'fa-bolt', badge: 'Pengiriman Instan', title: 'Akun Terkirim Otomatis', sub: 'Varian instan dikirim begitu lunas, tanpa menunggu admin.', cta: 'Lihat produk instan', act: 'instant' },
-    { icon: 'fa-wallet', badge: 'Isi Saldo QRIS', title: 'Top Up Saldo, Langsung Order', sub: 'Isi saldo minimal Rp10.000 lewat QRIS.', cta: 'Isi Saldo', href: '/deposit' },
+    { icon: 'fa-wallet', badge: 'Isi Saldo QRIS', title: 'Top Up Saldo, Langsung Order', sub: 'Isi saldo minimal Rp1.000 lewat QRIS.', cta: 'Isi Saldo', href: '/deposit' },
     { icon: 'fa-tags', badge: 'Harga Hemat', title: 'Harga Murah, Pilihan Lengkap', sub: 'Streaming, musik, editing, VPN, AI, dan produktivitas ada di sini.' },
     { icon: 'fa-clock', badge: 'Layanan 24 Jam', title: 'Pesan Kapan Saja, Diproses Otomatis', sub: 'Tidak perlu menunggu admin online untuk produk instan.' },
     { icon: 'fa-shield-halved', badge: 'Aman & Terpercaya', title: 'Riwayat Pesanan Tersimpan', sub: 'Pantau semua pesananmu kapan saja lewat halaman Pesanan.', cta: 'Lihat Pesanan', href: '/pesanan' },

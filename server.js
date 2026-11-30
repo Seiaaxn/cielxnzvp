@@ -19,7 +19,7 @@ const { loadPremiumCatalog, matchVariant, fetchLiveCatalog, fetchFreshStock, ref
    pengguna biasa/member dan pengunjung yang belum masuk tidak bisa masuk. */
 
 const PORT = Number(process.env.PORT || 3002);
-const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT || 10000);
+const MIN_DEPOSIT = Number(process.env.MIN_DEPOSIT || 1000);
 const absUrl = (v) => {
   const s = String(v || '');
   return s.startsWith('/') ? pay2.origin() + s : s;

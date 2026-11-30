@@ -660,8 +660,10 @@ function makeClient(port) {
 
   let depositRef;
   await check('POST /invoice/create: di bawah minimum -> 400; valid -> invoice + row pending', async () => {
-    const low = await client.req('POST', '/invoice/create', { json: { amount: 5000 }, jar: jarCiel });
+    const low = await client.req('POST', '/invoice/create', { json: { amount: 500 }, jar: jarCiel });
     assert.strictEqual(low.status, 400, `status ${low.status}`);
+    const min = await client.req('POST', '/invoice/create', { json: { amount: 1000 }, jar: jarCiel });
+    assert.strictEqual(min.status, 200, `minimum baru 1000 ditolak: ${min.text.slice(0, 200)}`);
     const r = await client.req('POST', '/invoice/create', { json: { amount: 20000 }, jar: jarCiel });
     assert.strictEqual(r.status, 200, `status ${r.status}: ${r.text.slice(0, 200)}`);
     const payload = JSON.parse(r.text);

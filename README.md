@@ -23,7 +23,7 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 - Toko aplikasi premium: 49 aplikasi (streaming, musik, editing, VPN, AI, produktivitas) dengan pencarian, filter kategori, filter instan, dan urutan harga termurah/termahal/nama. Kartu produk menampilkan logo aplikasi, lencana Instan, harga "mulai", dan pil stok live.
 - Harga & stok instan real-time: harga live berasal dari modal Dongtube + komisi tetap (default Rp1.500, diatur dari panel admin dalam rupiah), tanpa pembulatan; CapCut memakai harga tetap Padlet lewat `fixedPrice`. Katalog di-cache server hanya 15 detik (`lib/pay2.js`, panggilan bersamaan digabung jadi satu fetch). Halaman detail produk menampilkan stok segar dari `GET /api/prem/stock/{id}` saat dibuka dan mem-polling `GET /api/live/produk/:id` tiap 20 detik; halaman Toko mem-polling `GET /api/live/toko` tiap 30 detik (satu panggilan untuk semua 49 produk, hasil di-cache server 20 detik). Saat Order ditekan, server mengambil katalog segar tanpa cache lalu mengecek stok segar sekali lagi sebelum saldo dipotong; stok habis ditolak 409 sebelum ada uang yang bergerak. Harga/stok varian instan di `lib/products.js` hanya fallback saat Dongtube tidak terjangkau, bukan sumber kebenaran. Dua varian yang memakai satu pool stok Dongtube yang sama dihitung sekali, bukan dijumlah ganda.
 - Akun pembeli: daftar (username, email, password) dan masuk — order hanya bisa dibuat setelah masuk. Sesi disimpan di database (`web_sessions`), password di-hash scrypt.
-- Pembayaran hanya memakai saldo: saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp10.000), masuk otomatis begitu invoice lunas (kredit sekali, polling ganda tidak menggandakan). Order langsung dikirim ke provider begitu dibuat; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
+- Pembayaran hanya memakai saldo: saldo diisi lewat QRIS di halaman Isi Saldo (minimal `MIN_DEPOSIT`, default Rp1.000), masuk otomatis begitu invoice lunas (kredit sekali, polling ganda tidak menggandakan). Order langsung dikirim ke provider begitu dibuat; kalau provider gagal setelah saldo terpotong, saldo kembali penuh otomatis.
 - Checkout: pilih paket, tekan Order — saldo terpotong dan akun tampil otomatis di halaman pembayaran begitu penyedia mengirimnya. Pesanan berstatus `pending`/`submitting` terus dipolling sampai ada hasil akhir, jadi akun tidak hilang. Tidak ada nomor WhatsApp pembeli — pesanan terikat akun yang masuk.
 - Produk non-instan dipesan manual lewat WhatsApp admin (teks pesanan huruf kecil semua dan diakhiri " ciel").
 - Riwayat pesanan per akun di menu Pesanan; halaman pembayaran dan Pesanan memeriksa status otomatis.
@@ -88,7 +88,7 @@ Foto di `docs/preview/` diambil dari situs live. `otp.png` di folder itu sudah t
 | SESSION_SECRET | ya | Kunci rahasia sesi login (express-session). Isi nilai acak yang panjang — kalau bocor, sesi siapa pun bisa dipalsukan. |
 | ADMIN_USERNAME | tidak | Username admin env. Dipakai untuk masuk lewat form `/login` biasa dan untuk Basic Auth di `/admin`. Bila kosong, kedua cara ini tidak aktif. `ADMIN_EMAIL` tidak dipakai. |
 | ADMIN_PASSWORD | tidak | Password admin env, pasangan `ADMIN_USERNAME`. |
-| MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 10000. |
+| MIN_DEPOSIT | tidak | Nominal minimum isi saldo dalam rupiah, default 1000. |
 | DEFAULT_COMMISSION | tidak | Komisi awal dalam rupiah, default 1500. |
 
 Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan lewat `DATABASE_URL` ke Supabase di atas.
@@ -96,7 +96,7 @@ Tidak ada variabel untuk file database lokal. Seluruh akses database berjalan le
 ## Alur beli aplikasi premium
 
 1. Pembeli daftar dan masuk. Order hanya bisa dibuat setelah masuk.
-2. Pembeli isi saldo di menu Isi Saldo (minimal Rp10.000): server membuat invoice QRIS lewat `GET /api/v1/invoice?amount=`; begitu invoice lunas (`GET /api/v1/invoice/status?invoice_id=`), saldo masuk ke akun — sekali saja, tidak peduli berapa kali status dicek.
+2. Pembeli isi saldo di menu Isi Saldo (minimal Rp1.000): server membuat invoice QRIS lewat `GET /api/v1/invoice?amount=`; begitu invoice lunas (`GET /api/v1/invoice/status?invoice_id=`), saldo masuk ke akun — sekali saja, tidak peduli berapa kali status dicek.
 3. Pembeli memilih aplikasi dan varian di Toko. Varian bertanda Instan dicocokkan ke katalog live Dongtube (`lib/premium.js`, berdasarkan nama produk dan durasi varian); harga yang ditagih adalah harga jual live saat itu, dan stok yang tampil adalah stok segar dari `GET /api/prem/stock/{id}`.
 4. Pembeli menekan Order. Server mengambil katalog segar tanpa cache, mengecek stok segar sekali lagi, lalu memotong saldo secara atomik; stok habis ditolak 409 sebelum ada uang yang bergerak. Setelah itu order langsung dikirim ke `POST /api/prem/order`.
 5. Begitu penyedia mengonfirmasi sukses, akun tampil di halaman pembayaran dan di menu Pesanan. Status `pending`/`submitting`/`submission_unknown` terus dipolling sampai terminal. Bila penyedia mengembalikan status gagal, pesanan ditandai gagal dan saldo kembali penuh otomatis.
