@@ -831,6 +831,11 @@ function makeClient(port) {
     const other = await client.req('GET', '/pesanan', { jar: jarBudi });
     assert.strictEqual(other.status, 200, `status ${other.status}`);
     assert.ok(other.text.includes('Belum ada pesanan'), 'akun lain seharusnya kosong');
+    // Footer menempel di bawah layar di halaman pendek (pesanan, profil):
+    // body kolom flex setinggi layar + main mengembang, jadi warna footer
+    // sampai ke tepi bawah seperti di landing/toko.
+    assert.ok(r.text.includes('display: flex;\n      flex-direction: column;'), 'body bukan kolom flex');
+    assert.ok(r.text.includes('main.app-main { flex: 1 0 auto; }'), 'main tidak mengembang, footer tidak menempel ke bawah');
   });
 
   await check('POST /profile/password: lama salah -> err; benar -> ok; login password baru jalan', async () => {

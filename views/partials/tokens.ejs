@@ -94,6 +94,9 @@
       color: var(--text-1);
       letter-spacing: -0.011em;
       min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
       font-weight: 500;
       font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif !important;
       padding-top: calc(70px + env(safe-area-inset-top) + var(--announce-h, 0px));
@@ -121,6 +124,13 @@
        milik body hanya pada halaman yang punya footer. Halaman tanpa footer
        (hideFooter) tetap memakai padding-bottom bawaan. */
     body:has(> footer) { padding-bottom: 0; }
+    /* Footer menempel di bawah layar pada halaman yang isinya pendek
+       (pesanan, profil, dll): body jadi kolom flex setinggi layar, main
+       mengembang mengisi ruang kosong, footer terdorong ke tepi bawah.
+       Tanpa ini footer berhenti tepat di bawah konten dan latar abu-abu
+       body (--page-bg) terlihat di bawahnya, tidak seperti halaman
+       panjang (landing, toko) yang footernya sudah di bawah. */
+    main.app-main { flex: 1 0 auto; }
     body > footer { padding-bottom: env(safe-area-inset-bottom); }
     /* Footer selalu selebar halaman (width auto / 100% di bawah), jadi
        latarnya sudah menyentuh tepi kiri-kanan tanpa perlu trik
