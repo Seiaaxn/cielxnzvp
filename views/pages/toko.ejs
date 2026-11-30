@@ -37,15 +37,13 @@
   #tokoHero { max-width: 1600px; margin-inline: auto; position: relative; aspect-ratio: 1600 / 727; container-type: inline-size; }
   #heroSwipe { width: 100%; height: 100%; }
   .hero-slide { padding: 0 6cqw; }
-  .hero-slide .b-badge { font-size: clamp(8px, 1.5cqw, 15px); padding: .5cqw 1.6cqw; }
-  .hero-slide .b-title { font-size: clamp(15px, 4.6cqw, 64px); line-height: 1.08; margin-top: 1.4cqw; font-weight: 800; letter-spacing: -.02em; }
-  .hero-slide .b-sub { font-size: clamp(9px, 1.8cqw, 20px); margin-top: .9cqw; max-width: 60cqw; line-height: 1.35; font-weight: 500; }
-  .hero-slide .b-cta { font-size: clamp(9px, 1.7cqw, 18px); margin-top: 1.2cqw; font-weight: 800; }
+  .hero-slide .b-badge { font-size: clamp(9px, 1.9cqw, 20px); padding: .6cqw 2cqw; }
+  .hero-slide .b-title { font-size: clamp(19px, 6.2cqw, 92px); line-height: 1.06; margin-top: 1.4cqw; max-width: 82cqw; font-weight: 800; letter-spacing: -.02em; }
+  .hero-slide .b-sub { font-size: clamp(11px, 2.5cqw, 30px); margin-top: 1cqw; max-width: 72cqw; line-height: 1.35; font-weight: 500; }
+  .hero-slide .b-cta { font-size: clamp(11px, 2.3cqw, 26px); margin-top: 1.4cqw; font-weight: 800; }
   .hero-rot { transition: opacity .45s ease, transform .45s ease; }
   .hero-rot.is-fading { opacity: 0; transform: translateY(8px); }
   .hero-slide .b-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  #heroDots { position: absolute; left: 0; right: 0; bottom: 1.6cqw; justify-content: center; z-index: 5; }
-  .hero-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: clamp(24px, 3.4cqw, 40px); height: clamp(24px, 3.4cqw, 40px); }
   /* Urutan "Paling populer": tanpa outline/cincin biru saat disentuh,
      ganti cincin abu netral supaya fokus tetap terlihat. */
   #tokoSort:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(148,163,184,.55); }
@@ -258,9 +256,13 @@
     cta: document.getElementById('heroCta')
   };
   var heroMsgs = [
-    { icon: 'fa-store', badge: 'Toko Premium', title: 'Toko Aplikasi Premium Murah', sub: 'Beli aplikasi premium: Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.' },
-    { icon: 'fa-bolt', badge: 'Pengiriman Instan', title: 'Akun Terkirim Otomatis', sub: 'Varian instan dikirim otomatis begitu lunas, tanpa menunggu admin.', cta: 'Lihat produk instan', act: 'instant' },
-    { icon: 'fa-wallet', badge: 'Isi Saldo QRIS', title: 'Top Up Saldo, Langsung Order', sub: 'Isi saldo minimal Rp10.000 lewat QRIS.', cta: 'Isi Saldo', href: '/deposit' }
+    { icon: 'fa-store', badge: 'Toko Premium', title: 'Toko Aplikasi Premium Murah', sub: 'Netflix, Spotify, CapCut, Canva, dan <%= products.length %> aplikasi lainnya.' },
+    { icon: 'fa-bolt', badge: 'Pengiriman Instan', title: 'Akun Terkirim Otomatis', sub: 'Varian instan dikirim begitu lunas, tanpa menunggu admin.', cta: 'Lihat produk instan', act: 'instant' },
+    { icon: 'fa-wallet', badge: 'Isi Saldo QRIS', title: 'Top Up Saldo, Langsung Order', sub: 'Isi saldo minimal Rp10.000 lewat QRIS.', cta: 'Isi Saldo', href: '/deposit' },
+    { icon: 'fa-tags', badge: 'Harga Hemat', title: 'Harga Murah, Pilihan Lengkap', sub: 'Streaming, musik, editing, VPN, AI, dan produktivitas ada di sini.' },
+    { icon: 'fa-clock', badge: 'Layanan 24 Jam', title: 'Pesan Kapan Saja, Diproses Otomatis', sub: 'Tidak perlu menunggu admin online untuk produk instan.' },
+    { icon: 'fa-shield-halved', badge: 'Aman & Terpercaya', title: 'Riwayat Pesanan Tersimpan', sub: 'Pantau semua pesananmu kapan saja lewat halaman Pesanan.', cta: 'Lihat Pesanan', href: '/pesanan' },
+    { icon: 'fa-circle-question', badge: 'Baru di sini?', title: 'Bingung Cara Order?', sub: 'Ikuti panduan singkat: daftar, isi saldo, tekan Order.', cta: 'Cara Order', href: '/cara-order' }
   ];
   var heroIdx = 0;
   var heroHref = null, heroAct = null;
